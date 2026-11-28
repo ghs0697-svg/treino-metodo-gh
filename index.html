@@ -31873,7 +31873,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v727';
+var APP_SHELL_V = 'metodo-gh-v728';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -33506,7 +33506,7 @@ function _diMoIni(j) {
   const balancaTxt = R(/balanca de cozinha/).replace(/<[^>]*>/g, '').trim(), bn = N(balancaTxt);
   const balanca = !bn ? 0 : (/nao consigo|tudo em colher/.test(bn) ? 3 : (/fora de casa|em casa eu peso/.test(bn) ? 2 : (/^sim\b/.test(bn) ? 1 : 0)));
   return { f, balanca, balancaTxt, lipAnam, temExame, peso, alt, idade, sexo, nivelTxt: nivel < 0 ? '' : niveis[nivel][1], degrau, fator: fat[usado], fatorTxt: degrau < 0 ? 'sem resposta de atividade, usei moderada' : (degrau === 0 ? 'sedentário' : 'conta um nível abaixo do que marcou'),
-    tmb, get: tmb ? tmb * fat[usado] : null, objTxt, obj, modeloTxt: R(/modelo de planejamento/), turno: R(/qual turno treina/), freq: _diMoNum(R(/quantas vezes por semana/)),
+    tmb, get: tmb ? tmb * fat[usado] : null, objTxt, obj, modeloTxt: R(/modelo de planejamento/), turno: R(/qual turno treina/), freq: _diMoNum(R(/quantas vezes por semana/)), horMuda: /^muda/.test(_teFiNorm(R(/horario de treino muda de uma semana/)).trim()), horResp: R(/horario de treino muda de uma semana/).replace(/<[^>]*>/g, '').trim(),
     glu: _diMoSim(f, /intolerancia ao gluten/), lac: _diMoSim(f, /intolerancia a lactose/), pos: _diMoSim(f, /abacaxi ou mamao/), alergia, faltando, coracao };
 }
 function _diMoRea(j) {
@@ -33796,6 +33796,98 @@ function _diMoCaseira(rows, modo, notas) {
   }
 }
 // monta a dieta inteira. Devolve { rows, tot, alvo, notas } ou { erro }
+// ── v728 HORÁRIO DE TREINO QUE MUDA (GH 28/11: "tem aluno que semana 1 vai treinar de manha, semana 2 a noite, semana 3 a
+// tarde... O Protocolo tem que levar isso em consideração"; Entregas Sala #6191, skill §8.B.8a, fiscal D36). A anamnese pergunta
+// se o horário muda (durante a semana ou de uma semana pra outra) e pede pra ele escrever como é. Quando muda, o Montar escreve
+// um "Teu dia · <horário>" por horário, com o pré-treino até 1h antes e o pós logo depois, e o carbo fica igual nas refeições.
+// Nunca mexe em alimento, quantidade, cardápio nem caloria: só a hora de cada refeição dentro de cada Teu dia.
+const _HOR_TUR = { manha: ['Semana da manhã', 'Dias de treino de manhã', 'manhã', 420], meio: ['Semana do meio-dia', 'Dias de treino ao meio-dia', 'meio-dia', 720], tarde: ['Semana da tarde', 'Dias de treino à tarde', 'tarde', 900], noite: ['Semana da noite', 'Dias de treino à noite', 'noite', 1140] };
+const _HOR_ORD = ['manha', 'meio', 'tarde', 'noite'];
+function _diMoHorTur(min) { const h = Math.floor(min / 60); return h >= 4 && h < 11 ? 'manha' : h >= 11 && h < 14 ? 'meio' : h >= 14 && h < 18 ? 'tarde' : 'noite'; }
+// horários de treino escritos no texto livre: "6h", "20:30", "às 14", "8 da noite", ou só "de manhã", "à noite".
+// Faixa ("das 6 às 14", "6h-14h") pode ser o turno do trabalho: não vira treino e avisa o treinador.
+function _diMoHorSlots(txt) {
+  let n = ' ' + _teFiNorm(txt).replace(/[–—]/g, '-') + ' ';
+  const ach = [], add = (min, exp) => { if (min >= 0 && min < 1440) ach.push({ min, exp }); };
+  let faixa = false;
+  n = n.replace(/(?:\bdas\s+(\d{1,2})(?:\s*(?:h|:)\s*\d{0,2})?|\b(\d{1,2})\s*(?:h|:)\s*\d{0,2})\s*h?\s*(?:as|a|ate|-)\s*\d{1,2}\s*(?:h|:)?\s*\d{0,2}\s*(?:horas?|h)?(?![\d])/g, () => { faixa = true; return ' # '; });
+  n = n.replace(/\b(\d{1,2})(?:\s*(?:h|:)\s*(\d{2})?)?\s*h?\s*(?:horas?\s*)?da\s+(manha|tarde|noite)/g, (m, h, mm, p) => { h = +h; if (p !== 'manha' && h < 12) h += 12; add(h * 60 + (+mm || 0), true); return ' # '; });
+  n = n.replace(/\b(\d{1,2})\s*(?::\s*(\d{2})|h\s*(\d{2})?|\s+horas?\b)/g, (m, h, a, b) => { add(+h * 60 + (+(a || b) || 0), true); return ' # '; });
+  n = n.replace(/\b(?:as|a partir das)\s+(\d{1,2})\b(?!\s*(?:semana|dia|vez|x\b|treino))/g, (m, h) => { h = +h; if (h >= 1 && h <= 5) h += 12; add(h * 60, true); return ' # '; });
+  [[/manha|cedo\b|madrugada/, 'manha'], [/meio[ -]dia|almoco/, 'meio'], [/tarde/, 'tarde'], [/noite/, 'noite']].forEach(w => { if (w[0].test(n)) add(_HOR_TUR[w[1]][3], false); });
+  const por = {};
+  ach.forEach(a => { const t = _diMoHorTur(a.min); if (!por[t] || (!por[t].exp && a.exp)) por[t] = { tur: t, min: a.min, exp: a.exp }; });
+  return { slots: _HOR_ORD.filter(t => por[t]).map(t => por[t]), faixa };
+}
+function _diMoHorLe(j) {
+  const fs = ((j && j.fichas) || []).filter(f => f && (f.fonte === 'reajuste' || f.fonte === 'inicial'));
+  const RE = /horario de treino muda de uma semana/, tem = f => (f.respostas || []).some(y => RE.test(_teFiNorm(_teFiTxt(y.p))) && String(y.r == null ? '' : y.r).trim());
+  const f = fs.filter(x => x.fonte === 'reajuste').find(tem) || fs.find(x => x.fonte === 'inicial' && tem(x));
+  const out = { f: f || null, muda: 0, resp: '', txt: '', slots: [], faixa: false, h78: '', wake: null, sleep: null };
+  if (!f) return out;
+  const L = t => String(t || '').replace(/<[^>]*>/g, '').trim();
+  out.resp = L(_diMoR(f, RE)); const rn = _teFiNorm(out.resp).trim();
+  out.muda = /muda durante a semana/.test(rn) ? 1 : /^muda/.test(rn) ? 2 : 0;
+  if (!out.muda) return out;
+  out.txt = L(_diMoR(f, /se o seu horario muda/));
+  const ini = fs.find(x => x.fonte === 'inicial'), h78 = ini ? L(_diMoR(ini, /em qual horario ja treina/)) : '';
+  let r = _diMoHorSlots(out.txt);
+  if (r.slots.length < 2 && h78) { const r2 = _diMoHorSlots(out.txt + ' ; ' + h78); if (r2.slots.length > r.slots.length) { r = r2; out.h78 = h78; } }
+  out.slots = r.slots; out.faixa = r.faixa;
+  // acordar e dormir (pergunta 59): o 1º horário entre 3h e 13h é o acordar, o próximo entre 18h e 2h é o dormir
+  const ad = ini ? _teFiNorm(_diMoR(ini, /quais horarios acorda e dorme/)) : '', re = /(\d{1,2})\s*(?:h|:|horas?\b)\s*(\d{2})?/g; let m;
+  while ((m = re.exec(ad))) { const H = +m[1], M = +(m[2] || 0); if (M >= 60) continue; if (out.wake == null && H >= 3 && H <= 13) out.wake = H * 60 + M; else if (out.wake != null && out.sleep == null && (H >= 18 || H <= 2)) out.sleep = (H <= 2 ? H + 24 : H) * 60 + M; }
+  return out;
+}
+// as horas de um Teu dia: refeições do cardápio em volta do treino daquele horário
+function _diMoHorDia(refs, slot, W0, S, cardio) {
+  const T = slot.min, W = slot.tur === 'manha' && T < W0 + 30 ? T - 30 : W0, B = { desjejum: W + 30, lanchemanha: Math.min(W + 180, 630), almoco: 750, lanche: 960, janta: 1200, ceia: Math.max(1290, S - 60) };
+  const ms = refs.map((x, i) => ({ tok: x.tok, nome: x.nome, t: B[x.tok] != null ? B[x.tok] : 600 + i * 120, rot: '' }));
+  const jejum = slot.tur === 'manha' && T <= W + 60;
+  if (jejum) { const d = ms.find(x => x.tok === 'desjejum') || ms[0]; if (d) { d.t = T + 60; d.rot = 'jejum'; } }
+  else {
+    ms.forEach(x => { if (x.t > T - 60 && x.t < T) x.t = T - 60; else if (x.t >= T && x.t < T + 60) x.t = T + 60; });
+    const ord = ms.slice().sort((a, b) => a.t - b.t);
+    const pre = ord.filter(x => x.t <= T - 60 && x.t >= T - 240).pop(); if (pre) { pre.t = Math.max(pre.t, T - 90); pre.rot = 'pre'; }
+    const pos = ord.find(x => x.t >= T + 60 && x.t <= T + 240); if (pos) { pos.t = T + 60; pos.rot = 'pos'; }
+  }
+  ms.sort((a, b) => a.t - b.t); for (let k = 1; k < ms.length; k++) if (ms[k].t < ms[k - 1].t + 60) ms[k].t = ms[k - 1].t + 60;
+  const nome = x => { const n = _diMoFdsNome(x); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const it = [{ t: W, o: 0, d: 'Acorda' }];
+  ms.forEach(x => it.push({ t: x.t, o: 2, d: nome(x) + (x.rot === 'pre' ? ', até 1h antes do treino' : x.rot === 'pos' ? ', logo depois do treino' : x.rot === 'jejum' ? ', logo depois do treino (é o teu pós-treino)' : '') }));
+  it.push({ t: T, o: 1, d: (jejum ? 'Treino em jejum' : 'Treino') + (cardio ? ', e o cardio logo depois nos dias de cardio' : '') });
+  it.push({ t: S, o: 3, d: 'Dorme' });
+  it.sort((a, b) => a.t - b.t || a.o - b.o);
+  while (it.length > 8) { const k = it.findIndex(x => x.d === 'Acorda'); it.splice(k >= 0 ? k : it.findIndex(x => x.d === 'Dorme'), 1); }
+  const tem = k => ms.some(x => x.rot === k);
+  return { it, jejum, falta: jejum ? [] : [tem('pre') ? '' : 'o pré-treino', tem('pos') ? '' : 'o pós-treino'].filter(Boolean), acordaAntes: W !== W0 ? W : null };
+}
+function _diMoHorPoe(rows, j) {
+  const hl = _diMoHorLe(j), sec = r => String((r && r[0]) || '').toLowerCase().trim();
+  if (!hl.f || !hl.muda) return { n: 0, notas: [] };   // anamnese de antes da pergunta ou "não muda": segue como sempre
+  const eMo = r => /^(dica|orient)$/.test(sec(r)) && /^teu dia\s*·\s*(semana d[aeo] |dias de treino )/i.test(String(r[1] || '').trim());
+  const resp = hl.resp.toLowerCase().replace(/\s*\(.*\)\s*$/, ''), quem = '"' + resp + '"' + (hl.txt ? ', escreveu "' + hl.txt + '"' : ', sem escrever como é');
+  if (hl.slots.length < 2) return { n: 0, notas: ['Horário de treino que muda: ' + quem + '. Não deu pra ler 2 horários diferentes. Escreve na mão um "Teu dia · <horário>" pra cada horário que ele treina (o fiscal D36 cobra 2 ou mais).'] };
+  const refs = rows.filter(r => sec(r) === 'ref').map(r => ({ nome: String(r[1] || ''), tok: _diMoFdsTok(r[1]) }));
+  if (!refs.length) return { n: 0, notas: ['Horário de treino que muda: a dieta ainda não tem refeição, o Teu dia de cada horário fica pra depois de montar.'] };
+  const W = hl.wake != null ? hl.wake : 420, S = hl.sleep != null ? hl.sleep : 1380, cardio = rows.some(r => /^(cardio|aerob)/.test(sec(r)));
+  for (let i = rows.length - 1; i >= 0; i--) if (eMo(rows[i])) rows.splice(i, 1);
+  let ult = -1; rows.forEach((r, i) => { if (sec(r) === 'ref') ult = i; });
+  let em = ult + 1; while (em < rows.length && ['', 'alimento', 'food', 'op', 'obs', 'nota', 'cardio', 'aerob'].indexOf(sec(rows[em])) >= 0) em++;
+  const L = [], tipos = [], notas = [];
+  hl.slots.forEach(sl => {
+    const tipo = 'Teu dia · ' + _HOR_TUR[sl.tur][hl.muda === 1 ? 1 : 0], dia = _diMoHorDia(refs, sl, W, S, cardio);
+    dia.it.forEach(x => L.push(['dica', tipo, _diMoFdsHora(x.t), x.d])); tipos.push(tipo.replace('Teu dia · ', '') + ' (treino ' + _diMoFdsHora(sl.min) + ')');
+    if (!sl.exp) notas.push('Ele não escreveu a hora do treino da ' + _HOR_TUR[sl.tur][2] + ': usei ' + _diMoFdsHora(sl.min) + '. Confere.');
+    if (dia.falta.length) notas.push('No horário da ' + _HOR_TUR[sl.tur][2] + ' nenhuma refeição do cardápio caiu perto do treino pra ser ' + dia.falta.join(' e ') + '. Confere o Teu dia ou ajusta o modelo de refeições.');
+    if (dia.acordaAntes != null) notas.push('Na ' + _HOR_TUR[sl.tur][2] + ' o treino é antes da hora que ele acorda: o Teu dia saiu acordando ' + _diMoFdsHora(dia.acordaAntes) + '.');
+  });
+  rows.splice.apply(rows, [em, 0].concat(L));
+  notas.unshift('Horário de treino que muda: ' + quem + '. Escrevi ' + hl.slots.length + ' Teu dia: ' + tipos.join(', ') + ', com o pré-treino até 1h antes e o pós logo depois. Acordar ' + _diMoFdsHora(W) + ' e dormir ' + _diMoFdsHora(S) + (hl.wake != null ? '' : ' (ele não deu a hora na pergunta 59, usei o padrão)') + ' valem pra todos: se no turno dele o sono também muda, ajusta na mão.');
+  if (hl.h78) notas.push('Pra achar o 2º horário usei também o que ele respondeu em "Em qual horário treina": "' + hl.h78 + '".');
+  if (hl.faixa) notas.push('Ele escreveu faixa de horário ("das X às Y"): pode ser o horário do trabalho, não do treino. Confere a hora do treino em cada Teu dia.');
+  return { n: L.length, tipos: hl.slots.length, notas };
+}
 function _diMoMonta(rows, ini, op) {
   const sec = r => String((r && r[0]) || '').toLowerCase().trim(), PR = t => t === 'almoco' || t === 'janta';
   if (_diDiaCab_(rows).cab.size) return { erro: 'Esta dieta tem ciclo de carbo (dias com rótulo). O Montar não mexe em dieta com ciclo: usa Secar mais, Crescer mais ou Digitar na barra.' };
@@ -33804,8 +33896,9 @@ function _diMoMonta(rows, ini, op) {
   if (C < 60) { G = Math.max(Math.round(0.6 * peso), Math.round(0.2 * K / 9)); C = (K - 4 * P - 9 * G) / 4; }
   if (C < 20) return { erro: 'Com ' + _diMacN(K) + ' kcal e ' + Math.round(P) + ' g de proteína quase não sobra carbo. Sobe as calorias ou baixa a proteína.' };
   const toks = _diMoModelo(ini.modeloTxt) || ['desjejum', 'almoco', 'lanche', 'janta'], cm = _diMoComida(ini, op.lip), n = toks.length;
-  const alv = _diMoAloca({ kc: K, p: P, c: C, g: G }, toks, _diMoTreino(ini.turno, toks));
+  const alv = _diMoAloca({ kc: K, p: P, c: C, g: G }, toks, ini.horMuda ? [] : _diMoTreino(ini.turno, toks));   // v728: treino muda de horário, carbo igual
   const notas = [], extra = [];
+  if (ini.horMuda) notas.push('O horário de treino dele muda: o carbo ficou igual nas refeições, sem reforço em volta de um turno só.');
   if (!rows.some(r => /^(cardio|aerob)/.test(sec(r)))) {
     if (ini.coracao) notas.push('Não escrevi o cardio: ele marcou coração, dor no peito ou remédio de pressão. Esse texto é contigo.');
     else if (op.lip) extra.push(['cardio', '5x na semana', '30 min', 'Caminhada em ritmo firme ou bicicleta, no mínimo 150 minutos na semana. Teu exame veio com o colesterol ou o triglicerídeo alto, e o cardio é o que mais ajuda a baixar. Conta quando tu sua e fica levemente ofegante. Com relógio, pelo menos 120 batimentos.']);   // v714
@@ -34073,7 +34166,7 @@ function _diMoDesenha() {
     if (!ini) h += '<div class="te-ent-linha">Não achei a anamnese inicial deste aluno. Sem ela não tem o que ele come nem o modelo de refeições: monta na mão ou copia de outro aluno.</div>';
     else {
       const d = [ini.sexo === 'M' ? 'Homem' : ini.sexo === 'F' ? 'Mulher' : '', ini.idade ? Math.round(ini.idade) + ' anos' : '', ini.alt ? String((ini.alt / 100).toFixed(2)).replace('.', ',') + ' m' : '', ini.nivelTxt].filter(Boolean).join(' · ');
-      h += '<div class="di-mo-dados">' + e(d || 'Faltam dados do corpo na anamnese') + (ini.objTxt ? '<br>Objetivo: ' + e(ini.objTxt.replace(/<[^>]*>/g, '')) : '') + (ini.modeloTxt ? '<br>Modelo: ' + e(ini.modeloTxt.replace(/<[^>]*>/g, '')) : '') + (ini.turno ? '<br>Treina: ' + e(ini.turno.replace(/<[^>]*>/g, '').toLowerCase()) : '') + (ini.balanca ? '<br>Balança: ' + e(ini.balancaTxt.toLowerCase()) : '') + '</div>';
+      h += '<div class="di-mo-dados">' + e(d || 'Faltam dados do corpo na anamnese') + (ini.objTxt ? '<br>Objetivo: ' + e(ini.objTxt.replace(/<[^>]*>/g, '')) : '') + (ini.modeloTxt ? '<br>Modelo: ' + e(ini.modeloTxt.replace(/<[^>]*>/g, '')) : '') + (ini.turno ? '<br>Treina: ' + e(ini.turno.replace(/<[^>]*>/g, '').toLowerCase()) : '') + (ini.horMuda ? '<br>Horário de treino: ' + e(ini.horResp.toLowerCase()) : '') + (ini.balanca ? '<br>Balança: ' + e(ini.balancaTxt.toLowerCase()) : '') + '</div>';
       const get = ini.get ? Math.round(ini.get / 10) * 10 : null;
       h += get ? '<div class="di-mo-get">Gasto estimado: perto de <b>' + _diMacN(get) + ' kcal</b> por dia <small>(' + e(ini.fatorTxt) + ')</small></div>' : '<div class="di-mo-get">Sem peso, altura, idade ou sexo na anamnese não dá pra estimar o gasto. Digita as calorias.</div>';
       const kc0 = get ? Math.max(ini.sexo === 'F' ? 1200 : 1500, Math.round((get + (ini.obj === 'crescer' ? 200 : ini.obj === 'secar' ? -500 : ini.obj === 'saude' ? -300 : 0)) / 50) * 50) : '';
@@ -34134,6 +34227,7 @@ function diMoMontaIni() {
   let r; try { r = _diMoMonta(dietaData, ini, op); } catch (_) { r = { erro: 'Não consegui montar com esses números. Confere as calorias e a proteína.' }; }
   if (r.erro) { _diMo.pronto = { tit: 'Não montou', res: r.erro, notas: [] }; _diMoDesenha(); _diMo.pronto = null; return; }
   try { const fs = _diMoFdsPoe(r.rows, _diMo.j, false); if (fs.n) r.notas.unshift('Fim de semana: ' + fs.n + (fs.n === 1 ? ' linha' : ' linhas') + ' em "Teu dia · Fim de semana"' + (fs.se ? ' e um "Se acontecer" pro churrasco ou a família' : '') + '.'); r.notas = r.notas.concat(fs.notas); } catch (_) {}   // v697
+  try { const hp = _diMoHorPoe(r.rows, _diMo.j); r.notas = r.notas.concat(hp.notas); } catch (_) {}   // v728
   _diMoPoe(r.rows);
   DIETA_OPEN_BLOCKS.add('info'); dietaData.forEach((x, i) => { if (String((x && x[0]) || '').toLowerCase().trim() === 'ref') DIETA_OPEN_BLOCKS.add('ref-' + i); });
   renderDietaEditor();
@@ -35775,7 +35869,7 @@ const GHSU = (() => {
     const dBaixo = A.desempenho != null && A.desempenho <= 2, eBaixa = A.energia != null && A.energia <= 2;
     if ((dBaixo || eBaixa) && !prePronto) {
       const m = dBaixo ? 'desempenho no treino em ' + A.desempenho + ' de 5' : 'energia do dia em ' + A.energia + ' de 5';
-      const semCafe = est ? 'ele usa ' + est[0] : A.pressao ? 'ele toma remédio de pressão ou de coração' : A.sonoRuim ? 'o sono está ruim' : /noite/.test(nrm(A.turno)) ? 'ele treina à noite' : '';
+      const semCafe = est ? 'ele usa ' + est[0] : A.pressao ? 'ele toma remédio de pressão ou de coração' : A.sonoRuim ? 'o sono está ruim' : /noite/.test(nrm(A.turno)) ? (A.turnoMuda ? 'numa das semanas ele treina à noite' : 'ele treina à noite') : '';
       if (!semCafe) { liga('cafeina', m); liga('taurina', m + ', junto da cafeína'); }
       else if (!A.pressao) liga('citrulina', m + ', sem cafeína porque ' + semCafe);
     }
@@ -36077,7 +36171,7 @@ function _suMoIni(j) {
   const exa = resp.find(y => /exames de sangue/.test(N(_teFiTxt(y.p)))), wheyTxt = R(/pacote de whey/), alergia = String(d.alergia || '');
   // v668: o que os gatilhos dos suplementos do levantamento leem
   const sim = re => /^sim\b/.test(N(R(re)).trim()), sonoT = N(R(/como e o seu sono/)), saude = comResto(/apresenta algum problema de saude/);
-  const g668 = { desempenho: nota(/desempenho nos treinos/), energia: nota(/disposicao e energia/), fome: nota(/como esta sua fome/), turno: R(/qual turno treina/), estomago: sim(/estomago e sensivel/), tireoide: sim(/problema de tireoide/), letargia: sim(/letargia ou retencao/),
+  const g668 = { desempenho: nota(/desempenho nos treinos/), energia: nota(/disposicao e energia/), fome: nota(/como esta sua fome/), turno: R(/qual turno treina/) + (_diMoHorLe({ fichas: [f] }).slots.some(x => x.tur === 'noite') ? ' noite' : ''), turnoMuda: !!_diMoHorLe({ fichas: [f] }).muda, estomago: sim(/estomago e sensivel/), tireoide: sim(/problema de tireoide/), letargia: sim(/letargia ou retencao/),
     pressao: sim(/medicamento para pressao/), saude, bebeTodoDia: /todos os dias/.test(N(R(/voce bebe\b/))), semProbiotico: /nenhum/.test(N(R(/quais probioticos/))), pensaDormir: /penso muito/.test(sonoT), usaHoje: sim(/utilizando hormonios atualmente/) ? R(/quais substancias/) : '',
     celulite: sim(/celulite/), intestino: R(/como funciona .*intestino/), preTreino: R(/pre-? ?treino ou cafeina/), queda: R(/tem queda de cabelo/) };
   const sint = R(/atualmente algum desses sintomas/), horm = /^sim\b/.test(N(R(/contratou o acompanhamento hormonal/)).trim());
@@ -36106,7 +36200,7 @@ function _suMoQueda(ini) { return !!(ini && (/queda de cabelo/.test(_teFiNorm(in
 function _suMoGatilhos(ini, sonoRuim) {
   const N = _teFiNorm, oralB = _suMoOralBloco(); if (!ini) return GHSU.gatilhos({ oral: oralB });
   const q = ini.g668 || {}, txt = N([q.saude, ini.fatTxt, ini.sint].join(' '));
-  return GHSU.gatilhos({ sexo: ini.sexo, usa: ini.usa, remedios: ini.remedios, sintomas: ini.sint, saude: q.saude, fat: ini.fat, desempenho: q.desempenho, energia: q.energia, fome: q.fome, turno: q.turno, sonoRuim: !!sonoRuim, pressao: !!q.pressao,
+  return GHSU.gatilhos({ sexo: ini.sexo, usa: ini.usa, remedios: ini.remedios, sintomas: ini.sint, saude: q.saude, fat: ini.fat, desempenho: q.desempenho, energia: q.energia, fome: q.fome, turno: q.turno, turnoMuda: !!q.turnoMuda, sonoRuim: !!sonoRuim, pressao: !!q.pressao,
     estomago: !!q.estomago, semProbiotico: !!q.semProbiotico, lactose: !!ini.lac, intestinoPreso: /intestino preso|constipa|prisao de ventre/.test(txt), secar: !!ini.secar, dorArticular: !!ini.artic, artrose: !!ini.artrose, artic: ini.artic, bebeTodoDia: !!q.bebeTodoDia,
     tireoide: !!q.tireoide, pensaDormir: !!q.pensaDormir, celulite: !!q.celulite, intestino: q.intestino, preTreino: q.preTreino, queda: q.queda, gestante: _suMoGesta(ini), retencao: /retencao de liquido/.test(N(ini.sint)) || (!!q.letargia && /retencao|inchac|incha\b/.test(txt)),
     oral: oralB ? true : (GHSU.oral(q.usaHoje) ? 'ele relatou anabolizante oral no que usa hoje' : '') });
