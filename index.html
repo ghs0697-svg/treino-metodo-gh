@@ -9304,6 +9304,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <div class="mais-sep">PREFERÊNCIAS</div>
     <div class="tema-row"><span>Aparência</span><div class="tema-seg" id="temaSeg"><button type="button" id="temaCla" onclick="ghTema('claro')">Claro</button><button type="button" id="temaEsc" onclick="ghTema('escuro')">Escuro</button></div></div>
     <div class="tema-row da-row"><span>Cronômetro automático<small>O descanso começa sozinho quando tu anota a série</small></span><div class="tema-seg" id="daSeg"><button type="button" id="daDes" aria-pressed="false" onclick="descAutoSet(false)">Desligado</button><button type="button" id="daLig" class="on" aria-pressed="true" onclick="descAutoSet(true)">Ligado</button></div></div>
+    <div class="tema-row da-row med-row"><span>Medida da dieta<small>Balança mostra em gramas. Colher e concha mostra a medida caseira com o grama junto</small></span><div class="tema-seg" id="medSeg"><button type="button" id="medBal" aria-pressed="false" onclick="medidaSet('balanca')">Balança</button><button type="button" id="medCol" aria-pressed="false" onclick="medidaSet('caseira')">Colher e concha</button></div></div>
     <button type="button" class="mais-opt" onclick="modoAplica(_modoAtual() === 'simples' ? 'completo' : 'simples')">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><line x1="14" y1="17.5" x2="21" y2="17.5"/></svg></span><span id="modoToggleLabel">Modo do app: Completo (tocar pra Intuitivo)</span>
     </button>
@@ -29445,10 +29446,11 @@ function renderDiet() {
   </div>`;
 
   // Regras gerais
-  if (d.regras.length > 0) {
+  const _regras736 = _medRegras_(d);   // v736: a linha das medidas segue a escolha do aluno
+  if (_regras736.length > 0) {
     html += `<div class="diet-section-toggle" onclick="toggleDietSection('regras')"><span class="tog-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><polyline points="3 5.5 4 6.5 6 4.5"/><polyline points="3 11.5 4 12.5 6 10.5"/><polyline points="3 17.5 4 18.5 6 16.5"/></svg></span><span class="tog-label">Regras Gerais</span><span class="tog-chev" id="regrasArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></div>`;
     html += `<div class="diet-section-content" id="regrasContent">`;
-    d.regras.forEach(r => {
+    _regras736.forEach(r => {
       html += `<div class="diet-rule"><span class="diet-rule-name">${_dx(r.nome)}:</span><span class="diet-rule-value">${_dx(r.valor || '')}${r.detalhe ? ' · ' + _dx(r.detalhe) : ''}</span></div>`;
     });
     html += `</div>`;
@@ -29669,7 +29671,75 @@ function _refResumoHtml_(ref, uid) {
     return '<small class="dm-res" id="dmRes' + uid + '" data-res="' + partes.map(encodeURIComponent).join('|') + '">' + partes[0] + '</small>';
   } catch (_) { return ''; }
 }
-function renderFoodItem(a) {
+// ══ v736 (GH 30/11): o aluno escolhe no Mais como quer ver a dieta: Balança (grama) ou Colher e concha (medida caseira com o
+// grama entre parênteses). Só a TELA muda: DIET_DATA, macros, lista de compras, Secar mais / Crescer mais e o PDF continuam no
+// grama que veio da planilha. Sem escolha, aparece como o protocolo veio (o Montar já escreve conforme a anamnese, v722). A tabela
+// é a mesma do Montar (DI_CAS, da Entregas); alimento fora da tabela fica em grama.
+const _MED_KEY = () => 'gh_medida_' + (typeof STUDENT_ID !== 'undefined' ? STUDENT_ID : '');
+function _medPref_() { try { const v = localStorage.getItem(_MED_KEY()); return v === 'balanca' || v === 'caseira' ? v : ''; } catch (_) { return ''; } }
+// o que o protocolo trouxe: 'caseira' se alguma quantidade já vem com a medida na frente, senão 'balanca'
+function _medDoProtocolo_() {
+  try {
+    const d = DIET_DATA; if (!d) return 'balanca';
+    let cas = false;
+    const olha = arr => (arr || []).forEach(a => { if (cas || !a) return; const t = _diCasTiraQ(a.qtd) || _diCasTiraAlt(a.nome); if (t && t.modo === 3) cas = true; });
+    (d.ciclos || []).forEach(cy => (cy.refeicoes || []).forEach(r => { olha(r.alimentos); (r.opcoes || []).forEach(o => olha(o.alimentos)); }));
+    return cas ? 'caseira' : 'balanca';
+  } catch (_) { return 'balanca'; }
+}
+function _medModo_() { return _medPref_() || _medDoProtocolo_(); }
+function _medQ_(nome, q) {
+  const p = _medPref_(); if (!p || q == null || q === '') return q;
+  const t = _diCasTiraQ(q), g = t ? t.limpo : String(q);
+  if (p === 'balanca') return g;
+  return _diCasQ(nome, g, 3) || q;
+}
+function _medNome_(nome) {
+  const p = _medPref_(); if (!p || String(nome || '').indexOf('(') < 0) return nome;
+  return String(nome).split(/(\s*\|\s*)/).map((pc, j) => {
+    if (j % 2) return pc;
+    const t = _diCasTiraAlt(pc), g = t ? t.limpo : pc;
+    if (p === 'balanca') return g;
+    return _diCasAlt(g, 3) || pc;
+  }).join('');
+}
+// a linha "Medidas caseiras" das regras: some com Balança; com Colher e concha é refeita pelo que aparece na dieta
+function _medRegras_(d) {
+  const base = (d.regras || []).filter(r => String(r.nome || '').trim() !== DI_CAS_LEG);
+  const p = _medPref_();
+  if (!p) return d.regras || [];
+  if (p === 'balanca') return base;
+  const usou = {}, preparo = [];
+  const so = t => String(t || '').replace(/\s*\(.*$/, '').replace(/<[^>]*>/g, '').trim();
+  const marca = nome => { const e = _diCasAcha(nome); if (!e) return; usou[e[0]] = 1; if (e[2]) { const t = so(nome).toLowerCase() + ' ' + e[2]; if (preparo.indexOf(t) < 0) preparo.push(t); } };
+  const olha = arr => (arr || []).forEach(a => {
+    if (!a) return;
+    const q = _medQ_(a.nome, a.qtd); if (q !== a.qtd && _diCasTiraQ(q)) marca(so(a.nome));
+    if (!a.qtd) String(a.nome || '').split(/\s*\|\s*/).forEach(pc => { const t = _diCasTiraAlt(_medNome_(pc)); if (t && t.modo === 3) marca(so(pc)); });
+  });
+  (d.ciclos || []).forEach(cy => (cy.refeicoes || []).forEach(r => { olha(r.alimentos); (r.opcoes || []).forEach(o => olha(o.alimentos)); }));
+  if (!Object.keys(usou).length) return base;
+  const leg = ['As medidas valem pro alimento pronto (cozido, assado ou grelhado).'];
+  if (usou['palma da mão']) leg.push('Palma da mão: filé do tamanho e da espessura da tua palma, sem os dedos.');
+  if (usou['copo americano']) leg.push('Copo americano: 190 ml.');
+  if (usou['xícara de chá']) leg.push('Xícara de chá: 240 ml.');
+  if (preparo.length) leg.push('Como medir: ' + preparo.join(', ') + '.');
+  return [{ nome: DI_CAS_LEG, valor: leg.join(' '), detalhe: '' }].concat(base);
+}
+function medidaSync() {
+  const m = _medModo_();
+  const a = document.getElementById('medBal'), b = document.getElementById('medCol');
+  if (a) { a.classList.toggle('on', m === 'balanca'); a.setAttribute('aria-pressed', m === 'balanca' ? 'true' : 'false'); }
+  if (b) { b.classList.toggle('on', m === 'caseira'); b.setAttribute('aria-pressed', m === 'caseira' ? 'true' : 'false'); }
+}
+function medidaSet(m) {
+  try { localStorage.setItem(_MED_KEY(), m); } catch (_) {}
+  medidaSync();
+  try { if (DIET_DATA && typeof renderDiet === 'function') renderDiet(); } catch (_) {}
+}
+
+function renderFoodItem(a0) {
+  const a = (a0 && _medPref_()) ? Object.assign({}, a0, { qtd: _medQ_(a0.nome, a0.qtd), nome: _medNome_(a0.nome) }) : a0;
   if (a.alt) {
     // linha de alternativa inline ("op" no meio da refeição): troca equivalente, não item novo
     return `<div class="diet-food-item diet-food-alt">
@@ -30091,6 +30161,7 @@ function openMaisSheet() {
   if (typeof updatePdfButtonLabel === 'function') updatePdfButtonLabel();
   try { _fonteBtnRefresh(); } catch (_) {}   // v469
   try { _modoBtnRefresh(); } catch (_) {}   // v584
+  try { medidaSync(); } catch (_) {}   // v736
   try { document.querySelectorAll('#maisSheet .mais-grid').forEach(function (g) { var vs = [].filter.call(g.children, function (b) { b.classList.remove('span2'); return getComputedStyle(b).display !== 'none'; }); if (vs.length % 2) vs[vs.length - 1].classList.add('span2'); }); } catch (_) {}   // v682
   var mv = document.getElementById('maisVersao');
   if (mv) mv.textContent = 'Método GH · app ' + String(window.GH_APP_V || '').replace('metodo-gh-', '');
@@ -32337,7 +32408,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v735';
+var APP_SHELL_V = 'metodo-gh-v736';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
