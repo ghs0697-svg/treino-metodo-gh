@@ -4170,6 +4170,32 @@
   .te-mode-tab { background: #222; border: 1px solid #333; color: #888; padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .te-mode-tab:hover:not(:disabled) { color: #ccc; border-color: var(--gold-dim); }
   .te-mode-tab.active { background: var(--gold-bg, var(--gold)); color: var(--dark); border-color: var(--gold); }
+  .exa-wrap { color: #e7e2d8; padding: 4px 2px 24px; max-width: 980px; margin: 0 auto; }
+  .exa-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .exa-top b { display: block; color: var(--gold); font-size: 15px; }
+  .exa-top small { display: block; color: #8a8579; font-size: 12px; margin-top: 2px; }
+  .exa-vazio { padding: 24px 12px; text-align: center; color: #9a9389; font-size: 13px; line-height: 1.5; }
+  .exa-aviso { font-size: 12.5px; line-height: 1.5; padding: 9px 11px; border-radius: 10px; background: rgba(212,175,106,.10); border: 1px solid rgba(212,175,106,.3); margin-bottom: 12px; }
+  .exa-tab-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; }
+  .exa-tab { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .exa-tab th, .exa-tab td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .exa-tab th { font-size: 12px; color: var(--gold); font-weight: 800; vertical-align: bottom; }
+  .exa-tab th small { display: block; font-size: 9.5px; color: #8a8579; font-weight: 600; }
+  .exa-tab .exa-m { text-align: left; position: sticky; left: 0; background: var(--dark, #17140f); z-index: 1; font-weight: 600; }
+  .exa-tab .exa-m small { color: #8a8579; font-weight: 500; font-size: 10.5px; }
+  .exa-tab tr.exa-g td { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8a8579; padding-top: 12px; position: sticky; left: 0; }
+  .exa-tab td.exa-fora { color: var(--gold); font-weight: 800; }
+  .exa-tab td.exa-nd { color: #55504a; }
+  .exa-tab i { font-style: normal; font-size: 9px; margin-left: 4px; }
+  .exa-up { color: #c98b6b; } .exa-dn { color: #7fae8f; }
+  .exa-leg { font-size: 11.5px; color: #8a8579; line-height: 1.5; margin-top: 8px; }
+  .exa-fora-l { color: var(--gold); font-weight: 800; }
+  .exa-nao { margin-top: 14px; font-size: 13px; }
+  .exa-nao > b { display: block; margin-bottom: 6px; }
+  .exa-nao-l { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); min-width: 0; }
+  .exa-nao-l span { min-width: 0; overflow-wrap: anywhere; }
+  .exa-nao-l small { color: #8a8579; }
+  .exa-nao-l a { color: var(--gold); font-weight: 700; flex: 0 0 auto; }
   .te-mode-tab:disabled { opacity: 0.3; cursor: not-allowed; }
   .te-tpl-btn { background: #2a2a2a; border: 1px solid var(--gold-dim); color: var(--gold); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .te-tpl-btn:hover { background: var(--gold-dim); }
@@ -4442,6 +4468,11 @@
     #trainerEditor .te-top-bar > #trainerSaveBtn { order: 5; }
     #trainerEditor .te-top-bar > .te-btn:last-child { order: 6; }
     #trainerEditor #teRecadoBtn .te-lbl, #trainerEditor #teFantasmaBtn .te-lbl { display: none; }
+    #trainerEditor .te-mode-tab { padding: 7px 12px; }
+  }
+  /* v735: com a 6ª aba (EXAMES) as abas ficam sem o desenho até 1279 px, pra caber no andar delas sem abrir um 3º andar */
+  @media (min-width: 481px) and (max-width: 1279px) {
+    #trainerEditor .te-mode-tab .te-ico { display: none; }
     #trainerEditor .te-mode-tab { padding: 7px 12px; }
   }
   /* tela grande (padrão da v615, que o GH pediu com letra grande): mesmos dois andares, letra de 14 px pra cima */
@@ -32306,7 +32337,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v734';
+var APP_SHELL_V = 'metodo-gh-v735';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -39342,6 +39373,7 @@ function renderEditorTopBar() {
     <button class="te-mode-tab${currentEditMode === 'planta' ? ' active' : ''}" ${dietaData ? `onclick="switchEditMode('planta')"` : 'disabled'}><span class="te-ico">🕒 </span>PLANTA</button>
     <button class="te-mode-tab${currentEditMode === 'esforco' ? ' active' : ''}" ${trainerData ? `onclick="switchEditMode('esforco')"` : 'disabled'}><span class="te-ico">📊 </span>ESFORÇO</button>
     <button class="te-mode-tab${currentEditMode === 'raiox' ? ' active' : ''}" ${trainerData ? `onclick="switchEditMode('raiox')"` : 'disabled'}><span class="te-ico">🩻 </span>RAIO-X</button>
+    <button class="te-mode-tab${currentEditMode === 'exames' ? ' active' : ''}" ${trainerSheetId ? `onclick="switchEditMode('exames')"` : 'disabled'}><span class="te-ico">🧪 </span>EXAMES</button>
   `;
   document.getElementById('teModeTabs').innerHTML = tabs;
   try { teFichaSinc(); } catch (_) {}   // v656
@@ -39889,6 +39921,7 @@ function renderCurrentEditor() {
   if (currentEditMode === 'treino') renderTrainerEditor();
   else if (currentEditMode === 'esforco') renderEsforcoPanel();
   else if (currentEditMode === 'raiox') renderRaioXPanel();
+  else if (currentEditMode === 'exames') renderExamesPanel();   // v735
   else if (currentEditMode === 'planta') renderPlantaPanel();   // v608
   else renderDietaEditor();
 }
@@ -40059,6 +40092,108 @@ function _raioxAcao(x) {
   if (x.nAj != null && x.nAj >= 1) return { ic: '💬', t: `${x.nAj} ajuste${x.nAj === 1 ? '' : 's'} recente${x.nAj === 1 ? '' : 's'} pra revisar`, cls: 'rx-warn' };
   if (x.comDado === 0) return { ic: '⚪', t: 'Sem dados de esforço ainda: o aluno marca no modo treino', cls: 'rx-none' };
   return { ic: '✅', t: 'Tudo calibrado, sem ação urgente', cls: 'rx-ok' };
+}
+
+// ══ v735 (GH 30/11): EXAMES lado a lado, número a número, com a data de cada um ══
+// Fonte: a pasta "Exames" do aluno no Drive (pasta padrão, onde a Ajustes Vitor salva o que chega pelo suporte) + o exame
+// anexado nas anamneses. A Vercel (action=exames_aluno) lê cada PDF separado, sem IA, e acha a data da coleta no laudo.
+// Foto e PDF escaneado não têm texto: ficam listados embaixo com o link pra abrir. Só leitura, nada grava.
+const _EXA_GRUPOS = [
+  ['Hormônios', ['testo', 'e2', 'prolactina', 'dht']], ['Sangue', ['hemat', 'hemog']], ['Fígado', ['tgo', 'tgp', 'ggt']],
+  ['Colesterol e triglicérides', ['coltot', 'ldl', 'hdl', 'trig']], ['Glicose e insulina', ['glic', 'a1c', 'insulina', 'homa']],
+  ['Vitaminas e minerais', ['vitd', 'b12', 'ferritina', 'zinco', 'folico']], ['Tireoide', ['tsh']]
+];
+// fora do corte (os mesmos da leitura do Montar, v717/v719): só pra pintar a célula, quem decide é o treinador
+function _exaFora(k, v, mul) {
+  const c = { hemat: v > 50, hemog: v > (mul ? 15 : 16), tgo: v > 40, tgp: v > 41, ggt: v > (mul ? 38 : 55), coltot: v > 190, ldl: v > 115, hdl: v < 40, trig: v > 150,
+    glic: v >= 100, a1c: v >= 5.7, insulina: v > 12, homa: v > 2.5, vitd: v < 30, b12: v < 300, ferritina: v < (mul ? 30 : 50), zinco: v < 70, folico: v < 7, tsh: v > 4,
+    prolactina: !mul && v > 25, dht: !mul && v > 990 };
+  return !!c[k];
+}
+const _exa = { sid: '', st: null, ped: 0 };
+async function _exaFicha_(sid, tok) {
+  const c = _teFi.cache.get(sid); if (c) return c;
+  try {
+    const _fl = _tfSids.get(String(sid)) || null;
+    const r = await fetch(TRAINER_APPS_SCRIPT + '?action=ficha_aluno' + (_fl ? '&linha=' + _fl.linha : '&id=' + encodeURIComponent(sid)) + '&token=' + encodeURIComponent(tok) + '&_=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json(); if (j && j.ok && Array.isArray(j.fichas)) { _teFi.cache.set(sid, j); return j; }
+  } catch (_) {}
+  return null;
+}
+function _exaAnexos_(j) {   // ids dos anexos com "exame" nas anamneses + a data da ficha (pra quando o laudo não traz data)
+  const out = [];
+  ((j && j.fichas) || []).forEach(f => {
+    let dt = 0; const m = String(f.data || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) dt = Date.UTC(+m[3], +m[2] - 1, +m[1], 12);
+    (f.respostas || []).forEach(y => { if (!/exame/.test(_teFiNorm(_teFiTxt(y.p)))) return; String(y.r == null ? '' : y.r).replace(/[-\w]{25,}/g, id => { if (!out.some(o => o.id === id)) out.push({ id, dt }); return id; }); });
+  });
+  return out.slice(0, 12);
+}
+async function renderExamesPanel(fresh) {
+  const cont = document.getElementById('trainerDaysContainer'); if (!cont) return;
+  const sid = trainerSheetId; if (!sid) return;
+  const tok = localStorage.getItem('gh_trainer_token') || '';
+  if (!tok) { cont.innerHTML = '<div class="exa-vazio">Falta a senha do treinador neste aparelho. <button class="te-btn" onclick="if(_trainerToken_(true))renderExamesPanel(true)">Pôr a senha</button></div>'; return; }
+  if (fresh || _exa.sid !== sid || !_exa.st) {
+    const ped = ++_exa.ped; _exa.sid = sid; _exa.st = { car: true };
+    cont.innerHTML = '<div class="exa-vazio">Lendo os exames do aluno…</div>';
+    let st;
+    try {
+      const j = await _exaFicha_(sid, tok);
+      const an = _exaAnexos_(j);
+      const sexo = (typeof _suMoIni === 'function' && j) ? (((() => { try { return _suMoIni(j); } catch (_) { return null; } })() || {}).sexo || '') : '';
+      const r = await fetch(LOG_ENDPOINT + '?action=exames_aluno&token=' + encodeURIComponent(tok) + '&id=' + encodeURIComponent(sid) + '&ids=' + an.map(a => a.id).join(',') + '&datas=' + an.map(a => a.dt || 0).join(',') + '&_=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+      if (r && r.ok) st = { r, mul: /^f/i.test(String(sexo)) };
+      else if (r && r.error === 'unauthorized') st = { erro: 'A senha do treinador deste aparelho não confere.' };
+      else st = { erro: 'Os exames não vieram agora. Tenta de novo em instantes.' };
+    } catch (_) { st = { erro: 'Sem resposta do servidor. Confere a internet.' }; }
+    if (ped !== _exa.ped || sid !== trainerSheetId || currentEditMode !== 'exames') return;
+    _exa.st = st;
+  }
+  cont.innerHTML = '<div class="exa-wrap">' + _exaHtml_(_exa.st) + '</div>';
+}
+function _exaHtml_(st) {
+  const e = escTrainer, br = n => String(n).replace('.', ',');
+  if (!st || st.car) return '<div class="exa-vazio">Lendo os exames do aluno…</div>';
+  if (st.erro) return '<div class="exa-vazio">' + e(st.erro) + ' <button class="te-btn ghost" onclick="renderExamesPanel(true)">Tentar de novo</button></div>';
+  const arqs = (st.r.arquivos || []);
+  const lidos = arqs.filter(a => a.lido && Object.keys(a.valores || {}).length);
+  const dBR = t => { const d = new Date(t); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); };
+  const dia = t => t ? dBR(t) : 'sem data';
+  // uma coluna por dia de exame: arquivos do mesmo dia se juntam (o primeiro que tem o marcador vale)
+  const cols = [];
+  lidos.forEach(a => { const k = a.data ? dia(a.data) : 'sem data:' + a.id; let c = cols.find(x => x.k === k); if (!c) { c = { k, t: a.data || 0, de: a.dataDe, v: {}, arqs: [] }; cols.push(c); } c.arqs.push(a); Object.keys(a.valores).forEach(m => { if (!c.v[m]) c.v[m] = a.valores[m]; }); });
+  cols.sort((a, b) => a.t - b.t);
+  let h = '<div class="exa-top"><div><b>Exames lado a lado</b><small>Da pasta Exames do aluno e do exame anexado nas anamneses, do mais antigo pro mais novo.</small></div><button class="te-btn ghost" onclick="renderExamesPanel(true)">Ler de novo</button></div>';
+  if (!st.r.pasta) h += '<div class="exa-aviso">Este aluno ainda não tem a pasta <b>Exames</b> no Drive. Exame que chegar pelo suporte vai pra pasta do aluno, subpasta <b>Exames</b>.</div>';
+  if (!cols.length) h += '<div class="exa-vazio">Nenhum exame com texto pra ler' + (arqs.length ? ' (os arquivos abaixo são foto ou PDF escaneado)' : '') + '.</div>';
+  else {
+    const DE = { laudo: '', nome: 'data do nome do arquivo', anamnese: 'data da anamnese', arquivo: 'dia em que entrou no Drive' };
+    h += '<div class="exa-tab-wrap"><table class="exa-tab"><thead><tr><th class="exa-m">Marcador</th>' + cols.map(c => '<th>' + e(c.t ? dBR(c.t) : 'sem data') + (DE[c.de] ? '<small>' + e(DE[c.de]) + '</small>' : '') + '</th>').join('') + '</tr></thead><tbody>';
+    _EXA_GRUPOS.forEach(([g, ks]) => {
+      const tem = ks.filter(k => cols.some(c => c.v[k]));
+      if (!tem.length) return;
+      h += '<tr class="exa-g"><td colspan="' + (cols.length + 1) + '">' + e(g) + '</td></tr>';
+      tem.forEach(k => {
+        const nome = (cols.find(c => c.v[k]) || {}).v[k].nome, un = (cols.find(c => c.v[k]) || {}).v[k].un || '';
+        let ant = null;
+        h += '<tr><td class="exa-m">' + e(nome) + (un ? ' <small>' + e(un) + '</small>' : '') + '</td>' + cols.map(c => {
+          const x = c.v[k]; if (!x) return '<td class="exa-nd">·</td>';
+          const seta = ant == null || x.v === ant ? '' : (x.v > ant ? '<i class="exa-up">▲</i>' : '<i class="exa-dn">▼</i>');
+          ant = x.v;
+          return '<td class="' + (_exaFora(k, x.v, st.mul) ? 'exa-fora' : '') + '">' + e(br(x.v)) + seta + '</td>';
+        }).join('') + '</tr>';
+      });
+    });
+    h += '</tbody></table></div><div class="exa-leg"><span class="exa-fora-l">Em dourado</span>: fora do corte que o Montar usa. ▲▼: subiu ou desceu em relação ao exame anterior.</div>';
+  }
+  const nao = arqs.filter(a => !a.lido || !Object.keys(a.valores || {}).length);
+  if (nao.length) {
+    const POR = { foto: 'foto', escaneado: 'PDF escaneado', outro: 'outro tipo de arquivo', erro: 'não abriu' };
+    h += '<div class="exa-nao"><b>Pra olhar na mão</b>' + nao.map(a => '<div class="exa-nao-l"><span>' + e(a.data ? dBR(a.data) : 'sem data') + ' · ' + e(a.nome || 'anexo da anamnese') + ' <small>' + e(a.lido ? 'sem marcador conhecido' : (POR[a.porque] || 'não lido')) + '</small></span><a href="https://drive.google.com/file/d/' + encodeURIComponent(a.id) + '/view" target="_blank" rel="noopener">abrir</a></div>').join('') + '</div>';
+  }
+  if (st.r.sobra) h += '<div class="exa-leg">Mais ' + st.r.sobra + ' arquivos antigos ficaram de fora (o painel lê os 16 mais novos).</div>';
+  h += '<div class="exa-leg">Pasta padrão: <b>Alunos / nome do aluno / Exames</b>. Quando o laudo não traz a data da coleta, o nome do arquivo começando pela data (2026-11-28 exame.pdf) põe o exame no dia certo.</div>';
+  return h;
 }
 
 async function renderRaioXPanel() {
