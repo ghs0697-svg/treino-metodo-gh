@@ -1824,6 +1824,14 @@
   .history-bar-fill.empty { background: #333; }
   .history-bar-val { color: var(--white); font-size: 11px; font-weight: 700; text-align: right; }
   .hist-chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 10px 0 12px; }
+  .hist-modos { display: flex; gap: 4px; padding: 3px; margin: 2px 0 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .hist-modo-b { flex: 1; min-width: 0; border: 0; background: transparent; color: #9a9389; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 6px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .hist-modo-b.on { background: var(--gold); color: #15120a; }
+  .hist-modo-nota { font-size: 11px; line-height: 1.4; color: #8a8579; margin: -4px 0 10px; }
+  :root[data-theme="light"] .hist-modos { background: var(--glass-3); border-color: var(--glass-line); }
+  :root[data-theme="light"] .hist-modo-b { color: var(--fg-2); }
+  :root[data-theme="light"] .hist-modo-b.on { background: var(--gold); color: #fff; }
+  :root[data-theme="light"] .hist-modo-nota { color: var(--fg-2); }
   .hist-chip { background: #222; border: 1px solid #333; color: #aaa; font-size: 11px; padding: 5px 10px; border-radius: 999px; }
   .hist-chip b { color: var(--white); }
   .hist-chip.pr { background: rgba(212,175,106,.12); border-color: rgba(212,175,106,.35); color: var(--gold); }
@@ -18442,26 +18450,56 @@ function _melhorChipHtml_(di, ei, prev) {
 // ══ Histórico de cargas ══
 // Núcleo compartilhado: monta o gráfico e a leitura de tendência de UM exercício.
 // Usado pelo modal (showHistory) e pelo gráfico grande da tela Meu Progresso.
+// v733 (GH 30/11, Hevy 2): o mesmo gráfico mostra a CARGA (maior série válida), a FORÇA ESTIMADA (Epley, a mesma conta do
+// chip do card, até 12 reps) e o VOLUME (soma de carga x repetições das séries válidas). Força estimada é referência, nunca meta.
+let _histModo = 'carga', _histReabre = null;
+function _histVolumeDosSets(sets) {
+  if (!Array.isArray(sets)) return 0;
+  let t = 0;
+  sets.forEach(s => { const kg = parseFloat(String((s || {}).kg || '').replace(',', '.')); const r = parseInt(String((s || {}).reps || '').replace(/[^0-9]/g, ''), 10); if (kg > 0 && r > 0) t += kg * r; });
+  return Math.round(t);
+}
+function _histModoSet(m, el) {
+  _histModo = (m === 'forca' || m === 'volume') ? m : 'carga';
+  try { if (el && el.closest && el.closest('#pgBigChart')) { _pgBigDraw(); return; } } catch (_) {}
+  if (typeof _histReabre === 'function') _histReabre();
+}
+function _histModosHtml_(modo) {
+  const b = (m, t) => `<button type="button" class="hist-modo-b${modo === m ? ' on' : ''}" onclick="_histModoSet('${m}', this)">${t}</button>`;
+  return `<div class="hist-modos" role="tablist">${b('carga', 'Carga')}${b('forca', 'Força estimada')}${b('volume', 'Volume')}</div>`;
+}
 function _histChartData(di, ei) {
   const ex = WORKOUT[di] && WORKOUT[di].exercises[ei];
   if (!ex) return null;
   const _hnm = (!ex.biset && typeof _exAtivo === 'function') ? _exAtivo(di, ei).name : (ex.name || (ex.a || {}).name || '');
+  const modo = (_histModo === 'forca' || _histModo === 'volume') && !ex.biset ? _histModo : 'carga';
   const values = [];
   const _WT = _weekTeto();   // v539
   for (let w = 1; w <= _WT; w++) {
-    const c = parseFloat(_cargaTopo(di, ei, w)) || 0;    // v544: a maior série válida da semana (era a Série 1, que na grade rotulada é o aquecimento)
-    const p = parseFloat(_placasTopo(di, ei, w)) || 0;
+    let c = 0, p = 0;
+    if (modo === 'carga') {
+      c = parseFloat(_cargaTopo(di, ei, w)) || 0;    // v544: a maior série válida da semana (era a Série 1, que na grade rotulada é o aquecimento)
+      p = parseFloat(_placasTopo(di, ei, w)) || 0;
+    } else {
+      let sets = null; try { sets = _soVal(di, String(ei), loadSets(di, String(ei), w)); } catch (_) { sets = null; }
+      if (modo === 'forca') { const f = _forcaEstimadaDoSets(sets); c = f ? f.val : 0; }
+      else c = _histVolumeDosSets(sets);
+    }
     values.push({ w, kg: c, placas: p });
   }
   // Série do gráfico: kg quando existe; exercício só de placas acompanha placas.
   const anyKg = values.some(v => v.kg > 0);
   const val = v => anyKg ? v.kg : v.placas;
   const unit = anyKg ? getUnit() : 'pl';
-  const fmt = (n) => anyKg ? (kgToDisplay(n) + unit) : (n + 'pl');
+  const _milhar = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const fmt = (n) => !anyKg ? (n + 'pl') : modo === 'volume' ? (_milhar(Math.round(parseFloat(kgToDisplay(n)) || 0)) + unit) : (String(kgToDisplay(n)).replace('.', ',') + unit);
   const filled = values.filter(v => val(v) > 0);
-  let html = '';
+  const _rotMax = modo === 'carga' ? 'Recorde' : 'Maior';
+  let html = ex.biset ? '' : _histModosHtml_(modo);
   if (!filled.length) {
-    html = '<div style="color:#888;font-size:12px;text-align:center;padding:18px 6px;">Sem cargas anotadas ainda. Anota semana a semana que a curva aparece aqui.</div>';
+    html += '<div style="color:#888;font-size:12px;text-align:center;padding:18px 6px;">' + (modo === 'carga' ? 'Sem cargas anotadas ainda. Anota semana a semana que a curva aparece aqui.'
+      : modo === 'forca' ? 'A força estimada aparece quando tu anota carga em kg e repetições (até 12) numa série válida.'
+      : 'O volume aparece quando tu anota carga em kg e repetições nas séries válidas.') + '</div>';
   } else {
     const pr = filled.reduce((a, b) => val(b) >= val(a) ? b : a);
     const lo = Math.min(...filled.map(val)), hi = Math.max(...filled.map(val));
@@ -18473,7 +18511,7 @@ function _histChartData(di, ei) {
     const pts = filled.map(v => ({ px: x(v.w), py: y(val(v)), v }));
     const lineD = pts.map((p, i) => (i ? 'L' : 'M') + p.px.toFixed(1) + ' ' + p.py.toFixed(1)).join(' ');
     const areaD = lineD + ` L${pts[pts.length-1].px.toFixed(1)} ${H - padB} L${pts[0].px.toFixed(1)} ${H - padB} Z`;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução da carga por semana">`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${modo === 'carga' ? 'Evolução da carga por semana' : modo === 'forca' ? 'Evolução da força estimada por semana' : 'Evolução do volume por semana'}">`;
     svg += `<defs><linearGradient id="ghGradCarga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(212,175,106,.30)"/><stop offset="1" stop-color="rgba(212,175,106,0)"/></linearGradient></defs>`;
     svg += `<line class="hc-base" x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
     values.forEach(v => { svg += `<line class="hc-base" x1="${x(v.w).toFixed(1)}" y1="${H - padB}" x2="${x(v.w).toFixed(1)}" y2="${H - padB + 3}" stroke="rgba(255,255,255,.2)" stroke-width="1"/>`; });
@@ -18489,7 +18527,7 @@ function _histChartData(di, ei) {
       const isPr = p.v.w === pr.w && val(p.v) === val(pr);
       svg += `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${isPr ? 5 : 3.5}" fill="${isPr ? '#E6CF9C' : '#D4AF6A'}" stroke="#14110c" stroke-width="1.5"/>`;
       // âncora do rótulo clampada pra dentro do quadro (na S1 o "PR 4kg" saía cortado: "R 4kg")
-      if (isPr) { const prx = Math.max(padL + 36, Math.min(p.px, W - padR - 30)); svg += `<text x="${prx.toFixed(1)}" y="${(p.py - 9).toFixed(1)}" class="hc-pr" fill="#E6CF9C" font-size="10" font-weight="800" text-anchor="middle">Recorde ${fmt(val(p.v))}</text>`; }
+      if (isPr) { const prx = Math.max(padL + 36, Math.min(p.px, W - padR - 30)); svg += `<text x="${prx.toFixed(1)}" y="${(p.py - 9).toFixed(1)}" class="hc-pr" fill="#E6CF9C" font-size="10" font-weight="800" text-anchor="middle">${_rotMax} ${fmt(val(p.v))}</text>`; }
       // valores de início e fim marcados nas pontas (sem duplicar o rótulo do PR)
       else if (pts.length > 1 && (pi === 0 || pi === pts.length - 1)) {
         // v698: com a carga subindo, o valor da primeira semana ficava em cima da linha; vai pra baixo do ponto, à direita
@@ -18499,14 +18537,24 @@ function _histChartData(di, ei) {
     });
     svg += `</svg>`;
     const first = filled[0], last = filled[filled.length - 1];
-    html = svg + `<div class="hist-chips">
+    html += svg + `<div class="hist-chips">
       <span class="hist-chip">Início <b>${fmt(val(first))}</b></span>
       <span class="hist-chip">Atual <b>${fmt(val(last))}</b></span>
-      <span class="hist-chip pr">Recorde <b>${fmt(val(pr))}</b> · sem ${pr.w}</span>
+      <span class="hist-chip pr">${_rotMax} <b>${fmt(val(pr))}</b> · sem ${pr.w}</span>
     </div>`;
+    if (modo === 'forca') html += '<div class="hist-modo-nota">Estimativa do quanto tu levantaria uma vez, tirada das séries que tu já fez. É referência, não é pra testar.</div>';
+    else if (modo === 'volume') html += '<div class="hist-modo-nota">Soma de carga vezes repetições de todas as séries válidas da semana. Aquecimento e ajuste não entram.</div>';
   }
   let trendText = '', trendCls = '';
-  if (filled.length === 0) {
+  if (modo !== 'carga') {
+    if (filled.length >= 2) {
+      const a = filled[0], z = filled[filled.length - 1], dif = val(z) - val(a), pc = Math.round(dif / val(a) * 100);
+      const nome = modo === 'forca' ? 'Força estimada' : 'Volume';
+      if (dif > 0) { trendText = `📈 ${nome} subiu de ${fmt(val(a))} pra ${fmt(val(z))} (+${pc}%) da semana ${a.w} pra ${z.w}`; trendCls = 'up'; }
+      else if (dif < 0) trendText = `${nome} foi de ${fmt(val(a))} pra ${fmt(val(z))} da semana ${a.w} pra ${z.w}.`;
+      else trendText = `${nome} igual nas semanas ${a.w} e ${z.w}: ${fmt(val(z))}.`;
+    } else if (filled.length === 1) trendText = `Semana ${filled[0].w}: ${fmt(val(filled[0]))}. Com a próxima semana anotada, a linha aparece.`;
+  } else if (filled.length === 0) {
     trendText = 'Sem dados ainda, anota a carga semana a semana pra acompanhar a evolução.';
   } else if (filled.length === 1) {
     trendText = `Primeira carga registrada: ${fmt(val(filled[0]))} na semana ${filled[0].w}. Continua progredindo!`;
@@ -18535,11 +18583,12 @@ function _histChartData(di, ei) {
   }
   let antesHtml = '';   // v580: o que o aluno fez neste exercício antes do protocolo atual
   try { _arqDoAparelho_(true); antesHtml = _histAntesHtml_(_hnm); } catch (_) { antesHtml = ''; }
-  if (!filled.length && antesHtml) { html = ''; trendText = 'Ainda sem carga anotada neste protocolo. Abaixo, o que tu fez antes dele.'; trendCls = ''; }
+  if (!filled.length && antesHtml && modo === 'carga') { html = ex.biset ? '' : _histModosHtml_(modo); trendText = 'Ainda sem carga anotada neste protocolo. Abaixo, o que tu fez antes dele.'; trendCls = ''; }
   const trocaHtml = ex.biset ? '' : _histTrocaHtml_(di, ei);   // v699
   return { name: _hnm, html, trendText, trendCls, hasData: filled.length > 0, antesHtml, trocaHtml };
 }
 function showHistory(di, ei) {
+  _histReabre = () => showHistory(di, ei);
   const d = _histChartData(di, ei);
   if (!d) return;
   document.getElementById('historyTitle').textContent = '📈 ' + d.name;
@@ -25845,7 +25894,8 @@ function _progDiasNoMes() {
 function _progOpenHistory(di, ei, i) {
   teHide('progressoModal');
   const it = i >= 0 ? _pgItems[i] : null;   // v699: linha de exercício que saiu na troca abre o gráfico DELE
-  if (it && it.alt && it.di === di && it.plainEi === ei) _comoExercicio_(di, ei, it.alt, () => showHistory(di, ei)); else showHistory(di, ei);
+  const abre = () => { if (it && it.alt && it.di === di && it.plainEi === ei) _comoExercicio_(di, ei, it.alt, () => showHistory(di, ei)); else showHistory(di, ei); };
+  abre(); _histReabre = abre;   // v733: trocar Carga / Força estimada / Volume reabre do mesmo jeito
 }
 // Meu Progresso virou TELA (GH 2026-08-13) — o modal antigo redireciona pra ela.
 function openProgressoModal() { switchView('progresso'); }
@@ -32067,7 +32117,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v732';
+var APP_SHELL_V = 'metodo-gh-v733';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
