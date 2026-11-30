@@ -1824,6 +1824,21 @@
   .history-bar-fill.empty { background: #333; }
   .history-bar-val { color: var(--white); font-size: 11px; font-weight: 700; text-align: right; }
   .hist-chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 10px 0 12px; }
+  .imp-tit { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 8px; }
+  .imp-txt { font-size: 13px; line-height: 1.5; color: var(--fg-2, #bbb); }
+  .imp-passos { font-size: 13px; line-height: 1.5; color: var(--fg-2, #bbb); padding-left: 20px; margin: 10px 0 12px; }
+  .imp-ja { font-size: 12px; color: var(--gold); margin: 0 0 10px; }
+  .imp-arq { display: block; width: 100%; text-align: center; cursor: pointer; box-sizing: border-box; }
+  .imp-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 52vh; overflow-y: auto; }
+  .imp-l { display: flex; flex-direction: column; gap: 5px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .imp-n { display: flex; flex-direction: column; gap: 1px; font-size: 13px; min-width: 0; }
+  .imp-n small { font-size: 11px; color: #8a8579; }
+  .imp-sel { width: 100%; min-width: 0; font: inherit; font-size: 13px; padding: 8px; border-radius: 10px; border: 1px solid rgba(212,175,106,.35); background: rgba(255,255,255,.04); color: inherit; }
+  .imp-erro { font-size: 13px; color: #e0a39a; line-height: 1.5; }
+  .imp-ok { font-size: 15px; margin-bottom: 8px; }
+  :root[data-theme="light"] .imp-l { border-bottom-color: var(--glass-line); }
+  :root[data-theme="light"] .imp-sel { background: #fff; }
+  :root[data-theme="light"] .imp-erro { color: #a5463a; }
   .hist-modos { display: flex; gap: 4px; padding: 3px; margin: 2px 0 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
   .hist-modo-b { flex: 1; min-width: 0; border: 0; background: transparent; color: #9a9389; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 6px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .hist-modo-b.on { background: var(--gold); color: #15120a; }
@@ -7645,6 +7660,14 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
   </div>
 </div>
 
+<!-- ══ v734: TRAZER HISTÓRICO DO HEVY / STRONG ══ -->
+<div class="te-modal-overlay" id="impModal" onclick="if(event.target.id==='impModal')teHide('impModal')">
+  <div class="te-modal-box imp-box" style="max-width:480px;">
+    <div class="imp-tit">Trazer meu histórico</div>
+    <div id="impCorpo"></div>
+  </div>
+</div>
+
 <!-- ══ HISTORY MODAL ══ -->
 <div class="history-modal-overlay" id="historyModal" onclick="closeHistoryOnBg(event)">
   <div class="history-modal-box">
@@ -9213,6 +9236,10 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     </button>
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); downloadPDF()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span id="pdfBtnLabelMais">Baixar treino em PDF</span>
+    </button>
+    <button type="button" class="mais-opt" onclick="closeMaisSheet(); impAbre()">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+      <span>Trazer meu histórico do Hevy ou Strong</span>
     </button>
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); openGlossario()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
@@ -18445,6 +18472,168 @@ function _melhorChipHtml_(di, ei, prev) {
     if (!(ult > 0) || best.k <= ult) return '';
     return `<div class="sg-melhor">Teu melhor aqui: <b>${_arqFmtKg_(best.k)}${best.r ? ' × ' + best.r : ''}</b>${best.t > 0 ? ' · ' + _arqDiaBR_(best.t) : ''}</div>`;
   } catch (_) { return ''; }
+}
+
+// ══ v734 (GH 30/11, Hevy 3a): trazer o histórico do Hevy ou do Strong, uma vez, pra aluno novo ══
+// O aluno exporta o arquivo CSV no outro app e escolhe aqui. Cada exercício de lá ele confirma a qual exercício do protocolo
+// corresponde (o app sugere). Cada treino entra no ARQUIVO de antes do protocolo (o mesmo do v580): aparece no gráfico do
+// exercício em "Antes deste protocolo" e no "Teu melhor aqui". Nada vai pro campo de carga nem pro servidor (carga é sagrada).
+// Aquecimento do outro app fica fora. Treino com data depois do início deste protocolo também fica fora.
+const IMP_DIC = [
+  [/\bbench press\b/, 'supino'], [/\bincline\b/, 'inclinado'], [/\bdecline\b/, 'declinado'], [/\bdumbbells?\b/, 'halter'],
+  [/\bbarbell\b/, 'barra'], [/\bsmith( machine)?\b/, 'smith'], [/\bcable\b/, 'polia'], [/\bmachine\b/, 'maquina'],
+  [/\bhack squat\b/, 'hack'], [/\bbulgarian split squat\b/, 'bulgaro'], [/\bsquat\b/, 'agachamento'], [/\bleg press\b/, 'leg press'],
+  [/\bleg extension\b/, 'cadeira extensora'], [/\b(lying|prone) leg curl\b/, 'mesa flexora'], [/\bseated leg curl\b/, 'cadeira flexora'],
+  [/\bleg curl\b/, 'flexora'], [/\blat pulldown\b/, 'puxada'], [/\bpulldown\b/, 'puxada'], [/\bpull ?ups?\b|\bchin ?ups?\b/, 'barra fixa'],
+  [/\bseated (cable )?row\b|\bcable row\b/, 'remada baixa'], [/\bbent over row\b/, 'remada curvada'], [/\bt[- ]bar row\b/, 'remada cavalinho'],
+  [/\brow\b/, 'remada'], [/\bromanian deadlift\b|\bstiff[- ]leg(ged)? deadlift\b|\brdl\b/, 'stiff'], [/\bdeadlift\b/, 'levantamento terra'],
+  [/\bhip thrust\b|\bglute bridge\b/, 'elevacao pelvica'], [/\b(overhead|shoulder|military) press\b/, 'desenvolvimento'],
+  [/\blateral raise\b/, 'elevacao lateral'], [/\bfront raise\b/, 'elevacao frontal'], [/\brear delt\b|\breverse fly\b/, 'crucifixo inverso'],
+  [/\bhammer curl\b/, 'rosca martelo'], [/\bpreacher curl\b/, 'rosca scott'], [/\bconcentration curl\b/, 'rosca concentrada'], [/\bcurl\b/, 'rosca'],
+  [/\bskull ?crushers?\b|\blying triceps extension\b/, 'triceps testa'], [/\btriceps? (rope )?pushdown\b|\btriceps? pressdown\b/, 'triceps polia'],
+  [/\boverhead triceps\b|\btriceps extension\b/, 'triceps frances'], [/\bdips?\b/, 'paralela'], [/\bpush ?ups?\b/, 'flexao'],
+  [/\b(chest )?fly(es)?\b|\bpec deck\b|\bbutterfly\b/, 'crucifixo voador'], [/\bcrossover\b/, 'crossover'], [/\bcalf raise\b/, 'panturrilha'],
+  [/\blunges?\b/, 'afundo avanco'], [/\bhip abduction\b|\babductor\b/, 'abdutora'], [/\bhip adduction\b|\badductor\b/, 'adutora'],
+  [/\b(glute )?kickback\b/, 'gluteo coice'], [/\bshrugs?\b/, 'encolhimento'], [/\bcrunch\b|\bsit ?ups?\b/, 'abdominal'], [/\bplank\b/, 'prancha'],
+  [/\bface pull\b/, 'face pull'], [/\bgood morning\b/, 'bom dia'], [/\bstep ?ups?\b/, 'subida no banco'], [/\bpullover\b/, 'pullover']
+];
+const IMP_VAZIAS = new Set(['de', 'da', 'do', 'com', 'na', 'no', 'e', 'em', 'a', 'o', 'the', 'with', 'on']);
+function _impTokens_(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(x => x && x.length > 1 && !IMP_VAZIAS.has(x)); }
+function _impTraduz_(nome) {
+  let t = String(nome || '').toLowerCase().replace(/[()]/g, ' ');
+  const pt = [];
+  IMP_DIC.forEach(([re, sub]) => { if (re.test(t)) { pt.push(sub); t = t.replace(re, ' '); } });
+  return _impTokens_(pt.join(' ') + ' ' + t);
+}
+// sugere o exercício do protocolo com mais palavras em comum (0 = nenhum parecido)
+function _impSugere_(nome, opcoes) {
+  const a = _impTraduz_(nome); if (!a.length) return -1;
+  let best = -1, bs = 0;
+  opcoes.forEach((o, i) => {
+    const b = _impTokens_(o);
+    const tem = x => b.some(y => y === x || (x.length >= 4 && y.length >= 4 && (y.startsWith(x) || x.startsWith(y))));   // halter x halteres
+    let sc = 0; a.forEach(x => { if (tem(x)) sc += (x === a[0] ? 2 : 1); });
+    if (sc > bs || (sc === bs && sc > 0 && best >= 0 && b.length < _impTokens_(opcoes[best]).length)) { bs = sc; best = i; }
+  });
+  return bs >= 2 ? best : -1;
+}
+function _impCsv_(txt) {
+  txt = String(txt || '').replace(/^\ufeff/, '');
+  const l1 = txt.split(/\r?\n/, 1)[0] || '';
+  const sep = (l1.split(';').length > l1.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], cel = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cel += '"'; i++; } else q = false; } else cel += c; continue; }
+    if (c === '"') q = true; else if (c === sep) { row.push(cel); cel = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cel); cel = ''; if (row.some(x => x !== '')) rows.push(row); row = []; }
+    else cel += c;
+  }
+  row.push(cel); if (row.some(x => x !== '')) rows.push(row);
+  return rows;
+}
+const IMP_MES = { jan: 0, feb: 1, fev: 1, mar: 2, apr: 3, abr: 3, may: 4, mai: 4, jun: 5, jul: 6, aug: 7, ago: 7, sep: 8, set: 8, oct: 9, out: 9, nov: 10, dec: 11, dez: 11 };
+function _impData_(s) {
+  s = String(s || '').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/))) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)).getTime();
+  if ((m = s.match(/^(\d{1,2})\s+([A-Za-zçÇ]{3})[a-z]*\.?\s+(\d{4}),?\s*(?:(\d{1,2}):(\d{2}))?/))) { const mm = IMP_MES[m[2].toLowerCase()]; if (mm != null) return new Date(+m[3], mm, +m[1], +(m[4] || 12), +(m[5] || 0)).getTime(); }
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/))) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 12), +(m[5] || 0)).getTime();
+  const t = Date.parse(s); return isFinite(t) ? t : 0;
+}
+// Lê o arquivo do Hevy ou do Strong: devolve { fonte, lb, ex: { nome: [ {t, sets:[{kg,reps}]} ] } } ou { erro }
+function _impLe_(txt) {
+  const rows = _impCsv_(txt);
+  if (rows.length < 2) return { erro: 'O arquivo está vazio.' };
+  const h = rows[0].map(x => String(x || '').trim().toLowerCase());
+  const col = (...nomes) => { for (const n of nomes) { const i = h.indexOf(n); if (i >= 0) return i; } return -1; };
+  let fonte = '', cEx, cT, cKg, cRep, cTipo, lb = false, cUn = -1;
+  if (col('exercise_title') >= 0 && col('start_time') >= 0) {
+    fonte = 'Hevy'; cEx = col('exercise_title'); cT = col('start_time'); cRep = col('reps'); cTipo = col('set_type');
+    cKg = col('weight_kg'); if (cKg < 0) { cKg = col('weight_lbs', 'weight_lb'); lb = cKg >= 0; }
+  } else if (col('exercise name') >= 0 && col('date') >= 0) {
+    fonte = 'Strong'; cEx = col('exercise name'); cT = col('date'); cRep = col('reps'); cTipo = col('set order');
+    cKg = col('weight', 'weight (kg)', 'weight (lbs)'); lb = h[cKg] === 'weight (lbs)'; cUn = col('weight unit');
+  } else return { erro: 'Não reconheci esse arquivo. Ele tem que ser o CSV exportado do Hevy ou do Strong.' };
+  const ex = {}; let n = 0;
+  rows.slice(1).forEach(r => {
+    const nome = String(r[cEx] || '').trim(); const t = _impData_(r[cT]); if (!nome || !(t > 0)) return;
+    const tipo = String(cTipo >= 0 ? r[cTipo] || '' : '').trim().toLowerCase();
+    if (tipo === 'warmup' || tipo === 'w') return;   // aquecimento fica fora
+    let kg = parseFloat(String(r[cKg] || '').replace(',', '.')); const reps = parseInt(String(r[cRep] || '').replace(/[^0-9]/g, ''), 10);
+    if (!(kg > 0) || !(reps > 0)) return;
+    const emLb = cUn >= 0 ? /lb/i.test(String(r[cUn] || '')) : lb;
+    if (emLb) kg = Math.round(kg / LB_PER_KG * 2) / 2;
+    const lst = ex[nome] || (ex[nome] = []);
+    let ses = lst.find(x => x.t === t); if (!ses) { ses = { t, sets: [] }; lst.push(ses); }
+    ses.sets.push({ kg: String(kg), reps: String(reps) }); n++;
+  });
+  if (!n) return { erro: 'Achei o arquivo do ' + fonte + ', mas nenhuma série com carga e repetições.' };
+  return { fonte, lb, ex };
+}
+let _impDados = null;
+function _impOpcoes_() {
+  const vis = new Set(), out = [];
+  try { (WORKOUT || []).forEach(d => (d.exercises || []).forEach(x => { [x.name, x.a && x.a.name, x.b && x.b.name].forEach(nm => { const k = _normEx(nm || ''); if (nm && k && !vis.has(k)) { vis.add(k); out.push(nm); } }); })); } catch (_) {}
+  return out;
+}
+function impAbre() {
+  _impDados = null;
+  let ja = null; try { ja = JSON.parse(localStorage.getItem('gh_imp_' + STUDENT_ID) || 'null'); } catch (_) {}
+  document.getElementById('impCorpo').innerHTML = `<div class="imp-txt">Se tu anotava teus treinos no <b>Hevy</b> ou no <b>Strong</b>, dá pra trazer o que tu já fez. Aparece no gráfico de cada exercício e o app te mostra o teu melhor.</div>
+    <ol class="imp-passos"><li>No outro app, abre as configurações e exporta os treinos (o arquivo termina em .csv).</li><li>Toca no botão abaixo e escolhe esse arquivo.</li><li>Confere a qual exercício do teu protocolo cada um corresponde.</li></ol>
+    ${ja ? `<div class="imp-ja">Tu já trouxe ${ja.n} ${ja.n === 1 ? 'treino' : 'treinos'} do ${ja.fonte} em ${_arqDiaBR_(ja.t)}. Trazer de novo não duplica.</div>` : ''}
+    <label class="te-btn imp-arq">Escolher o arquivo<input type="file" id="impArq" accept=".csv,text/csv,text/plain" onchange="impArquivo(this)" hidden></label>
+    <button type="button" class="te-btn ghost" style="width:100%;margin-top:8px;" onclick="teHide('impModal')">Fechar</button>`;
+  teShow('impModal');
+}
+function impArquivo(inp) {
+  const f = inp && inp.files && inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => impMostra(String(rd.result || ''));
+  rd.onerror = () => _ghToast('Não consegui ler esse arquivo. Tenta de novo.');
+  rd.readAsText(f);
+}
+function impMostra(txt) {
+  const r = _impLe_(txt);
+  const corpo = document.getElementById('impCorpo');
+  if (r.erro) { corpo.innerHTML = `<div class="imp-erro">${r.erro}</div><button type="button" class="te-btn" style="width:100%;margin-top:10px;" onclick="impAbre()">Escolher outro arquivo</button>`; return; }
+  _impDados = r;
+  const ops = _impOpcoes_();
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const nomes = Object.keys(r.ex).sort((a, b) => r.ex[b].length - r.ex[a].length);
+  const linhas = nomes.map((nm, i) => {
+    const sug = _impSugere_(nm, ops);
+    const _ini = (typeof CURRENT_BLOCK_START === 'number' && CURRENT_BLOCK_START > 0) ? CURRENT_BLOCK_START : 0;
+    const vale = r.ex[nm].filter(x => !_ini || x.t < _ini);   // o que é de depois do início do protocolo não entra (nem na conta daqui)
+    const melhor = vale.reduce((m, s) => { const tp = _arqTopo_(s.sets); return tp && tp.k > m ? tp.k : m; }, 0);
+    const opts = `<option value="">Não trazer</option>` + ops.map((o, j) => `<option value="${j}"${j === sug ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    return `<div class="imp-l"><div class="imp-n"><b>${esc(nm)}</b><small>${vale.length ? vale.length + ' ' + (vale.length === 1 ? 'treino' : 'treinos') + ' · melhor ' + _arqFmtKg_(melhor) : 'só treinos de depois do início deste protocolo'}</small></div><select class="imp-sel" data-i="${i}">${opts}</select></div>`;
+  }).join('');
+  _impDados.nomes = nomes; _impDados.ops = ops;
+  corpo.innerHTML = `<div class="imp-txt">Achei <b>${nomes.length}</b> ${nomes.length === 1 ? 'exercício' : 'exercícios'} no arquivo do ${r.fonte}${r.lb ? ' (em libras, já converti pra kg)' : ''}. Confere a qual exercício do teu protocolo cada um corresponde. O que não tiver no teu protocolo, deixa em "Não trazer".</div>
+    <div class="imp-lista">${linhas}</div>
+    <button type="button" class="te-btn" style="width:100%;margin-top:12px;" onclick="impConfirma()">Trazer</button>
+    <button type="button" class="te-btn ghost" style="width:100%;margin-top:8px;" onclick="teHide('impModal')">Cancelar</button>`;
+}
+function impConfirma() {
+  if (!_impDados) return;
+  const ini = (typeof CURRENT_BLOCK_START === 'number' && CURRENT_BLOCK_START > 0) ? CURRENT_BLOCK_START : 0;
+  let novos = 0, depois = 0; const exs = new Set();
+  document.querySelectorAll('#impCorpo .imp-sel').forEach(sel => {
+    if (sel.value === '') return;
+    const nmOrig = _impDados.nomes[+sel.getAttribute('data-i')], destino = _impDados.ops[+sel.value];
+    if (!nmOrig || !destino) return;
+    _impDados.ex[nmOrig].forEach(ses => {
+      if (ini && ses.t >= ini) { depois++; return; }
+      if (_arqGuarda_(destino, ses.t, _arqTopo_(ses.sets), 0)) { novos++; exs.add(destino); }
+    });
+  });
+  _arqSalva_();
+  try { localStorage.setItem('gh_imp_' + STUDENT_ID, JSON.stringify({ t: Date.now(), n: novos, fonte: _impDados.fonte })); } catch (_) {}
+  document.getElementById('impCorpo').innerHTML = `<div class="imp-ok">${novos ? `Pronto: <b>${novos}</b> ${novos === 1 ? 'treino' : 'treinos'} de <b>${exs.size}</b> ${exs.size === 1 ? 'exercício' : 'exercícios'}.` : 'Nada novo pra trazer: esses treinos já estavam aqui.'}</div>
+    <div class="imp-txt">Toca no gráfico de um exercício pra ver, em "Antes deste protocolo". Quando a carga de hoje estiver abaixo do teu melhor, o app te mostra.${depois ? ` ${depois} ${depois === 1 ? 'treino ficou' : 'treinos ficaram'} fora porque ${depois === 1 ? 'é' : 'são'} de depois do início deste protocolo.` : ''}</div>
+    <button type="button" class="te-btn" style="width:100%;margin-top:12px;" onclick="teHide('impModal')">Fechar</button>`;
+  _impDados = null;
 }
 
 // ══ Histórico de cargas ══
@@ -32117,7 +32306,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v733';
+var APP_SHELL_V = 'metodo-gh-v734';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
