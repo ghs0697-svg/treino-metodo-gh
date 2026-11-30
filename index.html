@@ -4218,6 +4218,17 @@
   .di-tudo-bar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
   /* ══ v662: montar o treino pela anamnese ══ */
   .tr-mo-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+  /* v731: mais de um treino no mesmo aluno (academia e casa) */
+  .te-blocos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+  .te-bl { background: transparent; color: var(--muted); border: 1px solid var(--muted); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; letter-spacing: .3px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .te-bl.on { background: var(--gold); border-color: var(--gold); color: #15120a; }
+  .te-bl-acao { background: none; border: 1px dashed var(--glass-line, #3a3a3a); color: var(--muted); border-radius: 999px; padding: 7px 12px; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .te-bl-acao.novo { border-color: var(--gold); color: var(--gold); }
+  .te-bl-vazio { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 8px 6px; }
+  .te-blnovo-campo { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .te-blnovo-campo label { font-size: 12px; color: var(--muted); }
+  .te-blnovo-campo input { background: var(--card); color: var(--white); border: 1px solid var(--glass-line, #3a3a3a); border-radius: 8px; padding: 10px; font-size: 14px; font-family: inherit; }
+  .te-blnovo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .tr-mo-bar span { font-size: 12px; color: #999; }
   .tf-zero button.tr-mo-zero { background: #DDB65C; color: #1A1304; border-color: #DDB65C; font-weight: 800; }
   .tr-mo-g { margin: 0 0 10px; }
@@ -19122,8 +19133,9 @@ async function loadFromSheets(injectedText) {
     // BLOCOS = só os blocos NOMEADOS (anônimos viram lista vazia → toggle escondido)
     BLOCOS = blocos.map(b => b.nome).filter(n => n !== '');
     currentBlocoIdx = 0;
+    try { const _bs = localStorage.getItem('gh_bloco_' + STUDENT_ID); const _bi = _bs ? BLOCOS.indexOf(_bs) : -1; if (_bi > 0) currentBlocoIdx = _bi; } catch (_) {}   // v731: abre no treino que ele usou por último (casa ou academia)
     if (BLOCOS.length >= 2) {
-      const firstIdx = WORKOUT.findIndex(w => w.bloco === BLOCOS[0]);
+      const firstIdx = WORKOUT.findIndex(w => w.bloco === BLOCOS[currentBlocoIdx]);
       if (firstIdx >= 0) currentDay = firstIdx;
     }
 
@@ -19370,6 +19382,7 @@ function renderTreinoBlocoTabs() {
 function selectTreinoBloco(idx) {
   if (idx === currentBlocoIdx) return;
   currentBlocoIdx = idx;
+  try { localStorage.setItem('gh_bloco_' + STUDENT_ID, BLOCOS[idx]); } catch (_) {}   // v731
   const target = BLOCOS[idx];
   const firstIdx = WORKOUT.findIndex(w => w.bloco === target);
   if (firstIdx >= 0) currentDay = firstIdx;
@@ -31957,7 +31970,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v730';
+var APP_SHELL_V = 'metodo-gh-v731';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -35837,6 +35850,7 @@ function _trMoDesenha() {
     : 'Dor no joelho: o leg press sai com as duas pernas e o Montar escreve o aviso de amplitude. Se quiser com uma perna de cada vez, que pega menos peso, marca em Leg press aqui em cima. Se for lesão de verdade, troca o agachamento e o búlgaro na mão.');
   if (v.dor.cotovelo) av.push('Cotovelo: o Tríceps Francês fica na semana, porque é prioridade do método. Se a dor é justo nele, troca na mão.');
   if (v.sexo === 'M' && v.freq === 4 && v.pri === 'gluteo') av.push('Homem com prioridade em glúteo em 4 treinos não fecha nas regras. Escolhe outra prioridade ou monta esse na mão.');
+  { const _bl = _teBlocoAt_(); if (_bl) av.push('Este aluno tem mais de um treino. O Montar mexe só no treino aberto no editor (' + _bl.nome + '); os outros ficam como estão.' + (/casa|condom|viag|hotel/i.test(_bl.nome) ? ' O Montar usa exercícios de academia: depois troca na mão o que ele não tem onde vai treinar.' : '')); }   // v731
   if (_trMoTemTreino()) av.push('Este treino já tem exercícios. Montar TROCA todos pelos novos e reescreve as orientações do topo. O link do aluno fica.');
   h += av.map(t => '<div class="te-ent-aviso">' + e(t) + '</div>').join('');
   h += '<div class="di-mo-dica">Protocolo hormonal não entra aqui: esse é contigo.</div></div>';
@@ -38934,6 +38948,7 @@ async function trainerLoadSheet(presetSid) {
     _teBaseGuarda_(sid, tResp.ok ? tText : null, dResp.ok ? dText : null);   // v659: referência pro aviso de "mudou depois que abriu"
     _teEntGuarda_(sid, tParsed.length >= 2 ? tParsed : null, dParsed.length >= 2 ? dParsed : null);   // v660: o que já está salvo, pro Entregar
     trainerData = (tParsed.length >= 2) ? tParsed : null;
+    _teBlocoAtivo = null;   // v731
     dietaData   = (dParsed.length >= 2) ? dParsed : null;
     // Reseta undo stack ao carregar treino novo (evita misturar histórico de sheets)
     teUndoStack = [];
@@ -39500,7 +39515,7 @@ async function ttApplyTemplate(cat, version) {
     for (let i = 0; i < trainerData.length; i++) {
       const sec = String(trainerData[i][0] || '').toLowerCase().trim();
       if (i === 0 && sec === 'treino') { headerRows.push(trainerData[i]); continue; }
-      if (sec === 'info' || sec === 'restrict' || sec === 'link') {
+      if (sec === 'info' || sec === 'restrict' || sec === 'link' || sec === 'meta' || sec === 'hipo') {   // v731: meta (Esforço-alvo, como ler as séries) e hipo também ficam
         headerRows.push(trainerData[i]);
       } else if (sec && /^\d/.test(sec)) {
         bodyStart = i;
@@ -39524,6 +39539,7 @@ async function ttApplyTemplate(cat, version) {
       newData.push(parsed[i]);
     }
 
+    teSnapshot();   // v731: template pronto também volta no desfazer
     trainerData = newData;
     teHide('trainerTemplateModal');
     renderTrainerEditor();
@@ -39803,11 +39819,133 @@ function _teUpdate(inputEl, col) {
   trainerData[idx][col] = inputEl.value;
 }
 
+// ── v731 (GH 29/11: "ta chegando muito aluno que precisa de mais de um tipo de treino"): mais de um treino na mesma aba ──
+// Formato que o app do aluno já lê: linha com a col A vazia e a col B "@TREINO <nome>" abre cada treino (ex.: "@TREINO ACADEMIA",
+// "@TREINO EM CASA"); os dias de cada um vêm embaixo, cada treino com o seu Dia 1, 2, 3. O editor mostra um treino por vez (abas
+// em cima) e tudo que mexe por número de dia (apagar, trocar, mover, acrescentar) fica dentro do treino aberto.
+let _teBlocoAtivo = null;
+function _teEhMarcador_(r) { return !!r && !String(r[0] == null ? '' : r[0]).trim() && /^@TREINO/i.test(String(r[1] == null ? '' : r[1]).trim()); }
+function _teNomeMarc_(r) { return String(r[1] || '').trim().replace(/^@TREINO\s*/i, '').trim(); }
+function _teEhDia_(r) { return !!r && /^\d/.test(String(r[0] == null ? '' : r[0]).trim()); }
+function _teBlocos_(d) {
+  d = d || trainerData || [];
+  const mk = []; d.forEach((r, i) => { if (_teEhMarcador_(r)) mk.push(i); });
+  if (!mk.length) return [];
+  const out = [], fd = d.findIndex(_teEhDia_);
+  if (fd >= 0 && fd < mk[0]) out.push({ nome: 'Treino', marc: -1, ini: fd, fim: mk[0] });   // dias antes do 1º marcador: o app chama de "Treino"
+  mk.forEach((m, k) => out.push({ nome: _teNomeMarc_(d[m]) || ('Treino ' + (k + 1)), marc: m, ini: m + 1, fim: k + 1 < mk.length ? mk[k + 1] : d.length }));
+  return out;
+}
+function _teBlocoAt_() { const bs = _teBlocos_(); if (!bs.length) return null; return bs.find(b => b.nome === _teBlocoAtivo) || bs[0]; }
+function _teEmBloco(i) { const b = _teBlocoAt_(); return !b || (i >= b.ini && i < b.fim); }
+function _teBlocosBarra_() {
+  if (!Array.isArray(trainerData)) return '';
+  const bs = _teBlocos_(), at = _teBlocoAt_(), e = escTrainer;
+  if (!bs.length) return '<div class="te-blocos"><button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()" title="Pra aluno que treina em mais de um lugar: academia e casa, viagem">+ Outro treino (ex.: em casa)</button></div>';
+  return '<div class="te-blocos">' + bs.map((b, k) => '<button type="button" class="te-bl' + (at && b.ini === at.ini ? ' on' : '') + '" onclick="teBlocoVai(' + k + ')">' + e(b.nome) + '</button>').join('')
+    + '<button type="button" class="te-bl-acao" onclick="teBlocoRenomeia()" title="Trocar o nome que o aluno vê na aba">✏️ Nome</button>'
+    + '<button type="button" class="te-bl-acao" onclick="teBlocoApaga()" title="Apagar o treino aberto inteiro">🗑 Este treino</button>'
+    + '<button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()">+ Outro treino</button></div>';
+}
+function teBlocoVai(k) {
+  const b = _teBlocos_()[k]; if (!b) return;
+  _teBlocoAtivo = b.nome; _teExAberto = -1; renderTrainerEditor();
+  const c = document.getElementById('trainerDaysContainer'); if (c) c.scrollTop = 0;
+}
+function _teNomeLivre_(nome, ignora) {
+  const usados = _teBlocos_().filter(b => b !== ignora).map(b => b.nome.toUpperCase());
+  let n = nome, k = 2; while (usados.indexOf(n.toUpperCase()) >= 0) n = nome + ' ' + (k++);
+  return n;
+}
+const _TE_BL_SUG = ['EM CASA', 'ACADEMIA', 'VIAGEM', 'CONDOMÍNIO'];
+function teBlocoNovoAbre() {
+  if (!Array.isArray(trainerData)) return;
+  let o = document.getElementById('teBlNovo');
+  if (!o) { o = document.createElement('div'); o.id = 'teBlNovo'; o.className = 'te-conf'; o.hidden = true; o.addEventListener('click', ev => { if (ev.target === o) o.hidden = true; }); (document.getElementById('trainerEditor') || document.body).appendChild(o); }
+  const bs = _teBlocos_(), at = _teBlocoAt_(), e = escTrainer, temDia = trainerData.some((r, i) => _teEhDia_(r) && _teEmBloco(i));
+  const sug = _TE_BL_SUG.filter(n => !bs.some(b => b.nome.toUpperCase() === n));
+  let h = '<div class="te-conf-cx" role="dialog" aria-label="Outro treino"><div class="te-conf-tit">Outro treino</div><div class="te-conf-sub">Pra quem treina em mais de um lugar. O aluno vê uma aba pra cada treino e escolhe qual vai fazer no dia.</div><div class="te-conf-lista">';
+  if (!bs.length && temDia) h += '<div class="te-blnovo-campo"><label for="teBlNomeA">Nome do treino que já está aqui</label><input id="teBlNomeA" maxlength="30" value="ACADEMIA"></div>';
+  h += '<div class="te-blnovo-campo"><label for="teBlNome">Nome do treino novo</label><input id="teBlNome" maxlength="30" value="' + e(sug[0] || 'TREINO ' + (bs.length + 1)) + '"><div class="te-blnovo-chips">' + sug.map(n => '<button type="button" class="te-bl-acao" onclick="document.getElementById(\'teBlNome\').value=\'' + n + '\'">' + e(n) + '</button>').join('') + '</div></div>';
+  h += '<div class="di-mo-dica">Copiar traz os mesmos dias e exercícios pra tu trocar só o que ele não tem onde vai treinar. As cargas de cada treino ficam separadas no app.</div></div>';
+  h += '<div class="te-conf-pe"><button type="button" class="te-conf-salva" onclick="document.getElementById(\'teBlNovo\').hidden=true">Fechar</button><button type="button" class="te-conf-salva" onclick="teBlocoCria(false)">Começar vazio</button>'
+    + (temDia ? '<button type="button" class="te-conf-salva ok" onclick="teBlocoCria(true)">Copiar ' + e(at ? at.nome : (document.getElementById('teBlNomeA') ? 'o atual' : 'o atual')) + '</button>' : '') + '</div></div>';
+  o.innerHTML = h; o.hidden = false;
+}
+function teBlocoCria(copia) {
+  const o = document.getElementById('teBlNovo'), up = v => String(v || '').replace(/\s+/g, ' ').trim().toUpperCase();
+  const inA = document.getElementById('teBlNomeA'), inN = document.getElementById('teBlNome');
+  let nomeN = up(inN && inN.value), nomeA = up(inA && inA.value);
+  if (!nomeN) { if (inN) inN.focus(); return; }
+  teSnapshot();
+  const linha = nome => ['', '@TREINO ' + nome, '', '', '', '', '', ''];
+  const at = _teBlocoAt_();
+  const fd0 = trainerData.findIndex(_teEhDia_), ehTopo = r => { const a = String(r[0] == null ? '' : r[0]).trim(); return !!a && !/^\d/.test(a); };   // info, meta, link: ficam no topo
+  const fonte = copia ? trainerData.filter((r, i) => (at ? (i >= at.ini && i < at.fim) : (fd0 >= 0 && i >= fd0)) && !_teEhMarcador_(r) && !ehTopo(r)).map(r => r.slice()) : [];
+  if (!_teBlocos_().length) {
+    const fd = trainerData.findIndex(_teEhDia_);
+    if (fd >= 0) { nomeA = nomeA || 'ACADEMIA'; trainerData.splice(fd, 0, linha(nomeA)); if (nomeA.toUpperCase() === nomeN.toUpperCase()) nomeN = nomeN + ' 2'; }
+  } else if (at && at.marc < 0) { trainerData.splice(at.ini, 0, linha(_teNomeLivre_('TREINO', at))); }   // dias sem nome ganham marcador antes de nascer outro
+  nomeN = _teNomeLivre_(nomeN);
+  const novas = [linha(nomeN)].concat(copia && fonte.length ? fonte : [['1', '', '4X', '8 a 12', '60 seg', '', '', '']]);
+  const pos = trainerData.length;
+  trainerData.splice(pos, 0, ...novas);
+  _teBlocoAtivo = nomeN; _teExAberto = -1;
+  if (o) o.hidden = true;
+  renderTrainerEditor();
+  const c = document.getElementById('trainerDaysContainer'); if (c) c.scrollTop = 0;
+  if (!(copia && fonte.length)) openSwapModal(pos + 1);
+}
+function teBlocoRenomeia() {
+  const b = _teBlocoAt_(); if (!b) return;
+  const v = prompt('Nome deste treino (o aluno vê na aba):', b.nome);
+  const nome = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toUpperCase(); if (!nome || nome === b.nome) return;
+  teSnapshot();
+  const livre = _teNomeLivre_(nome, b);
+  if (b.marc >= 0) trainerData[b.marc][1] = '@TREINO ' + livre; else trainerData.splice(b.ini, 0, ['', '@TREINO ' + livre, '', '', '', '', '', '']);
+  _teBlocoAtivo = livre; renderTrainerEditor();
+}
+function teBlocoApaga() {
+  const b = _teBlocoAt_(); if (!b) return;
+  const n = trainerData.slice(b.ini, b.fim).filter(_teEhDia_).length;
+  if (!confirm('Apagar o treino ' + b.nome + ' inteiro?\n' + n + ' exercício(s) saem. Os outros treinos ficam. Dá pra desfazer antes de salvar.')) return;
+  teSnapshot();
+  trainerData.splice(b.marc >= 0 ? b.marc : b.ini, b.fim - (b.marc >= 0 ? b.marc : b.ini));
+  const resto = _teBlocos_();
+  if (resto.length === 1 && resto[0].marc >= 0) trainerData.splice(resto[0].marc, 1);   // sobrou um só: volta a ser o treino normal, sem aba
+  _teBlocoAtivo = null; _teExAberto = -1; renderTrainerEditor();
+}
+// Montar, Girar, template pronto e Copiar de outro aluno trocam o treino INTEIRO: com mais de um treino, trocam só o aberto.
+// Roda a ação numa cópia com o topo da aba + o treino aberto e devolve o resultado pro lugar dele, com os outros treinos intactos.
+function _teComBloco_(fn, self, args) {
+  const b = _teBlocoAt_(); if (!b) return fn.apply(self, args);
+  const real = trainerData, bs = _teBlocos_(real), T = bs[0].marc >= 0 ? bs[0].marc : bs[0].ini;
+  const antesSnap = JSON.parse(JSON.stringify(real)), undoAntes = new Set(teUndoStack);
+  const top = real.slice(0, T), antes = real.slice(T, b.marc >= 0 ? b.marc : b.ini), marc = b.marc >= 0 ? real[b.marc] : null, depois = real.slice(b.fim);
+  const virt = top.concat(real.slice(b.ini, b.fim)), virtSnap = JSON.stringify(virt);
+  trainerData = virt;
+  const junta = () => {
+    teUndoStack.forEach(u => { if (!undoAntes.has(u) && u.mode === 'treino') u.data = JSON.parse(JSON.stringify(antesSnap)); });   // desfazer volta TODOS os treinos
+    const nv = trainerData;
+    if (!Array.isArray(nv) || (nv === virt && JSON.stringify(nv) === virtSnap)) { trainerData = real; renderCurrentEditor(); return; }
+    let fd = nv.findIndex(r => _teEhDia_(r) || _teEhMarcador_(r)); if (fd < 0) fd = nv.length;
+    trainerData = nv.slice(0, fd).concat(antes, marc ? [marc] : [], nv.slice(fd), depois);
+    renderCurrentEditor();
+  };
+  let r; try { r = fn.apply(self, args); } catch (err) { junta(); throw err; }
+  if (r && typeof r.then === 'function') return r.then(x => { junta(); return x; }, err => { junta(); throw err; });
+  junta(); return r;
+}
+['ttApplyTemplate', 'teCopiaAplica', 'trMoMonta', 'trMoGira'].forEach(nm => {
+  const f = window[nm]; if (typeof f !== 'function' || f.__bloco) return;
+  const w = function () { return _teComBloco_(f, this, arguments); }; w.__bloco = true; window[nm] = w;
+});
+
 function renderTrainerEditor() {
   const days = {};
   trainerData.forEach((r, idx) => {
     const day = parseInt(r[0]);
-    if (isNaN(day)) return;
+    if (isNaN(day) || !_teEmBloco(idx)) return;   // v731: com mais de um treino, o editor mostra só o aberto
     if (!days[day]) days[day] = [];
     days[day].push({ idx, name: r[1] || '', series: r[2] || '', reps: r[3] || '', rest: r[4] || '', obs: r[5] || '', video: r[6] || '', warmup: (r[7] || '').toLowerCase().trim() === 'sim' });
   });
@@ -39815,7 +39953,7 @@ function renderTrainerEditor() {
   // v629 (GH 12/11, "no celular nem mostra os dias além do dia 1"): barra com os dias, presa no topo da lista. Só aparece em tela
   // de uma coluna (abaixo de 800 px); um toque leva pro dia e ela marca em qual dia a pessoa está.
   const _teDk = Object.keys(days).sort((a, b) => +a - +b);
-  let html = (_teDk.length > 1 ? '<div class="te-dias-nav" id="teDiasNav">' + _teDk.map(d => `<button type="button" data-d="${d}" onclick="teIrDia(${d})">Dia ${d}</button>`).join('') + '</div>' : '') +
+  let html = _teBlocosBarra_() + (_teDk.length > 1 ? '<div class="te-dias-nav" id="teDiasNav">' + _teDk.map(d => `<button type="button" data-d="${d}" onclick="teIrDia(${d})">Dia ${d}</button>`).join('') + '</div>' : '') +
     '<div class="tr-mo-bar"><button type="button" class="di-mo-abre" onclick="trMoAbre()" title="Montar o treino pela anamnese inicial ou girar pela anamnese de reajuste, sem IA">Montar o treino</button><span>pela anamnese inicial ou de reajuste</span></div>' +
     '<div class="te-days-grid">';
   _teDk.forEach(d => {
@@ -39864,6 +40002,7 @@ function renderTrainerEditor() {
   if (_teC && !_teC._teAbre) { _teC._teAbre = 1; _teC.addEventListener('focusin', ev => { const x = ev.target && ev.target.closest && ev.target.closest('.te-ex'); if (x && ev.target.tagName === 'INPUT') teExAbre(+x.dataset.idx); }); }
   setTimeout(teDiasNavSync, 0);
   try { teTecladoLiga(); } catch (_) {}   // v655
+  if (!hasDays && _teBlocos_().length) { document.getElementById('trainerDaysContainer').innerHTML = _teBlocosBarra_() + '<p class="te-bl-vazio">Esse treino ainda está vazio.</p><button class="te-new-day-btn" onclick="addNewDay()" style="margin: 0 auto; max-width:340px;">+ Criar o DIA 1 deste treino</button>'; return; }   // v731
   document.getElementById('trainerDaysContainer').innerHTML = hasDays ? html : `
     <p style="color:#888;text-align:center;padding:30px;">Sem exercícios na aba TREINO.</p>
     <button class="te-new-day-btn" onclick="addNewDay()" style="margin: 0 auto; max-width:340px;">+ Criar primeiro DIA de treino</button>
@@ -39970,7 +40109,7 @@ function addExerciseToDay(dayNum) {
   // Encontra última linha do dia e insere a nova logo depois
   let lastIdx = -1;
   for (let i = 0; i < trainerData.length; i++) {
-    if (parseInt(trainerData[i][0]) === dayNum) lastIdx = i;
+    if (parseInt(trainerData[i][0]) === dayNum && _teEmBloco(i)) lastIdx = i;   // v731
   }
   if (lastIdx < 0) return;
   const newRow = [String(dayNum), '', '4X', '8 a 12', '60 seg', '', '', ''];
@@ -40040,18 +40179,20 @@ document.addEventListener('keydown', (e) => {
 // Remove o DIA inteiro (todas as linhas com aquele número) e renumera
 // os DIAs subsequentes pra fechar a lacuna (ex: apaga DIA 2 → DIA 3 vira 2).
 function removeDay(dayNum) {
-  const count = trainerData.filter((r, i) => i > 0 && parseInt(String(r[0]).match(/^\d+/)?.[0]) === dayNum).length;
-  if (!confirm(`Remover DIA ${dayNum} inteiro?\n${count} exercício(s) serão apagados (incluindo aquecimentos).`)) return;
+  const count = trainerData.filter((r, i) => i > 0 && _teEmBloco(i) && parseInt(String(r[0]).match(/^\d+/)?.[0]) === dayNum).length;
+  const _bl = _teBlocoAt_();
+  if (!confirm(`Remover DIA ${dayNum}${_bl ? ' do treino ' + _bl.nome : ''} inteiro?\n${count} exercício(s) serão apagados (incluindo aquecimentos).`)) return;
   teSnapshot();
+  const _doBloco = new Set(trainerData.filter((r, i) => i > 0 && _teEmBloco(i)));   // v731: só o treino aberto (academia e casa têm os mesmos números de dia)
   // Remove rows do dia
   trainerData = trainerData.filter((r, i) => {
-    if (i === 0) return true;
+    if (i === 0 || !_doBloco.has(r)) return true;
     const n = parseInt(String(r[0]).match(/^\d+/)?.[0]);
     return n !== dayNum;
   });
   // Renumera DIAs > dayNum (preserva sufixo "bi")
   trainerData.forEach((r, i) => {
-    if (i === 0) return;
+    if (i === 0 || !_doBloco.has(r)) return;
     const cur = String(r[0] || '').trim();
     const m = cur.match(/^(\d+)(bi)?$/i);
     if (!m) return;
@@ -40068,6 +40209,7 @@ function addNewDay() {
   // Acha o maior nº de DIA existente (ignora "1bi"/"2bi" pegando só o nº)
   let maxDay = 0;
   for (let i = 0; i < trainerData.length; i++) {
+    if (!_teEmBloco(i)) continue;   // v731
     const cur = String(trainerData[i][0] || '').trim();
     const m = cur.match(/^(\d+)/);
     if (m) {
@@ -40077,12 +40219,13 @@ function addNewDay() {
   }
   const newDay = maxDay + 1;
   const newRow = [String(newDay), '', '4X', '8 a 12', '60 seg', '', '', ''];
-  trainerData.push(newRow);
+  const _bl = _teBlocoAt_(), _pos = _bl ? _bl.fim : trainerData.length;   // v731: entra no fim do treino aberto
+  trainerData.splice(_pos, 0, newRow);
   renderTrainerEditor();
   // Rola pro fim pra mostrar o DIA novo + abre swap pra escolher exercício
   const container = document.getElementById('trainerDaysContainer');
   if (container) container.scrollTop = container.scrollHeight;
-  openSwapModal(trainerData.length - 1);
+  openSwapModal(_pos);
 }
 
 function removeExercise(rowIdx) {
@@ -40287,7 +40430,7 @@ function teDrop(targetIdx, e) {
 // ══ v600 (GH 29/10: "quero usar pelo iPhone, pelo iPad e pelo Mac"): no toque não dá pra arrastar; cada alça ganha ▲▼ que fazem a
 // MESMA mudança de dados do arrastar (exercício muda de dia ao cruzar a borda, bi-set guarda o sufixo, dia troca com o vizinho).
 // No mouse os botões ficam escondidos (CSS pointer: coarse) e o arrastar segue igual.
-function _teOrdemEx_() { const days = {}; trainerData.forEach((r, i) => { const d = parseInt(r[0]); if (isNaN(d)) return; (days[d] = days[d] || []).push(i); }); return Object.keys(days).sort((a, b) => +a - +b).reduce((a, d) => a.concat(days[d]), []); }
+function _teOrdemEx_() { const days = {}; trainerData.forEach((r, i) => { const d = parseInt(r[0]); if (isNaN(d) || !_teEmBloco(i)) return; (days[d] = days[d] || []).push(i); }); return Object.keys(days).sort((a, b) => +a - +b).reduce((a, d) => a.concat(days[d]), []); }
 function teMoveEx(idx, dir) {
   const ordem = _teOrdemEx_(), p = ordem.indexOf(idx); if (p < 0) return;
   const viz = ordem[p + dir]; if (viz == null) return;
@@ -40306,10 +40449,10 @@ function teMoveEx(idx, dir) {
   try { const c = document.querySelector('.te-ex[data-idx="' + novo + '"]'); if (c) { c.scrollIntoView({ block: 'nearest' }); c.classList.add('te-mv-pisca'); setTimeout(() => c.classList.remove('te-mv-pisca'), 500); } } catch (_) {}
 }
 function _teTrocaDias_(src, tgt) {
-  trainerData.forEach((r, i) => { if (i === 0) return; const m = String(r[0] || '').trim().match(/^(\d+)(bi)?$/i); if (!m) return; if (m[1] === src) r[0] = tgt + (m[2] || ''); else if (m[1] === tgt) r[0] = src + (m[2] || ''); });
+  trainerData.forEach((r, i) => { if (i === 0 || !_teEmBloco(i)) return; const m = String(r[0] || '').trim().match(/^(\d+)(bi)?$/i); if (!m) return; if (m[1] === src) r[0] = tgt + (m[2] || ''); else if (m[1] === tgt) r[0] = src + (m[2] || ''); });
 }
 function teMoveDay(day, dir) {
-  const dias = []; trainerData.forEach(r => { const d = parseInt(r[0]); if (!isNaN(d) && dias.indexOf(d) < 0) dias.push(d); }); dias.sort((a, b) => a - b);
+  const dias = []; trainerData.forEach((r, i) => { const d = parseInt(r[0]); if (!isNaN(d) && _teEmBloco(i) && dias.indexOf(d) < 0) dias.push(d); }); dias.sort((a, b) => a - b);
   const p = dias.indexOf(+day), viz = dias[p + dir]; if (p < 0 || viz == null) return;
   teSnapshot(); _teTrocaDias_(String(day), String(viz)); renderTrainerEditor();
   try { const c = document.querySelector('.te-day[data-day="' + viz + '"]'); if (c) c.scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -40379,7 +40522,7 @@ function teDayDrop(targetDay, e) {
 
   // Troca todos os exercícios entre src↔tgt. Preserva sufixo "bi" (bi-set).
   trainerData.forEach((r, i) => {
-    if (i === 0) return; // header
+    if (i === 0 || !_teEmBloco(i)) return; // header; v731: só o treino aberto
     const cur = String(r[0] || '').trim();
     const m = cur.match(/^(\d+)(bi)?$/i);
     if (!m) return;
@@ -42097,6 +42240,7 @@ function teConfVai(i) {
   const x = _teConfLista[i]; if (!x) return; teConfFecha();
   const c = document.getElementById('trainerDaysContainer'); if (!c) return;
   let el = null;
+  if (currentEditMode === 'treino' && !_teEmBloco(x.idx)) { const _bb = _teBlocos_().find(b => x.idx >= b.ini && x.idx < b.fim); if (_bb) { _teBlocoAtivo = _bb.nome; renderTrainerEditor(); } }   // v731
   if (currentEditMode === 'treino') { el = c.querySelector('.te-ex[data-idx="' + x.idx + '"]'); if (el) { try { teExAbre(x.idx); } catch (_) {} } }
   else if (x.idx >= 0) {
     el = c.querySelector('.di-row[data-idx="' + x.idx + '"], .di-obs-row[data-idx="' + x.idx + '"], .di-dia[data-idx="' + x.idx + '"]') || c.querySelector('.di-block[data-key="ref-' + x.idx + '"]');
