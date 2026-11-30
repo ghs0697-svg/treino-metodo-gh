@@ -1871,6 +1871,25 @@
   .mm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .mm-chip { background: rgba(212,175,106,.13); color: var(--gold); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; letter-spacing: .04em; }
   .mm-chip.sec { background: rgba(255,255,255,.05); color: #8d8065; }
+  /* v732: séries por músculo na semana */
+  .mm-semana { margin-top: 9px; background: none; border: 0; padding: 0; color: var(--gold); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .vs-ov { position: fixed; inset: 0; z-index: 9700; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+  .vs-ov[hidden] { display: none; }
+  .vs-cx { width: 100%; max-width: 520px; max-height: 88vh; overflow: auto; background: #17140f; color: var(--fg, #eee); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.35); padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .vs-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .vs-tit { font-size: 16px; font-weight: 800; color: var(--gold); }
+  .vs-sub { font-size: 12px; color: var(--muted, #999); margin-top: 3px; }
+  .vs-x { background: none; border: 0; color: var(--muted, #999); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+  .vs-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px auto 6px; max-width: 300px; }
+  .vs-figs svg { width: 100%; height: auto; }
+  .vs-lista { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+  .vs-l { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 8px; font-size: 13px; }
+  .vs-n { color: var(--fg, #ddd); }
+  .vs-bar { height: 8px; border-radius: 6px; background: rgba(212,175,106,.12); overflow: hidden; }
+  .vs-bar i { display: block; height: 100%; background: var(--gold); border-radius: 6px; }
+  .vs-l b { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
+  :root[data-theme="light"] .vs-cx { background: #FBFAF7; color: var(--fg); box-shadow: 0 -16px 50px rgba(40,30,10,.18); }
+  .vs-vazio, .vs-nota { color: var(--muted, #999); font-size: 12px; margin-top: 12px; line-height: 1.45; }
   .mm-lbl { color: #6f6a60; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
   body.view-dieta #muscleMap, body.view-ghflix #muscleMap { display: none !important; }
   .history-trend { padding: 10px 12px; background: #222; border-radius: 6px; font-size: 12px; color: #ccc; line-height: 1.4; }
@@ -4229,6 +4248,11 @@
   .te-blnovo-campo label { font-size: 12px; color: var(--muted); }
   .te-blnovo-campo input { background: var(--card); color: var(--white); border: 1px solid var(--glass-line, #3a3a3a); border-radius: 8px; padding: 10px; font-size: 14px; font-family: inherit; }
   .te-blnovo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .te-vol { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin: 0 0 10px; font-size: 12px; }
+  .te-vol-t { color: var(--muted); font-weight: 700; margin-right: 2px; }
+  .te-vol-c { border: 1px solid var(--glass-line, #3a3a3a); border-radius: 999px; padding: 3px 9px; color: var(--muted); white-space: nowrap; }
+  .te-vol-c b { color: var(--gold); }
+  .te-vol-c.sem { border-style: dashed; }
   .tr-mo-bar span { font-size: 12px; color: #999; }
   .tf-zero button.tr-mo-zero { background: #DDB65C; color: #1A1304; border-color: #DDB65C; font-weight: 800; }
   .tr-mo-g { margin: 0 0 10px; }
@@ -10972,6 +10996,43 @@ function _muscTag(name){
   return parts.length ? `<div class="musc-tag">${parts.join('<span class="mt-dot"> \u00b7 </span>')}</div>` : '';
 }
 
+// ── v732 (Hevy 1, GH 30/11): séries por músculo na semana. O músculo principal do exercício conta a série inteira, o que
+// ajuda conta meia (igual ao Hevy). Só conta série válida: aquecimento (aq), ajuste (aj) e exercício de aquecimento ficam
+// fora. Mesma conta no app do aluno e no editor do painel.
+const _VOL_ORDEM = ['peito', 'costas', 'ombro', 'biceps', 'triceps', 'antebraco', 'quadriceps', 'posterior', 'gluteo', 'panturrilha', 'abdomen', 'lombar'];
+const _VOL_ROT = { peito: 'Peito', costas: 'Costas', ombro: 'Ombro', biceps: 'Bíceps', triceps: 'Tríceps', antebraco: 'Antebraço', quadriceps: 'Quadríceps', posterior: 'Posterior', gluteo: 'Glúteo', panturrilha: 'Panturrilha', abdomen: 'Abdômen', lombar: 'Lombar' };
+function _volSeriesValidas(serTxt, repTxt) {
+  let n = 0, achou = false;
+  _serieSegs(serTxt).forEach(sg => {
+    const m = sg.match(/(\d+)\s*x/i) || sg.match(/^(\d+)\b/); if (!m) return;
+    achou = true;
+    if (/(^|[^a-z])(aq|aj)([^a-z]|$)|aquec|ajuste|reconhec/i.test(sg)) return;
+    n += +m[1];
+  });
+  if (achou) return n;
+  try { return _serieCountPresc({ series: serTxt, reps: repTxt }); } catch (_) { return 0; }
+}
+function _volMusculos(nome) {
+  const out = new Map(), mv = (typeof MUSCULOS_ALVO !== 'undefined') ? MUSCULOS_ALVO[_normEx(nome)] : null;
+  if (mv) {
+    (mv.p || []).forEach(l => { const g = _mmGroupFromLabel(l); if (g) out.set(g, 1); });
+    (mv.s || []).forEach(l => { const g = _mmGroupFromLabel(l); if (g && !out.has(g)) out.set(g, 0.5); });
+  } else if (typeof classifyMuscle === 'function') { const g = classifyMuscle(nome); if (g && g !== 'aquecimento' && g !== 'outros') out.set(g, 1); }
+  return out;
+}
+// itens: [{ nome, series, reps, warmup }] → { t: { grupo: séries }, semClass: nº de exercícios sem músculo conhecido }
+function _volSemana(itens) {
+  const t = {}; let semClass = 0;
+  (itens || []).forEach(it => {
+    if (!it || it.warmup || !String(it.nome || '').trim()) return;
+    const n = _volSeriesValidas(it.series, it.reps); if (!n) return;
+    const ms = _volMusculos(it.nome); if (!ms.size) { semClass++; return; }
+    ms.forEach((peso, g) => { t[g] = (t[g] || 0) + n * peso; });
+  });
+  return { t, semClass };
+}
+function _volFmt(v) { return (Math.round(v * 2) / 2).toString().replace('.', ','); }
+
 // ── Substituto pré-definido de exercício (mapa global GRUPOS_SUBSTITUTOS, substitutos.js) ──
 // O aluno pode trocar um exercício por outro do MESMO GRUPO (mão dupla: todos de um grupo se
 // substituem entre si — vale pra grupos de 2, 3, 4...). Casa pelo NOME (normalizado), então vale
@@ -16185,28 +16246,8 @@ function _mmGroupFromLabel(lab) {
 }
 // Silhueta frente/costas com os grupos do dia acesos em dourado. Usa o
 // classifyMuscle que já alimenta o card de conclusão; respeita substituto ativo.
-function renderMuscleMap() {
-  const box = document.getElementById('muscleMap');
-  if (!box) return;
-  if (typeof classifyMuscle !== 'function' || typeof WORKOUT === 'undefined' || !WORKOUT[currentDay]) { box.style.display = 'none'; return; }
-  // lit: grupo → 'p' (primário, dourado cheio) ou 's' (secundário, dourado fosco),
-  // vindo do MUSCULOS_ALVO (mesma fonte da tag do card); fallback classifyMuscle.
-  const lit = new Map();
-  const setLit = (k, lvl) => { if (lvl === 'p' || !lit.has(k)) lit.set(k, lvl); };
-  const addLabel = (lab, lvl) => { const g = _mmGroupFromLabel(lab); if (g) setLit(g, lvl); };
-  WORKOUT[currentDay].exercises.forEach((ex, ei) => {
-    if (ex.warmup) return;
-    const nomes = ex.biset ? [(ex.a || {}).name, (ex.b || {}).name]
-      : [(typeof _exAtivo === 'function' ? _exAtivo(currentDay, ei).name : ex.name)];
-    nomes.forEach(n => {
-      if (!n) return;
-      const mv = (typeof MUSCULOS_ALVO !== 'undefined' && typeof _normEx === 'function') ? MUSCULOS_ALVO[_normEx(n)] : null;
-      if (mv) { (mv.p || []).forEach(l => addLabel(l, 'p')); (mv.s || []).forEach(l => addLabel(l, 's')); }
-      else { const g = classifyMuscle(n); if (g !== 'aquecimento' && g !== 'outros') setLit(g, 'p'); }
-    });
-  });
-  if (!lit.size) { box.style.display = 'none'; return; }
-  const C = g => lit.get(g) === 'p' ? '#D4AF6A' : (lit.get(g) === 's' ? '#7d6a44' : '#403a2c');
+// v732: figura anatômica (frente ou costas) com a cor de cada grupo dada por C(grupo). Era interna do renderMuscleMap.
+function _mmFigura(ox, front, C) {
   const BASE = '#2b261d', SKIN = '#332e24', MSTK = 'rgba(15,12,8,.5)';
   // Figura anatômica (estilo ilustração de musculação): compartimentos musculares
   // desenhados na METADE direita e espelhados (simetria garantida). Cada path leva
@@ -16266,6 +16307,62 @@ function renderMuscleMap() {
     s += `</g>`;
     return s;
   };
+  return fig(ox, front);
+}
+// v732: folha "Séries por músculo na semana" do treino aberto (casa ou academia contam separado)
+function _volItensAluno() {
+  const it = [];
+  (typeof WORKOUT !== 'undefined' ? WORKOUT : []).forEach((w, di) => {
+    if (typeof _isVisibleDay === 'function' && !_isVisibleDay(w)) return;
+    (w.exercises || []).forEach((ex, ei) => {
+      if (!ex) return;
+      if (ex.biset) { [ex.a, ex.b].forEach(x => { if (x) it.push({ nome: x.name, series: x.series, reps: x.reps, warmup: !!x.warmup }); }); return; }
+      let nome = ex.name; try { nome = _exAtivo(di, ei).name || ex.name; } catch (_) {}
+      it.push({ nome, series: ex.series, reps: ex.reps, warmup: !!ex.warmup });
+    });
+  });
+  return it;
+}
+function volSemanaAbre() {
+  const v = _volSemana(_volItensAluno()), gs = _VOL_ORDEM.filter(g => v.t[g] > 0), max = Math.max(1, ...gs.map(g => v.t[g]));
+  let o = document.getElementById('volSemOv');
+  if (!o) { o = document.createElement('div'); o.id = 'volSemOv'; o.className = 'vs-ov'; o.addEventListener('click', ev => { if (ev.target === o) volSemanaFecha(); }); document.body.appendChild(o); }
+  const C = g => { const x = v.t[g] || 0; return x >= 10 ? '#D4AF6A' : (x >= 5 ? '#b08f55' : (x > 0 ? '#7d6a44' : '#403a2c')); };
+  const bloco = (typeof _activeBlocoName === 'function' && _activeBlocoName()) || '';
+  const fig = front => `<svg viewBox="0 0 106 232" role="img" aria-label="Músculos da semana (${front ? 'frente' : 'costas'})">${_mmFigura(53, front, C)}</svg>`;
+  o.innerHTML = `<div class="vs-cx" role="dialog" aria-label="Séries por músculo na semana">
+    <div class="vs-top"><div><div class="vs-tit">Séries por músculo na semana</div><div class="vs-sub">${bloco ? 'Treino ' + String(bloco).replace(/&/g, '&amp;').replace(/</g, '&lt;') + ' · ' : ''}só séries válidas</div></div><button type="button" class="vs-x" onclick="volSemanaFecha()" aria-label="Fechar">✕</button></div>
+    <div class="vs-figs">${fig(true)}${fig(false)}</div>
+    <div class="vs-lista">${gs.map(g => `<div class="vs-l"><span class="vs-n">${_VOL_ROT[g]}</span><span class="vs-bar"><i style="width:${Math.round(v.t[g] / max * 100)}%"></i></span><b>${_volFmt(v.t[g])}</b></div>`).join('') || '<div class="vs-vazio">Sem séries contadas neste treino.</div>'}</div>
+    <div class="vs-nota">O músculo principal de cada exercício conta a série inteira, o que ajuda conta meia. Aquecimento e ajuste não entram.</div>
+  </div>`;
+  o.hidden = false;
+}
+function volSemanaFecha() { const o = document.getElementById('volSemOv'); if (o) o.hidden = true; }
+
+function renderMuscleMap() {
+  const box = document.getElementById('muscleMap');
+  if (!box) return;
+  if (typeof classifyMuscle !== 'function' || typeof WORKOUT === 'undefined' || !WORKOUT[currentDay]) { box.style.display = 'none'; return; }
+  // lit: grupo → 'p' (primário, dourado cheio) ou 's' (secundário, dourado fosco),
+  // vindo do MUSCULOS_ALVO (mesma fonte da tag do card); fallback classifyMuscle.
+  const lit = new Map();
+  const setLit = (k, lvl) => { if (lvl === 'p' || !lit.has(k)) lit.set(k, lvl); };
+  const addLabel = (lab, lvl) => { const g = _mmGroupFromLabel(lab); if (g) setLit(g, lvl); };
+  WORKOUT[currentDay].exercises.forEach((ex, ei) => {
+    if (ex.warmup) return;
+    const nomes = ex.biset ? [(ex.a || {}).name, (ex.b || {}).name]
+      : [(typeof _exAtivo === 'function' ? _exAtivo(currentDay, ei).name : ex.name)];
+    nomes.forEach(n => {
+      if (!n) return;
+      const mv = (typeof MUSCULOS_ALVO !== 'undefined' && typeof _normEx === 'function') ? MUSCULOS_ALVO[_normEx(n)] : null;
+      if (mv) { (mv.p || []).forEach(l => addLabel(l, 'p')); (mv.s || []).forEach(l => addLabel(l, 's')); }
+      else { const g = classifyMuscle(n); if (g !== 'aquecimento' && g !== 'outros') setLit(g, 'p'); }
+    });
+  });
+  if (!lit.size) { box.style.display = 'none'; return; }
+  const C = g => lit.get(g) === 'p' ? '#D4AF6A' : (lit.get(g) === 's' ? '#7d6a44' : '#403a2c');
+  const fig = (ox, front) => _mmFigura(ox, front, C);   // v732: a figura mora em _mmFigura (o mapa da semana usa a mesma)
   const ordem = ['peito','costas','lombar','quadriceps','posterior','gluteo','ombro','biceps','triceps','antebraco','panturrilha','abdomen'];
   const CHIP_LBL = Object.assign({ antebraco: 'ANTEBRAÇO', lombar: 'LOMBAR' }, (typeof MUSCLE_LABELS !== 'undefined' ? MUSCLE_LABELS : {}));
   // Título do hero do dia: grupos primários ("COSTAS + BÍCEPS"); fallback "DIA N"
@@ -16289,7 +16386,7 @@ function renderMuscleMap() {
       </div>
       ${(function () { try { return localStorage.getItem('gh_mm_girou') ? '' : '<div class="mm-hint">toca pra girar</div>'; } catch (_) { return '<div class="mm-hint">toca pra girar</div>'; } })()}
     </div>
-    <div class="mm-info"><div class="mm-title">Músculos de hoje</div><div class="mm-chips">${chips}</div></div>`;
+    <div class="mm-info"><div class="mm-title">Músculos de hoje</div><div class="mm-chips">${chips}</div><button type="button" class="mm-semana" onclick="volSemanaAbre()">Séries da semana por músculo ›</button></div>`;
   box.style.display = 'flex';
 }
 // Flip 3D do mapa + tilt sutil com o giroscópio (Android direto; iOS só com
@@ -31970,7 +32067,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v731';
+var APP_SHELL_V = 'metodo-gh-v732';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -39817,6 +39914,7 @@ function _teUpdate(inputEl, col) {
     return;
   }
   trainerData[idx][col] = inputEl.value;
+  if (col === 2 || col === 3) { try { _teVolAtualiza_(); } catch (_) {} }   // v732
 }
 
 // ── v731 (GH 29/11: "ta chegando muito aluno que precisa de mais de um tipo de treino"): mais de um treino na mesma aba ──
@@ -39941,6 +40039,17 @@ function _teComBloco_(fn, self, args) {
   const w = function () { return _teComBloco_(f, this, arguments); }; w.__bloco = true; window[nm] = w;
 });
 
+// v732: séries por músculo na semana do treino aberto, em cima dos dias (atualiza ao mexer nas séries)
+function _teVolHtml_() {
+  if (!Array.isArray(trainerData)) return '';
+  const it = []; trainerData.forEach((r, i) => { if (!_teEhDia_(r) || !_teEmBloco(i)) return; it.push({ nome: r[1], series: r[2], reps: r[3], warmup: String(r[7] || '').toLowerCase().trim() === 'sim' }); });
+  if (!it.length) return '';
+  const v = _volSemana(it), gs = _VOL_ORDEM.filter(g => v.t[g] > 0);
+  if (!gs.length) return '';
+  return '<div class="te-vol" id="teVol" title="Séries válidas na semana. Músculo principal conta 1, o que ajuda conta 0,5. Aquecimento e ajuste não entram."><span class="te-vol-t">Séries na semana</span>' + gs.map(g => '<span class="te-vol-c"><b>' + _volFmt(v.t[g]) + '</b> ' + _VOL_ROT[g] + '</span>').join('') + (v.semClass ? '<span class="te-vol-c sem">' + v.semClass + ' sem músculo conhecido</span>' : '') + '</div>';
+}
+function _teVolAtualiza_() { const el = document.getElementById('teVol'), h = _teVolHtml_(); if (el) { if (h) el.outerHTML = h; else el.remove(); } }
+
 function renderTrainerEditor() {
   const days = {};
   trainerData.forEach((r, idx) => {
@@ -39953,7 +40062,7 @@ function renderTrainerEditor() {
   // v629 (GH 12/11, "no celular nem mostra os dias além do dia 1"): barra com os dias, presa no topo da lista. Só aparece em tela
   // de uma coluna (abaixo de 800 px); um toque leva pro dia e ela marca em qual dia a pessoa está.
   const _teDk = Object.keys(days).sort((a, b) => +a - +b);
-  let html = _teBlocosBarra_() + (_teDk.length > 1 ? '<div class="te-dias-nav" id="teDiasNav">' + _teDk.map(d => `<button type="button" data-d="${d}" onclick="teIrDia(${d})">Dia ${d}</button>`).join('') + '</div>' : '') +
+  let html = _teBlocosBarra_() + _teVolHtml_() + (_teDk.length > 1 ? '<div class="te-dias-nav" id="teDiasNav">' + _teDk.map(d => `<button type="button" data-d="${d}" onclick="teIrDia(${d})">Dia ${d}</button>`).join('') + '</div>' : '') +
     '<div class="tr-mo-bar"><button type="button" class="di-mo-abre" onclick="trMoAbre()" title="Montar o treino pela anamnese inicial ou girar pela anamnese de reajuste, sem IA">Montar o treino</button><span>pela anamnese inicial ou de reajuste</span></div>' +
     '<div class="te-days-grid">';
   _teDk.forEach(d => {
