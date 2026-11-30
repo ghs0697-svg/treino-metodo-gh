@@ -2913,6 +2913,12 @@
     cursor: pointer; font-family: inherit;
   }
   .recado-rec-btn.recording { border-color: #e25555; color: #e25555; }
+  .recado-pausa-btn { padding: 12px 14px; }
+  .recado-rec-row { flex-wrap: wrap; }
+  .recado-rec-row .recado-rec-btn, .recado-rec-row .recado-prazo-btn { white-space: nowrap; }
+  .recado-pausa-btn.paused { border-color: var(--gold); color: var(--gold); }
+  .recado-timer.paused { opacity: .55; animation: recadoPisca 1.2s steps(2, start) infinite; }
+  @keyframes recadoPisca { to { visibility: hidden; } }
   .recado-timer { font-size: 14px; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
   .recado-status { font-size: 12px; color: var(--muted); margin: 8px 0; min-height: 16px; }
   .recado-prazo-btn {
@@ -9731,6 +9737,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     </div>
     <div class="recado-rec-row">
       <button type="button" class="recado-rec-btn" id="recadoRecBtn" onclick="recadoToggle()">● Gravar</button>
+      <button type="button" class="recado-rec-btn recado-pausa-btn" id="recadoPausaBtn" onclick="recadoPausa()" style="display:none;" title="Pausa a gravação sem perder o que já foi gravado">❚❚ Pausar</button>
       <span class="recado-timer" id="recadoTimer">0:00</span>
       <button type="button" class="recado-prazo-btn" id="recadoAnexarBtn" onclick="document.getElementById('recadoFile').click()" style="margin-left:auto;" title="Subir um áudio que já está no computador ou no celular">📎 Anexar áudio</button>
       <input type="file" id="recadoFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.webm" style="display:none;" onchange="recadoAnexar(this)">
@@ -31950,7 +31957,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v729';
+var APP_SHELL_V = 'metodo-gh-v730';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -32720,6 +32727,7 @@ function teHide(id) { document.getElementById(id).classList.remove('show'); try 
 // aluno e some em 2 dias (RECADO_TTL_DAYS no .gs). Captura PCM, comprime em MP3 (v510; WAV se o encoder falhar). Máx 5 min (v636, GH 12/11: 3 min cortava o recado no meio).
 let _recadoBlob = null, _recadoMime = 'audio/wav', _recadoRecording = false;
 let _recadoStream = null, _recadoTimerInt = null, _recadoT0 = 0, _recadoPerm = false;
+let _recadoPaused = false, _recadoAcum = 0;   // v730 (GH 29/11): pausar e continuar a gravação; _recadoAcum = ms já gravados antes do trecho atual
 let _recadoCtx = null, _recadoProc = null, _recadoSrc = null, _recadoPCM = [], _recadoSampleRate = 44100;
 const _RECADO_MAX_S = 300;   // v636: 5 min (uns 1,2 MB em MP3; o anexo já aceitava 6 min pelo mesmo caminho)
 const _RECADO_OUT_HZ = 16000;
@@ -32786,6 +32794,7 @@ function _recadoResetUI() {
   _recadoBlob = null;
   const btn = document.getElementById('recadoRecBtn');
   btn.textContent = '● Gravar'; btn.classList.remove('recording');
+  _recadoPausaUI_(false, false);
   document.getElementById('recadoTimer').textContent = '0:00';
   const st0 = document.getElementById('recadoStatus');
   st0.textContent = ''; st0.style.color = '';
@@ -32809,6 +32818,29 @@ function _recadoTeardown_() {
   try { if (_recadoCtx && _recadoCtx.state !== 'closed') _recadoCtx.close(); } catch (_) {}
   _recadoCtx = null;
   _audMic = false; _audSessaoAjusta();   // v583
+  _recadoPaused = false;
+}
+// v730: segundos realmente gravados (as pausas não contam no relógio nem nos 5 minutos)
+function _recadoGravadoMs_() { return _recadoAcum + (_recadoRecording && !_recadoPaused ? Date.now() - _recadoT0 : 0); }
+function _recadoPausaUI_(visivel, pausado) {
+  const b = document.getElementById('recadoPausaBtn'); if (!b) return;
+  b.style.display = visivel ? '' : 'none';
+  b.textContent = pausado ? '▶ Continuar' : '❚❚ Pausar';
+  b.classList.toggle('paused', !!pausado);
+  const t = document.getElementById('recadoTimer'); if (t) t.classList.toggle('paused', !!(visivel && pausado));
+}
+function recadoPausa() {
+  if (!_recadoRecording) return;
+  const st = document.getElementById('recadoStatus');
+  if (!_recadoPaused) {
+    _recadoAcum += Date.now() - _recadoT0; _recadoPaused = true;
+    st.textContent = 'Pausado. Toca em Continuar pra seguir no mesmo áudio, ou em Parar pra terminar.';
+  } else {
+    _recadoT0 = Date.now(); _recadoPaused = false;
+    try { if (_recadoCtx && _recadoCtx.state === 'suspended') _recadoCtx.resume(); } catch (_) {}
+    st.textContent = 'Gravando...';
+  }
+  _recadoPausaUI_(true, _recadoPaused);
 }
 function _recadoFmt(s) { const m = Math.floor(s / 60); const ss = s % 60; return m + ':' + (ss < 10 ? '0' : '') + ss; }
 function recadoToggle() {
@@ -32832,30 +32864,33 @@ async function _recadoStartRec() {
   _recadoSampleRate = _recadoCtx.sampleRate || 44100;
   _recadoSrc = _recadoCtx.createMediaStreamSource(_recadoStream);
   _recadoProc = _recadoCtx.createScriptProcessor(4096, 1, 1);
-  _recadoProc.onaudioprocess = e => { _recadoPCM.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  _recadoPaused = false; _recadoAcum = 0;
+  _recadoProc.onaudioprocess = e => { if (_recadoPaused) return; _recadoPCM.push(new Float32Array(e.inputBuffer.getChannelData(0))); };   // v730: pausado não grava
   _recadoSrc.connect(_recadoProc);
   _recadoProc.connect(_recadoCtx.destination);
   _recadoRecording = true;
   _recadoT0 = Date.now();
   const btn = document.getElementById('recadoRecBtn');
   btn.textContent = '■ Parar'; btn.classList.add('recording');
+  _recadoPausaUI_(true, false);
   document.getElementById('recadoSendBtn').style.display = 'none';
   document.getElementById('recadoPreview').style.display = 'none';
   const _bx = document.getElementById('recadoBaixarBtn'); if (_bx) _bx.style.display = 'none';   // v526
   const st = document.getElementById('recadoStatus'); st.textContent = 'Gravando...'; st.style.color = '';
   _recadoTimerInt = setInterval(() => {
-    const s = Math.floor((Date.now() - _recadoT0) / 1000);
+    const s = Math.floor(_recadoGravadoMs_() / 1000);
     document.getElementById('recadoTimer').textContent = _recadoFmt(s);
     if (s >= _RECADO_MAX_S) _recadoStopRec();
   }, 250);
 }
 function _recadoStopRec() {
   if (!_recadoRecording) return;
-  _recadoRecording = false;
+  _recadoRecording = false; _recadoPaused = false;
   const pcm = _recadoPCM, inRate = _recadoSampleRate;
   _recadoTeardown_(); // para e solta o mic
   const btn = document.getElementById('recadoRecBtn');
   btn.textContent = '● Regravar'; btn.classList.remove('recording');
+  _recadoPausaUI_(false, false);
   _recadoBlob = _pcmToWav(pcm, inRate, _RECADO_OUT_HZ); _recadoMime = 'audio/wav';
   const prev = document.getElementById('recadoPreview');
   prev.src = URL.createObjectURL(_recadoBlob);
