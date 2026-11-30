@@ -14594,6 +14594,7 @@ function _diaConcluidoDispara(di) {
     }
   } catch (_) {}
   updateStreakOnComplete();
+  try { _revContaTreino_(); } catch (_) {}   // v737
   try { setTimeout(_selosChecaNovo, 900); } catch (_) {}   // v565: treino fechado pode alcançar um nível
   // Loga a CONCLUSÃO do treino (vale 5 pts). Compartilhar depois
   // gera outro log que vale 10. Assim quem treina pontua mesmo
@@ -14832,6 +14833,38 @@ function _preloadAchBgs() {
   _ACH_BGS.forEach(src => { if (!_achBgCache[src]) { const i = new Image(); i.src = src; _achBgCache[src] = i; } });
 }
 
+// ══ v737 (GH 30/11): pedir a avaliação na loja (App Store e Play) num momento de vitória do aluno ══
+// Só no app da loja que tem o plugin AppReview (casca 1.0.4 em diante); no site e na casca antiga não faz nada. A janela é a da
+// própria loja (Apple e Google decidem se mostram e quantas vezes): nada escrito por nós, sem prêmio, sem pedir nota alta.
+// Nunca no começo: só depois de 7 dias desde o primeiro uso neste aparelho e de 4 treinos fechados. Vitória = fechou o cartão de
+// recorde ou de treino concluído. No máximo 1 pedido a cada 120 dias por aparelho.
+const _REV_DIAS = 7, _REV_TREINOS = 4, _REV_INTERVALO = 120 * 86400000;
+function _revLe_(k) { try { return localStorage.getItem('gh_rev_' + k); } catch (_) { return null; } }
+function _revGrava_(k, v) { try { localStorage.setItem('gh_rev_' + k, String(v)); } catch (_) {} }
+function _revInicio_() { let t = +(_revLe_('ini') || 0); if (!t) { t = Date.now(); _revGrava_('ini', t); } return t; }
+function _revContaTreino_() { _revInicio_(); _revGrava_('tr', (+(_revLe_('tr') || 0)) + 1); }
+function _revPlugin_() {
+  try { const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return (C.Plugins && C.Plugins.AppReview && typeof C.Plugins.AppReview.requestReview === 'function') ? C.Plugins.AppReview : null; } catch (_) { return null; }
+}
+// por que não pede (pra teste e pra quem for olhar depois); '' = pode pedir
+function _revMotivo_(agora) {
+  agora = agora || Date.now();
+  if (!_revPlugin_()) return 'sem loja';
+  if (agora - _revInicio_() < _REV_DIAS * 86400000) return 'cedo';
+  if ((+(_revLe_('tr') || 0)) < _REV_TREINOS) return 'poucos treinos';
+  const ult = +(_revLe_('ult') || 0); if (ult && agora - ult < _REV_INTERVALO) return 'pediu faz pouco';
+  try { if (document.querySelector('.te-modal-overlay.show, .ach-overlay.show, .history-modal-overlay.show, #tourOverlay.show')) return 'tela aberta'; } catch (_) {}
+  return '';
+}
+function _revTalvez_(tipo) {
+  if (_revMotivo_()) return false;
+  const p = _revPlugin_();
+  _revGrava_('ult', Date.now()); _revGrava_('n', (+(_revLe_('n') || 0)) + 1); _revGrava_('tipo', tipo || '');
+  try { Promise.resolve(p.requestReview()).catch(() => {}); } catch (_) {}
+  return true;
+}
+try { _revInicio_(); } catch (_) {}
+
 function showAchievementCard(type, data) {
   _achData = Object.assign({ type: type }, data);
   window._achIgAvisou = false;   // v560: o pedido do @ aparece uma vez por cartão
@@ -14893,8 +14926,10 @@ function achDesfazerPR() {
 }
 
 function achClose() {
+  const _revTipo = _achData && _achData.type, _revPend = !!window._wtPendFechou;   // v737
   document.getElementById('achOverlay').classList.remove('show');
   document.body.style.overflow = '';
+  if (!_revPend && (_revTipo === 'pr' || _revTipo === 'completion')) { try { setTimeout(() => _revTalvez_(_revTipo), 1200); } catch (_) {} }
   _achData = null;
   _achPhoto = null;
   try { if (window._wtPendFechou) { const _c = window._wtPendFechou; window._wtPendFechou = null; setTimeout(() => _wtEditOpen(_c), 350); } } catch (_) {}   // v592: cronômetro de mais de 2 h: a pergunta vem depois do card
@@ -32408,7 +32443,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v736';
+var APP_SHELL_V = 'metodo-gh-v737';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
