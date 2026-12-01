@@ -1913,6 +1913,47 @@
   .vs-l b { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
   :root[data-theme="light"] .vs-cx { background: #FBFAF7; color: var(--fg); box-shadow: 0 -16px 50px rgba(40,30,10,.18); }
   .vs-vazio, .vs-nota { color: var(--muted, #999); font-size: 12px; margin-top: 12px; line-height: 1.45; }
+  /* v739: calendário do mês (Progresso) */
+  .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .cal-top .pg-sec-t { margin: 0; }
+  .cal-nav { background: none; border: 1px solid rgba(212,175,106,.35); color: var(--gold); width: 34px; height: 34px; border-radius: 50%; font-size: 19px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .cal-nav:disabled { opacity: .3; cursor: default; }
+  .cal-sem, .cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+  .cal-sem { margin-bottom: 5px; }
+  .cal-sem span { font-size: 10px; font-weight: 700; color: #9a9389; letter-spacing: .08em; }
+  .cal-d { position: relative; aspect-ratio: 1; max-width: 46px; width: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 12.5px; color: #bdb6aa; font-variant-numeric: tabular-nums; }
+  .cal-d.vazio { visibility: hidden; }
+  .cal-d.fut { opacity: .35; }
+  .cal-d.tr { background: var(--gold); color: #17140f; font-weight: 800; }
+  .cal-d.tp { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); font-weight: 700; }
+  .cal-d.hj:not(.tr):not(.tp) { box-shadow: inset 0 0 0 1px #9a9389; }
+  .cal-ca { position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #5fb3a1; }
+  .cal-d.tr .cal-ca { background: #17140f; }
+  .cal-res { font-size: 12.5px; color: #bdb6aa; margin-top: 10px; line-height: 1.45; }
+  .cal-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 11px; color: #9a9389; }
+  .cal-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .cal-leg .lg { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .cal-leg .lg.tr { background: var(--gold); } .cal-leg .lg.tp { box-shadow: inset 0 0 0 2px var(--gold); } .cal-leg .lg.ca { width: 6px; height: 6px; background: #5fb3a1; }
+  :root[data-theme="light"] .cal-d, :root[data-theme="light"] .cal-res { color: var(--fg-2, #4a463e); }
+  :root[data-theme="light"] .cal-sem span, :root[data-theme="light"] .cal-leg { color: var(--fg-3, #77705f); }
+  :root[data-theme="light"] .cal-d.tr { color: #fff; }
+  :root[data-theme="light"] .cal-d.tr .cal-ca { background: #fff; }
+  :root[data-theme="light"] .cal-ca, :root[data-theme="light"] .cal-leg .lg.ca { background: #2f8a76; }
+  /* v739: calculadora de anilhas */
+  .an-l { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #999); margin: 14px 0 6px; }
+  .an-in { width: 100%; box-sizing: border-box; font-size: 22px; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(212,175,106,.35); background: rgba(255,255,255,.04); color: inherit; font-variant-numeric: tabular-nums; }
+  .an-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .an-chips button { border: 1px solid rgba(212,175,106,.35); background: none; color: inherit; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .an-chips button.on { background: var(--gold); border-color: var(--gold); color: #17140f; font-weight: 700; }
+  .an-res { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(212,175,106,.08); }
+  .an-lado { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+  .an-lista { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .an-tot { font-size: 12.5px; color: var(--muted, #999); margin-top: 4px; }
+  .an-svg { display: block; width: 100%; max-width: 360px; height: auto; margin-top: 10px; }
+  .an-msg { font-size: 13px; line-height: 1.45; color: var(--muted, #999); }
+  .an-res .an-msg + .an-msg, .an-lista + .an-msg { margin-top: 8px; }
+  :root[data-theme="light"] .an-in { background: #fff; }
+  :root[data-theme="light"] .an-chips button.on { color: #fff; }
   .mm-lbl { color: #6f6a60; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
   body.view-dieta #muscleMap, body.view-ghflix #muscleMap { display: none !important; }
   .history-trend { padding: 10px 12px; background: #222; border-radius: 6px; font-size: 12px; color: #ccc; line-height: 1.4; }
@@ -9288,6 +9329,10 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); downloadPDF()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span id="pdfBtnLabelMais">Baixar treino em PDF</span>
     </button>
+    <button type="button" class="mais-opt" onclick="closeMaisSheet(); anilhaAbre(0, '')">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="8.5" y="8" width="2" height="8" rx="1"/><rect x="13.5" y="8" width="2" height="8" rx="1"/></svg></span>
+      <span>Calculadora de anilhas</span>
+    </button>
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); exaAlunoAbre()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6L4 18a2 2 0 0 0 1.8 3h12.4A2 2 0 0 0 20 18L15 8V2"/><line x1="8" y1="2" x2="16" y2="2"/><line x1="7" y1="14" x2="17" y2="14"/></svg></span>
       <span>Meus exames lado a lado</span>
@@ -11768,6 +11813,7 @@ function exMaisMenu(di, ei) {
     if (!ex.warmup && !ex.biset) add(isSkipped(di, ei) ? 'Desfazer "não consegui fazer"' : 'Não consegui fazer', () => onSkipExercise(di, ei));
     if (!ex.warmup) add('Vídeo pro GH corrigir', () => { const a = document.querySelector('#exerciseContainer .ex-vid-pill[data-di="' + di + '"][data-ei="' + eiS + '"]'); if (a) a.click(); });   // v609c: a pill saiu da vista do cartão, a ação é a mesma
     if (!ex.warmup) add('Salvar agora', () => saveSetsManual(di, eiS, null));   // v609c: o botão salvar saiu do cartão (salva sozinho)
+    try { const _nm = (act && act.name) || base.name; if (!ex.warmup && _anEhBarra_(_nm)) add('Calculadora de anilhas', () => anilhaAbre(_anKgDoEx_(di, eiS), _nm)); } catch (_) {}   // v739
     const c = document.createElement('button'); c.type = 'button'; c.className = 'rs-menu-cancel'; c.textContent = 'Fechar'; c.onclick = fecha;
     sheet.appendChild(c);
     m.appendChild(sheet);
@@ -14888,6 +14934,157 @@ function _revTalvez_(tipo) {
   return true;
 }
 try { _revInicio_(); } catch (_) {}
+
+// ══ v739 (GH 01/12, Hevy): calendário do mês e calculadora de anilhas. Só leitura: nada aqui grava série, carga ou treino. ══
+// Calendário: lê as marcas que o app já guarda (gh_logsent_<planilha>_<data>_d<dia>_concl = treino fechado, 'p' = fechado
+// com exercício pulado; cardio pelas mesmas marcas do anel de Metas). Volta até 12 meses.
+const _CAL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+let _calOff = 0;
+function _calDadosMes_(ano, mes) {
+  const tr = {}, ca = new Set(), ym = ano + '-' + String(mes + 1).padStart(2, '0');
+  try {
+    const wid = (typeof STUDENT_ID !== 'undefined' && STUDENT_ID) ? STUDENT_ID : SHEET_ID;
+    const pT = 'gh_logsent_' + SHEET_ID + '_', p1 = 'gh_cardioreg_' + SHEET_ID + '_', p2 = 'gh_cardio_' + wid + '_';
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!k) continue;
+      if (k.indexOf(pT) === 0) {
+        const m = k.slice(pT.length).match(/^(\d{4}-\d{2})-(\d{2})_d\d+_concl$/); if (!m || m[1] !== ym) continue;
+        const v = localStorage.getItem(k), d = +m[2];
+        if (v === 'p') { if (!tr[d]) tr[d] = 'p'; } else if (v) tr[d] = 'f';
+        continue;
+      }
+      const resto = k.indexOf(p1) === 0 ? k.slice(p1.length) : (k.indexOf(p2) === 0 ? k.slice(p2.length) : null);
+      if (resto == null) continue;
+      const m = resto.match(/^(\d{4}-\d{2})-(\d{2})$/); if (!m || m[1] !== ym) continue;
+      if (k.indexOf(p2) === 0 && localStorage.getItem(k) !== '1') continue;
+      ca.add(+m[2]);
+    }
+  } catch (_) {}
+  return { tr, ca };
+}
+function _calMesCardHtml() {
+  try {
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID) return '';
+    const hoje = new Date(), ref = new Date(hoje.getFullYear(), hoje.getMonth() + _calOff, 1);
+    const ano = ref.getFullYear(), mes = ref.getMonth(), nd = new Date(ano, mes + 1, 0).getDate(), pad = (ref.getDay() + 6) % 7;
+    const { tr, ca } = _calDadosMes_(ano, mes), atual = _calOff === 0;
+    let cel = '';
+    for (let i = 0; i < pad; i++) cel += '<span class="cal-d vazio"></span>';
+    for (let d = 1; d <= nd; d++) {
+      const t = tr[d], c = ca.has(d), hj = atual && d === hoje.getDate(), fut = atual && d > hoje.getDate();
+      const tit = [t === 'f' ? 'treino feito' : (t === 'p' ? 'treino com exercício pulado' : ''), c ? 'cardio' : ''].filter(Boolean).join(' e ');
+      cel += '<span class="cal-d' + (t === 'f' ? ' tr' : (t === 'p' ? ' tp' : '')) + (hj ? ' hj' : '') + (fut ? ' fut' : '') + '"' + (tit ? ' title="' + tit + '" aria-label="dia ' + d + ', ' + tit + '"' : '') + '>' + d + (c ? '<i class="cal-ca"></i>' : '') + '</span>';
+    }
+    const nT = Object.keys(tr).length, nC = ca.size, pl = n => (n === 1 ? '' : 's');
+    const resumo = (nT || nC)
+      ? (nT ? nT + ' dia' + pl(nT) + ' de treino' : 'Nenhum treino') + (nC ? ' e ' + nC + ' de cardio' : '') + ' em ' + _CAL_MESES[mes] + '.'
+      : (atual ? 'Fecha o treino do dia e ele aparece pintado aqui.' : 'Nenhum treino marcado em ' + _CAL_MESES[mes] + '.');
+    return '<div class="pg-card" id="calMesCard"><div class="cal-top">'
+      + '<button type="button" class="cal-nav" aria-label="Mês anterior" onclick="calMesMuda(-1)"' + (_calOff <= -12 ? ' disabled' : '') + '>‹</button>'
+      + '<div class="pg-sec-t">' + _CAL_MESES[mes].toUpperCase() + ' ' + ano + '</div>'
+      + '<button type="button" class="cal-nav" aria-label="Próximo mês" onclick="calMesMuda(1)"' + (_calOff >= 0 ? ' disabled' : '') + '>›</button></div>'
+      + '<div class="cal-sem" aria-hidden="true"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div>'
+      + '<div class="cal-grade">' + cel + '</div>'
+      + '<div class="cal-res">' + resumo + '</div>'
+      + '<div class="cal-leg"><span><i class="lg tr"></i>treino</span><span><i class="lg tp"></i>pulou algum exercício</span><span><i class="lg ca"></i>cardio</span></div></div>';
+  } catch (_) { return ''; }
+}
+function calMesMuda(n) {
+  _calOff = Math.max(-12, Math.min(0, _calOff + n));
+  const el = document.getElementById('calMesCard'); if (el) el.outerHTML = _calMesCardHtml();
+}
+
+// Calculadora de anilhas: o aluno diz o peso e o que ele anota (o total com a barra ou cada lado, que o glossário deixa
+// ele escolher) e vê o que pôr de cada lado. Monta com o menor número de anilhas entre as que a academia dele tem.
+const _AN_PLACAS = [25, 20, 15, 10, 5, 2.5, 1.25];
+const _AN_COR = { 25: '#c0392b', 20: '#2e6fd1', 15: '#d4a017', 10: '#3a9b5a', 5: '#dcd6ca', 2.5: '#4a4a4a', 1.25: '#9a9a9a' };
+const _AN_ALT = { 25: 88, 20: 88, 15: 78, 10: 66, 5: 50, 2.5: 40, 1.25: 32 };
+function _anLe_(k, def) { try { const v = JSON.parse(localStorage.getItem('gh_anilha_' + k)); return v == null ? def : v; } catch (_) { return def; } }
+function _anGrava_(k, v) { try { localStorage.setItem('gh_anilha_' + k, JSON.stringify(v)); } catch (_) {} }
+function _anEhBarra_(nome) {
+  const n = String(nome || '').toLowerCase();
+  if (/barra fixa|paralela|halter|máquina|maquina|polia|cabo|graviton|puxada|crossover|elástico|elastico|kettle/.test(n)) return false;
+  return /barra|supino|agachamento livre|agachamento frontal|levantamento terra|\bterra\b|stiff|smith|remada curvada|hip thrust|elevação pélvica|elevacao pelvica|good morning/.test(n);
+}
+function _anKgDoEx_(di, eiS) {
+  try { const arr = _readSetsFromDom(di, eiS) || []; const v = Math.max(0, ...arr.map(x => parseFloat(x && x.kg) || 0)); if (v > 0) return v; } catch (_) {}
+  return 0;
+}
+function _anBr_(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+// menor número de anilhas que soma o lado (passo de 0,25 kg); se não fecha, o maior valor abaixo que fecha
+function _anMonta_(lado, disp) {
+  const U = Math.min(1600, Math.round(lado * 4)); if (U <= 0) return { pl: [], resto: 0 };
+  const ps = disp.map(p => Math.round(p * 4)).filter(p => p > 0);
+  const best = new Array(U + 1).fill(Infinity), de = new Array(U + 1).fill(0); best[0] = 0;
+  for (let v = 1; v <= U; v++) for (const p of ps) if (p <= v && best[v - p] + 1 < best[v]) { best[v] = best[v - p] + 1; de[v] = p; }
+  let v = U; while (v > 0 && best[v] === Infinity) v--;
+  const pl = []; for (let x = v; x > 0; x -= de[x]) pl.push(de[x] / 4);
+  pl.sort((a, b) => b - a);
+  return { pl, resto: (U - v) / 4 };
+}
+function _anSvg_(pl) {
+  const W = 58 + pl.length * 15 + 26, H = 100;
+  let x = 52, r = '<rect x="0" y="46" width="44" height="8" rx="2" fill="#8d8579"/><rect x="44" y="40" width="7" height="20" rx="2" fill="#6f6a60"/>';
+  pl.forEach(p => { const h = _AN_ALT[p] || 40, w = p >= 10 ? 13 : 10; r += '<rect x="' + x + '" y="' + (50 - h / 2) + '" width="' + w + '" height="' + h + '" rx="2.5" fill="' + (_AN_COR[p] || '#888') + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>'; x += w + 2; });
+  r += '<rect x="' + x + '" y="46" width="' + Math.max(18, W - x) + '" height="8" rx="2" fill="#8d8579"/>';
+  return '<svg class="an-svg" viewBox="0 0 ' + Math.max(W, x + 20) + ' ' + H + '" role="img" aria-label="Um lado da barra">' + r + '</svg>';
+}
+function anilhaAbre(kg, nome) {
+  let o = document.getElementById('anilhaOv');
+  if (!o) { o = document.createElement('div'); o.id = 'anilhaOv'; o.className = 'vs-ov'; o.addEventListener('click', ev => { if (ev.target === o) anilhaFecha(); }); document.body.appendChild(o); }
+  const modo = _anLe_('modo', 'lado'), barra = _anLe_('barra', 20), disp = _anLe_('disp', _AN_PLACAS.slice());
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  o.innerHTML = '<div class="vs-cx" role="dialog" aria-label="Calculadora de anilhas">'
+    + '<div class="vs-top"><div><div class="vs-tit">Calculadora de anilhas</div>' + (nome ? '<div class="vs-sub">' + esc(nome) + '</div>' : '') + '</div><button type="button" class="vs-x" onclick="anilhaFecha()" aria-label="Fechar">✕</button></div>'
+    + '<div class="an-l">O peso que tu anota</div>'
+    + '<div class="an-chips" id="anModo"><button type="button" data-m="lado" onclick="anilhaModo(\'lado\')">De cada lado</button><button type="button" data-m="total" onclick="anilhaModo(\'total\')">Total com a barra</button></div>'
+    + '<label class="an-l" for="anKg" id="anKgRot">Peso</label>'
+    + '<input id="anKg" class="an-in" type="number" inputmode="decimal" step="0.5" min="0" value="' + (kg > 0 ? kg : '') + '" placeholder="ex.: 20" oninput="anilhaCalc()">'
+    + '<div class="an-l">Barra</div>'
+    + '<div class="an-chips" id="anBarra">' + [20, 15, 10, 0].map(b => '<button type="button" data-b="' + b + '" onclick="anilhaBarra(' + b + ')">' + (b ? b + ' kg' : 'Sem barra') + '</button>').join('') + '</div>'
+    + '<div id="anRes" class="an-res" aria-live="polite"></div>'
+    + '<div class="an-l">Anilhas que tem na tua academia (kg)</div>'
+    + '<div class="an-chips" id="anDisp">' + _AN_PLACAS.map(p => '<button type="button" data-p="' + p + '" onclick="anilhaDisp(' + p + ')">' + _anBr_(p) + '</button>').join('') + '</div>'
+    + '<div class="vs-nota">A barra olímpica pesa 20 kg, a feminina 15 kg e a barra W ou curta uns 10 kg. No Smith o peso da barra muda de máquina pra máquina: marca "Sem barra".</div>'
+    + '</div>';
+  o.hidden = false;
+  _anPinta_(); anilhaCalc();
+}
+function _anPinta_() {
+  const modo = _anLe_('modo', 'lado'), barra = _anLe_('barra', 20), disp = _anLe_('disp', _AN_PLACAS.slice());
+  document.querySelectorAll('#anModo button').forEach(b => b.classList.toggle('on', b.getAttribute('data-m') === modo));
+  document.querySelectorAll('#anBarra button').forEach(b => b.classList.toggle('on', +b.getAttribute('data-b') === barra));
+  document.querySelectorAll('#anDisp button').forEach(b => b.classList.toggle('on', disp.indexOf(+b.getAttribute('data-p')) >= 0));
+  const rot = document.getElementById('anKgRot'); if (rot) rot.textContent = modo === 'lado' ? 'Peso de cada lado (kg)' : 'Peso total com a barra (kg)';
+}
+function anilhaModo(m) { _anGrava_('modo', m === 'total' ? 'total' : 'lado'); _anPinta_(); anilhaCalc(); }
+function anilhaBarra(b) { _anGrava_('barra', b); _anPinta_(); anilhaCalc(); }
+function anilhaDisp(p) {
+  const d = _anLe_('disp', _AN_PLACAS.slice()), i = d.indexOf(p);
+  if (i >= 0) d.splice(i, 1); else d.push(p);
+  _anGrava_('disp', d); _anPinta_(); anilhaCalc();
+}
+function anilhaCalc() {
+  const r = document.getElementById('anRes'); if (!r) return;
+  const modo = _anLe_('modo', 'lado'), barra = _anLe_('barra', 20), disp = _anLe_('disp', _AN_PLACAS.slice());
+  const kg = parseFloat(String((document.getElementById('anKg') || {}).value || '').replace(',', '.')) || 0;
+  if (!(kg > 0)) { r.innerHTML = '<div class="an-msg">Digita o peso e aparece aqui o que botar de cada lado da barra.</div>'; return; }
+  if (!disp.length) { r.innerHTML = '<div class="an-msg">Marca embaixo as anilhas que tem na tua academia.</div>'; return; }
+  let lado;
+  if (modo === 'total') {
+    if (kg < barra) { r.innerHTML = '<div class="an-msg">Só a barra já pesa ' + barra + ' kg.</div>'; return; }
+    lado = (kg - barra) / 2;
+  } else lado = kg;
+  const m = _anMonta_(lado, disp), soma = m.pl.reduce((a, b) => a + b, 0);
+  if (!m.pl.length && lado > 0) { r.innerHTML = '<div class="an-msg">Com essas anilhas não dá pra montar esse peso.</div>'; return; }
+  const total = barra + 2 * soma;
+  r.innerHTML = '<div class="an-lado">De cada lado</div>'
+    + '<div class="an-lista">' + (m.pl.length ? m.pl.map(_anBr_).join(' + ') + ' kg' : 'nada, só a barra') + '</div>'
+    + '<div class="an-tot">' + (barra ? 'Com a barra de ' + barra + ' kg, a barra toda pesa ' + _anBr_(total) + ' kg.' : 'As duas pontas somam ' + _anBr_(2 * soma) + ' kg.') + '</div>'
+    + (m.pl.length ? _anSvg_(m.pl) : '')
+    + (m.resto > 0 ? '<div class="an-msg">Não fecha certinho com essas anilhas: faltam ' + _anBr_(m.resto) + ' kg de cada lado. Esse é o mais perto.</div>' : '');
+}
+function anilhaFecha() { const o = document.getElementById('anilhaOv'); if (o) o.hidden = true; }
 
 function showAchievementCard(type, data) {
   _achData = Object.assign({ type: type }, data);
@@ -26927,7 +27124,7 @@ function renderProgressoScreen() {
   const unit = getUnit();
   const fmt = kg => kgToDisplay(kg) + unit;
   const items = _progCollect();
-  let html = '<div class="prog-screen">' + _jornadaCardHtml() + _evoCardHtml() + _metasCardHtml() + _selosCardHtml();   // v565: selos logo abaixo das metas; v576: a jornada abre a tela; v582: a evolução logo abaixo dela
+  let html = '<div class="prog-screen">' + _jornadaCardHtml() + _evoCardHtml() + _metasCardHtml() + _calMesCardHtml() + _selosCardHtml();   // v565: selos logo abaixo das metas; v576: a jornada abre a tela; v582: a evolução logo abaixo dela
   if (!items.length) {
     html += `<div class="pg-card">
       <div class="pg-sec-t">EVOLUÇÃO DE CARGA</div>
@@ -32467,7 +32664,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v738';
+var APP_SHELL_V = 'metodo-gh-v739';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
