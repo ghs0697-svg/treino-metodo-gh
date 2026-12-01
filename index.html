@@ -2154,6 +2154,7 @@
   /* v630 (GH 12/11): no app da loja o painel tem saída e abre o protocolo do aluno dentro do app */
   .so-loja-app { display: none !important; }
   html.app-loja .so-loja-app { display: inline-flex !important; }
+  .mais-opt.mais-avaliar { display: none; } html.app-loja .mais-opt.mais-avaliar { display: flex; } html.app-loja .mais-opt.mais-avaliar[hidden] { display: none !important; }   /* v740 */
   /* v633 (GH 12/11, decisão 1a): no app da loja não aparece botão de renovar/comprar (regra 3.1 da Apple). No site nada muda. */
   html.app-loja .mais-opt[onclick*="openRenovModal"], html.app-loja #renovBanner, html.app-loja #planBlockCta, html.app-loja .plan-block-hours { display: none !important; }
   .pn-voltar { align-items: center; gap: 6px; background: transparent; border: 1px solid rgba(221,182,92,.45); color: var(--gold); font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; padding: 9px 14px; border-radius: 999px; cursor: pointer; margin: 0 0 12px; }
@@ -9329,6 +9330,10 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); downloadPDF()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span id="pdfBtnLabelMais">Baixar treino em PDF</span>
     </button>
+    <a class="mais-opt mais-avaliar" id="maisAvaliar" href="https://apps.apple.com/app/id6833762884?action=write-review" target="_blank" rel="noopener" onclick="avaliarAppToque()">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+      <span id="maisAvaliarTx">Avaliar o app na App Store</span>
+    </a>
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); anilhaAbre(0, '')">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/><rect x="8.5" y="8" width="2" height="8" rx="1"/><rect x="13.5" y="8" width="2" height="8" rx="1"/></svg></span>
       <span>Calculadora de anilhas</span>
@@ -14934,6 +14939,30 @@ function _revTalvez_(tipo) {
   return true;
 }
 try { _revInicio_(); } catch (_) {}
+
+// ══ v740 (GH 01/12, 1a): botão "Avaliar o app" no Mais, só no app da loja. Abre a página de avaliação da loja do aparelho:
+// iPhone vai pra App Store, Android pro Google Play. Quem usa pelo navegador não vê (a loja só aceita nota de quem baixou de lá).
+const _AV_IOS = 'https://apps.apple.com/app/id6833762884?action=write-review';
+const _AV_AND = 'https://play.google.com/store/apps/details?id=br.com.metodogh.app&showAllReviews=true';
+function _avLoja_() {
+  try { const C = window.Capacitor; const p = C && C.getPlatform ? C.getPlatform() : ''; if (p === 'ios' || p === 'android') return p; } catch (_) {}
+  const ua = navigator.userAgent || '';
+  if (/android/i.test(ua)) return 'android';
+  if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  return '';
+}
+function avaliarAppSync() {
+  const a = document.getElementById('maisAvaliar'), t = document.getElementById('maisAvaliarTx'); if (!a) return;
+  const l = _avLoja_();
+  if (l === 'android') { a.href = _AV_AND; if (t) t.textContent = 'Avaliar o app no Google Play'; }
+  else { a.href = _AV_IOS; if (t) t.textContent = 'Avaliar o app na App Store'; }
+  a.hidden = !_LOJA || !l;
+}
+function avaliarAppToque() {
+  _revGrava_('ult', Date.now()); _revGrava_('botao', (+(_revLe_('botao') || 0)) + 1);
+  try { closeMaisSheet(); } catch (_) {}
+}
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avaliarAppSync); else avaliarAppSync(); } catch (_) {}
 
 // ══ v739 (GH 01/12, Hevy): calendário do mês e calculadora de anilhas. Só leitura: nada aqui grava série, carga ou treino. ══
 // Calendário: lê as marcas que o app já guarda (gh_logsent_<planilha>_<data>_d<dia>_concl = treino fechado, 'p' = fechado
@@ -32664,7 +32693,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v739';
+var APP_SHELL_V = 'metodo-gh-v740';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
