@@ -1503,6 +1503,10 @@
   .loja-bt small { font-size: 9.5px; font-weight: 600; opacity: .8; }
   .loja-aviso-ja { display: block; margin: 9px auto 0; background: none; border: 0; color: var(--muted, #a39b8e); font-family: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
   html.app-loja #lojaAviso, html.app-loja .mais-loja { display: none !important; }
+  /* v741: pergunta do @ do Instagram, uma vez, na tela inicial */
+  .ig-aviso-ic { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(212,175,106,.14); color: var(--gold); }
+  .ig-aviso-ic svg { width: 22px; height: 22px; }
+  .ig-aviso-bts { display: flex; gap: 14px; justify-content: center; margin-top: 4px; }
   .proto-aviso-txt { flex: 1; min-width: 0; }
   .proto-aviso-title { color: var(--white); font-weight: 700; font-size: 13px; letter-spacing: 0.01em; }
   .proto-aviso-sub { color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 1px; }
@@ -6818,6 +6822,18 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
 <div id="equipeVencidoBanner" style="display:none;background:#2a1f10;border-bottom:1px solid #6b5324;padding:9px 14px;color:#e8d9ac;font-size:12px;line-height:1.5;"></div>
 
 <!-- ══ AVISO DE REAJUSTE / AJUSTE NO PROTOCOLO (substitui o hook do WhatsApp) ══ -->
+<!-- v741 (GH 01/12, pedido da SS Instagram): o @ do Instagram de quem já é aluno, perguntado uma vez -->
+<div id="igAviso" class="loja-aviso" style="display:none;">
+  <div class="loja-aviso-top">
+    <span class="ig-aviso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span>
+    <div class="loja-aviso-txt">
+      <div class="loja-aviso-title">Qual é o teu @ do Instagram?</div>
+      <div class="loja-aviso-sub">Assim a gente te reconhece quando tu chamar no direct do @gh.scheuermann ou marcar ele no story.</div>
+    </div>
+  </div>
+  <div class="rk-story-form"><input id="igAvisoInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@teuperfil" onkeydown="if(event.key==='Enter'){event.preventDefault();igAvisoSalva();}"><button type="button" onclick="igAvisoSalva()">Salvar</button></div>
+  <div class="ig-aviso-bts"><button type="button" class="rk-story-nao" onclick="igAvisoPula(true)">Não uso Instagram</button><button type="button" class="rk-story-nao" onclick="igAvisoPula(false)">Agora não</button></div>
+</div>
 <!-- v679: o app chegou na App Store e no Google Play (aviso pra quem usa pelo navegador ou pelo app instalado pelo navegador) -->
 <div id="lojaAviso" class="loja-aviso" style="display:none;">
   <div class="loja-aviso-top">
@@ -16194,6 +16210,32 @@ function _lojaToque(qual) {
         partner: 'loja', productName: qual, url: '', tag: 'AVISO INICIO', ts: new Date().toISOString() }) }).catch(function () {});
   } catch (_) {}
 }
+// ══ v741 (GH 01/12, pedido da SS Instagram): quem já é aluno responde o @ do Instagram uma vez, na tela inicial. Grava pelo mesmo
+// caminho do ranking (type ig_handle, aba IG_ALUNO da mestre: Atualizado em | SheetId | Aluno | Instagram), que a CRM lê pra
+// marcar "aluno" no direct. Respondeu, disse que não usa ou tocou em "Agora não": a pergunta não volta (gh_ig_perg).
+function _igAvisoDeve_() {
+  try {
+    const bp = new URLSearchParams(location.search);
+    if (!SHEET_ID || bp.has('editor') || bp.has('admin') || bp.get('edit') === '1') return false;
+    if (_igSalvo() || localStorage.getItem('gh_ig_nao') === '1' || localStorage.getItem('gh_ig_perg')) return false;
+    return true;
+  } catch (_) { return false; }
+}
+function _renderIgAviso() {
+  const el = document.getElementById('igAviso'); if (!el) return;
+  el.style.display = _igAvisoDeve_() ? 'block' : 'none';
+}
+function _igAvisoMarca_(como) { try { localStorage.setItem('gh_ig_perg', como + '|' + Date.now()); } catch (_) {} const el = document.getElementById('igAviso'); if (el) el.style.display = 'none'; }
+async function igAvisoSalva() {
+  const ok = await achIgSalva('igAvisoInput');
+  if (ok) _igAvisoMarca_('respondeu');
+}
+function igAvisoPula(naoUsa) {
+  if (naoUsa) { try { localStorage.setItem('gh_ig_nao', '1'); } catch (_) {} }
+  _igAvisoMarca_(naoUsa ? 'nao_usa' : 'pulou');
+  if (naoUsa) _ghToast('Combinado, não pergunto mais.', 4000);
+}
+
 function fechaLojaAviso(ja) {
   try { localStorage.setItem('gh_loja_aviso', JSON.stringify({ ja: !!ja, at: Date.now() })); } catch (_) {}
   _lojaToque(ja ? 'já baixei' : 'fechou');
@@ -19921,6 +19963,7 @@ async function loadFromSheets(injectedText) {
     _ok_('migra', () => migrateLegacyDoneKeys_());
     _ok_('aviso', () => { if (typeof _renderProtoAviso === 'function') _renderProtoAviso(); }); // mostra aviso salvo na hora (antes do fetch)
     _ok_('lojaAviso', () => { if (typeof _renderLojaAviso === 'function') _renderLojaAviso(); });   // v679
+    _ok_('igAviso', () => { if (typeof _renderIgAviso === 'function') _renderIgAviso(); });   // v741
     _ok_('lastmod', () => loadAndShowLastModified());
     _ok_('unidade', () => updateUnitToggleLabel());
     renderExercises();   // render IMEDIATO dos exercicios (do local) — NAO espera rede. Senao um flush numa rede ruim segurava os cards do dia em branco.
@@ -32693,7 +32736,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v740';
+var APP_SHELL_V = 'metodo-gh-v741';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
