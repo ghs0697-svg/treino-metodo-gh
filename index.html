@@ -2008,6 +2008,9 @@
   #parcStripT > .parc-strip { margin: 0; }   /* v693: a faixa de dentro somava outra margem; o título fica na linha do Guias do método */
   .parc-strip-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 9px; }
   .parc-strip-t { color: var(--gold); font-weight: 800; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; }
+  /* v743 (GH 04/12): a vitrine é sugestão de onde o GH compra; quem vende e responde pelo produto é a loja */
+  .parc-strip-aviso { color: #9a9389; font-size: 11px; line-height: 1.4; margin: -5px 2px 9px; }
+  :root[data-theme="light"] .parc-strip-aviso { color: #6f6553; }
   .parc-strip-v { background: none; border: 0; color: #9a9389; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; padding: 4px 2px; }
   .parc-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .parc-row::-webkit-scrollbar { display: none; }
@@ -8591,7 +8594,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <div style="color:#e7e2d8;font-size:12.5px;line-height:1.5;">O que tu toma, a dose e o horário estão no <b>teu protocolo</b>, na aba <b>Dieta</b>, em <b>Suplementação</b>. Aqui é só uma <b>sugestão de onde comprar</b>, com desconto de aluno, se tu quiser. Compra só o que está no teu protocolo.</div>
     <button class="cmp-share-btn" style="margin-top:9px;" onclick="_irParaMinhaSuplementacao()">💊 Ver a minha suplementação</button>
   </div>
-  <p style="color:var(--gray);font-size:12px;margin:0 0 14px;">Lojas e marcas que o GH indica, com desconto de aluno. Marca FTW (linha que o GH usa), links Shopee.</p>
+  <p style="color:var(--gray);font-size:12px;margin:0 0 14px;">Sugestão de onde o GH compra, com desconto de aluno. A compra é feita direto com cada loja, que responde pelo produto e pela entrega. Marca FTW (linha que o GH usa), links Shopee.</p>
 
   <h3 style="color:var(--gold);margin:14px 0 8px;font-size:13px;">💪 Básicos do treino</h3>
 
@@ -27913,7 +27916,8 @@ const _PARC = [
 function _parcEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function _parcStrip(onde) {
   let t = '<div class="parc-strip"><div class="parc-strip-h"><span class="parc-strip-t">Descontos de aluno</span>'
-    + '<button type="button" class="parc-strip-v" onclick="_parcGrade(this.closest(\'.parc-strip\'))">Ver todos ›</button></div><div class="parc-row">';
+    + '<button type="button" class="parc-strip-v" onclick="_parcGrade(this.closest(\'.parc-strip\'))">Ver todos ›</button></div>'
+    + '<div class="parc-strip-aviso">Sugestão de onde o GH compra. A compra é feita direto com cada loja, que responde pelo produto e pela entrega.</div><div class="parc-row">';   // v743
   _PARC.forEach(function (p) {
     const miolo = '<span class="pt-ic">' + p.ic + '</span><span class="pt-n">' + _parcEsc(p.n) + '</span><span class="pt-s">' + _parcEsc(p.s) + '</span><span class="pt-pe">'
       + (p.off ? '<span class="pt-off">' + _parcEsc(p.off) + '</span>' : '')
@@ -32901,7 +32905,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v742';
+var APP_SHELL_V = 'metodo-gh-v743';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
