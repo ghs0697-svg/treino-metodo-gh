@@ -3281,6 +3281,9 @@
   .cardio-week .cw-fill { height: 100%; background: var(--gold-bg, var(--gold)); width: 0; transition: width .3s; }
   .cardio-week .cw-btn { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-size: 13px; font-weight: 700; cursor: pointer; }
   .cardio-week .cw-btn.done { background: var(--gold-bg, var(--gold)); color: #0c0c0d; border-color: var(--gold); }
+  .cardio-fim { margin-top: 14px; }   /* v745: "Fez o cardio hoje?" no fim da aba Treino */
+  .cardio-fim .cw-row { margin-bottom: 9px; }
+  .cardio-fim .cf-num { display: block; margin: 8px auto 0; background: none; border: 0; color: var(--gold); font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 8px; }
   .cardio-week .cw-ult { font-size: 11.5px; color: #a49d8f; margin-top: 8px; line-height: 1.55; }   /* v577: registro do cardio */
   .cardio-week .cw-ult b { color: #e8e2d4; font-weight: 700; }
   .cw-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--gold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
@@ -7695,6 +7698,8 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
 <div id="cardioTreino"></div>
 <div id="exerciseContainer"></div>
 <div class="pg-fechar pg-fechar-fim" id="pgFechar2" style="display:none;"><span>Terminou o treino de hoje?</span><button type="button" class="wt-fechar" onclick="fechaTreinoAbrir(currentDay,'finalizar')">Fechar o treino</button></div>
+<!-- v745: cardio também no FIM da aba Treino (é onde o aluno está quando fecha o treino). Montado por _cardioFimRender. -->
+<div class="cardio-week cardio-fim" id="cardioFim" hidden></div>
 <!-- Cardio prescrito (GH 26/08: cardio é treino, saiu da aba Dieta). O dado segue vindo
      da linha cardio da planilha de DIETA; só o LUGAR de exibição mudou. Montado pelo
      _cardioTreinoMount quando a dieta carrega. v742: subiu pra cima da lista de exercícios. -->
@@ -28680,7 +28685,7 @@ function cardioWeekCount() {
 function _cardioTreinoMount(d, cardioFromOrient, temCardio) {
   const box = document.getElementById('cardioTreino');
   if (!box) return;
-  if (!temCardio) { box.innerHTML = ''; return; }
+  if (!temCardio) { box.innerHTML = ''; try { _cardioFimRender(0, 0, true); } catch (_) {} return; }
   // v742 (GH 02/12: "o cardio não tá legal", "deixa mais bonito, mais visual"; Guilherme Amaral e Frederico Schuller acharam que
   // não tinham cardio): o cartão subiu pro topo da aba Treino, ganhou foto do tipo de cardio (como a miniatura do exercício e a
   // foto da refeição), o que fazer escrito dentro e os dias da semana marcados. A sanfona "Cardio" separada saiu.
@@ -28778,6 +28783,19 @@ function updateCardioProgress() {
   if (btn) { const t = isCardioDoneToday(); btn.classList.toggle('done', t); btn.textContent = t ? '✓ Cardio feito hoje' : 'Fiz o cardio hoje'; btn.style.display = ''; }   // v599: o botão fica SEMPRE (a marca é pela data de hoje, vale em qualquer semana aberta); v579 escondia e 6 alunos ficaram sem marcar
   try { _csUltRender(jan, semData); } catch (_) {}   // v577
   try { _cardioDiasRender(!jan && !semData); } catch (_) {}   // v742
+  try { _cardioFimRender(done, target, semData); } catch (_) {}   // v745
+}
+// v745: "Fez o cardio hoje?" no fim da aba Treino, com a mesma contagem do cartão de cima. Só aparece com cardio prescrito.
+function _cardioFimRender(done, target, semData) {
+  const el = document.getElementById('cardioFim'); if (!el) return;
+  const top = document.getElementById('cardioTreino');
+  if (!top || !top.innerHTML.trim()) { el.hidden = true; el.innerHTML = ''; return; }
+  const feito = isCardioDoneToday();
+  const cont = semData ? '' : '<span class="cw-count">' + Math.min(done, target) + '/' + target + ' na semana</span>';
+  el.innerHTML = '<div class="cw-row"><span class="cw-title">' + (feito ? 'Cardio de hoje marcado' : 'Fez o cardio hoje?') + '</span>' + cont + '</div>'
+    + '<button type="button" class="cw-btn' + (feito ? ' done' : '') + '" id="cfBtn" onclick="cardioBotao()">' + (feito ? '✓ Cardio feito hoje' : 'Fiz o cardio hoje') + '</button>'
+    + (feito ? '<button type="button" class="cf-num" onclick="openCardioSess(_csDeHoje() ? \'editar\' : \'depois\')">' + (_csDeHoje() ? 'Editar números' : 'Registrar números') + '</button>' : '');
+  el.hidden = false;
 }
 function onCardioDone() {
   if (isCardioDoneToday()) return;                 // 1 por dia
@@ -32923,7 +32941,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v744';
+var APP_SHELL_V = 'metodo-gh-v745';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
