@@ -14407,6 +14407,7 @@ async function syncCargasFromServer_() {
     let data = null;
     try { const rs = await _restoreFetch_(); if (rs && Array.isArray(rs.cargas)) data = { cargas: rs.cargas, trocas: rs.trocas, atual: (Number(rs.atualEf) > Number(rs.atual) ? rs.atualEf : rs.atual) };   // v596: começo efetivo
       try { if (rs && Array.isArray(rs.cardio_sessoes)) { const nc = _csDoServidor_(rs.cardio_sessoes); if (nc) console.log('[gh] v587: ' + nc + ' cardio(s) do servidor entraram no aparelho'); } } catch (_) {}   // v587
+      try { if (rs && Array.isArray(rs.cardio_dias)) { const nd = _cardioDiasDoServidor_(rs.cardio_dias); if (nd) console.log('[gh] v748: ' + nd + ' dia(s) de cardio do servidor entraram no aparelho'); } } catch (_) {}   // v748
     } catch (_) {}   // v512; v557: trocas
     if (!data) {
       const url = `${LOG_ENDPOINT}?action=cargas&id=${encodeURIComponent(SHEET_ID)}`;
@@ -28809,11 +28810,12 @@ function _cardioFimRender(done, target, semData) {
 }
 function onCardioDone() {
   if (isCardioDoneToday()) return;                 // 1 por dia
-  localStorage.setItem(cardioMarkKey(todayKey()), '1');
+  try { localStorage.setItem(cardioMarkKey(todayKey()), '1'); } catch (e) { try { window.__ghAvisa && window.__ghAvisa('cardio marca: ' + ((e && e.message) || e), 'cardioMarca'); } catch (_) {} }
   try { setTimeout(_selosChecaNovo, 900); } catch (_) {}   // v565
-  updateCardioProgress();
-  logCardioRegistro();                             // backup granular (aba CARDIO)
-  notifyCardioCompletion();                        // pontua no ranking (LOGS plano='cardio')
+  // v748: cada passo no seu bloco: a tela que falha não segura o registro no servidor nem o ranking
+  try { updateCardioProgress(); } catch (e) { try { window.__ghAvisa && window.__ghAvisa('cardio tela: ' + ((e && e.message) || e), 'cardioMarca'); } catch (_) {} }
+  try { logCardioRegistro(); } catch (_) {}        // backup granular (aba CARDIO)
+  try { notifyCardioCompletion(); } catch (_) {}   // pontua no ranking (LOGS plano='cardio')
   // v626 (GH 11/11): a foto não abre sozinha; os botões Números e Foto aparecem embaixo do feito
   setTimeout(function () { try { _fmTentaHoje('cardio'); } catch (_) {} }, 900);   // v595: faltou marcar exercício com carga no treino de hoje
 }
@@ -28907,6 +28909,23 @@ function _csDoServidor_(lista) {
   if (!n && !marcas) return 0;
   try { _csUltRender(); } catch (_) {}
   try { updateCardioProgress(); } catch (_) {}
+  return n;
+}
+// v748 (GH 07/12: "essa aba de cardio está dando bastante erro, corrige pra todos"): a marca simples do "Fiz o cardio hoje" voltava
+// do servidor só quando o dia tinha os números (CARDIO_SESSOES). A maioria marca sem números (7.276 marcas, 2.156 com números):
+// aparelho novo, app reinstalado ou navegador que limpou os dados mostrava "0/4" e os dias vazios. Agora o restore traz os dias
+// da aba CARDIO (servidor v748) e o dia que falta aqui entra marcado. Nunca desmarca nada do aparelho.
+function _cardioDiasDoServidor_(lista) {
+  if (!Array.isArray(lista) || !lista.length) return 0;
+  const hojeK = todayKey(); let n = 0;
+  for (const d0 of lista) {
+    const d = String(d0 || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > hojeK) continue;
+    try { if (localStorage.getItem(cardioMarkKey(d)) == null) { localStorage.setItem(cardioMarkKey(d), '1'); n++; } } catch (_) {}
+  }
+  if (!n) return 0;
+  try { updateCardioProgress(); } catch (_) {}
+  try { const hv = document.getElementById('hojeView'); if (hv && hv.innerHTML && hv.offsetParent !== null) renderHojeScreen(true); } catch (_) {}
   return n;
 }
 function _csLista() { try { const a = JSON.parse(localStorage.getItem(_csKey()) || '[]'); return Array.isArray(a) ? a.filter(s => s && s.d && s.tipo && s.id) : []; } catch (_) { return []; } }
@@ -29937,6 +29956,12 @@ setInterval(_viradaDoDia_, 60000);
 function renderDiet() {
   if (!DIET_DATA) return;
   const d = DIET_DATA;
+  // v748: o cartão do cardio montava só no FIM da dieta; um erro no meio das refeições deixava a aba Treino sem cardio, calado.
+  // Agora monta primeiro, num bloco próprio, e o erro vai pro ERROS_APP.
+  try {
+    const _cfo = (d.orientacoes || []).filter(o => /a[eé]r[oó]bic|cardio/i.test(String(o.categoria || '')));
+    _cardioTreinoMount(d, _cfo, (d.aerobicos && d.aerobicos.length > 0) || _cfo.length > 0);
+  } catch (e) { try { window.__ghAvisa && window.__ghAvisa('cardio: ' + ((e && e.message) || e), 'cardioMonta'); } catch (_) {} }
   _dietCycleIdx = _dietCicloHoje(d);   // v549: abre no ciclo que o aluno escolheu hoje (1º se ainda não escolheu)
   _dietDiaRender = todayKey();
   const container = document.getElementById('dietContent');
@@ -30105,7 +30130,7 @@ function renderDiet() {
   // lista de exercícios. O dado continua vindo desta carga da DIETA; só o lugar mudou.
   // Mesmos ids (cwCount/cwFill/cwBtn/cardioContent), então marcar, ranking e backup
   // (updateCardioProgress/onCardioDone) seguem intactos.
-  _cardioTreinoMount(d, cardioFromOrient, temCardio);
+  void cardioFromOrient; void temCardio;   // v748: o cartão já montou no começo do renderDiet
 
   // Receitas (§8.B.6) — seção própria com destaque (GH 2026-07-05): antes viviam
   // dentro de Orientações e o GH não as achava revisando. Toggle dourado + contador.
@@ -32951,7 +32976,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v747';
+var APP_SHELL_V = 'metodo-gh-v748';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
