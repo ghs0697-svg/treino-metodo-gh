@@ -17623,7 +17623,7 @@ function timerDone(atrasoMs) {
 let _audMic = false;
 function _audTipoAgora() {
   try {
-    if (_audMic) return 'auto';
+    if (_audMic || _audRecadoAberto_()) return 'play-and-record';   // v746: no iPhone o modo "auto" no mesmo toque não abria o microfone
     const ov = document.getElementById('videoOverlay');
     if (ov && ov.classList.contains('show')) return 'auto';
     const toca = doc => { for (const m of doc.querySelectorAll('video, audio')) if (!m.paused && !m.ended && !m.muted) return true; return false; };
@@ -17632,6 +17632,7 @@ function _audTipoAgora() {
   } catch (_) {}
   return 'ambient';
 }
+function _audRecadoAberto_() { try { const m = document.getElementById('recadoModal'); return !!(m && m.classList.contains('show')); } catch (_) { return false; } }
 function _audSessaoAjusta() {
   try { const se = navigator.audioSession; if (!se) return; const t = _audTipoAgora(); if (se.type !== t) se.type = t; } catch (_) {}
 }
@@ -17645,7 +17646,7 @@ function _somDestrava() {
   try {
     _audSessaoAjusta();   // v583: antes de ligar o som, o modo certo
     if (!_somAC) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) _somAC = new AC(); }
-    if (_somAC && _somAC.state === 'suspended') _somAC.resume();
+    if (_somAC && _somAC.state === 'suspended') { const pr = _somAC.resume(); if (pr && pr.catch) pr.catch(() => {}); }   // v746
   } catch (_) {}
 }
 ['touchend', 'click'].forEach(ev => { try { document.addEventListener(ev, _somDestrava, { passive: true, capture: true }); } catch (_) {} });
@@ -17686,7 +17687,7 @@ function _pacAudioInit() {
   try {
     _audSessaoAjusta();   // v583
     if (!_pacAC) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) _pacAC = new AC(); }
-    if (_pacAC && _pacAC.state === 'suspended') _pacAC.resume();
+    if (_pacAC && _pacAC.state === 'suspended') { const pr = _pacAC.resume(); if (pr && pr.catch) pr.catch(() => {}); }   // v746
   } catch (_) {}
 }
 function _pacBeep(freq, dur, vol) {
@@ -32941,7 +32942,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v745';
+var APP_SHELL_V = 'metodo-gh-v746';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -33713,6 +33714,7 @@ let _recadoBlob = null, _recadoMime = 'audio/wav', _recadoRecording = false;
 let _recadoStream = null, _recadoTimerInt = null, _recadoT0 = 0, _recadoPerm = false;
 let _recadoPaused = false, _recadoAcum = 0;   // v730 (GH 29/11): pausar e continuar a gravação; _recadoAcum = ms já gravados antes do trecho atual
 let _recadoCtx = null, _recadoProc = null, _recadoSrc = null, _recadoPCM = [], _recadoSampleRate = 44100;
+let _recadoAbrindo_ = false;   // v746: toque duplo no Gravar enquanto o microfone abre
 const _RECADO_MAX_S = 300;   // v636: 5 min (uns 1,2 MB em MP3; o anexo já aceitava 6 min pelo mesmo caminho)
 const _RECADO_OUT_HZ = 16000;
 
@@ -33720,6 +33722,7 @@ function openRecadoModal() {
   if (!trainerSheetId) { alert('Abre o protocolo de um aluno primeiro.'); return; }
   _recadoResetUI();
   teShow('recadoModal');
+  _audSessaoAjusta();   // v746: o iPhone já entra no modo de gravar aqui, um toque antes do Gravar
   _recadoLoadStatus();
 }
 
@@ -33773,6 +33776,7 @@ async function recadoDelete() {
 function closeRecadoModal() {
   _recadoTeardown_();
   teHide('recadoModal');
+  _audSessaoAjusta();   // v746: janela fechada, o som do app volta ao modo de fundo
 }
 function _recadoResetUI() {
   _recadoBlob = null;
@@ -33839,11 +33843,32 @@ async function _recadoStartRec() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
     alert('Teu navegador não suporta gravação. Tenta um Chrome ou Safari atualizado.'); return;
   }
-  _audMic = true; _audSessaoAjusta();   // v583: gravar pede o modo normal
-  try { _recadoStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch (e) { _audMic = false; _audSessaoAjusta(); alert('Não consegui acessar o microfone. Libera a permissão e tenta de novo.'); return; }
+  if (_recadoAbrindo_) return;
+  _recadoAbrindo_ = true;
+  _audMic = true; _audSessaoAjusta();   // v746: modo de gravar (já vinha da abertura da janela)
+  // v746: no iPhone o contexto de áudio tem de nascer dentro do toque; criado depois de esperar o microfone ele nascia mudo
+  try { _recadoCtx = new AC(); const pr = _recadoCtx.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (_) { _recadoCtx = null; }
+  const st0 = document.getElementById('recadoStatus'); st0.style.color = ''; st0.textContent = 'Abrindo o microfone...';
+  let erroMic = null;
+  for (let tent = 0; tent < 2 && !_recadoStream; tent++) {
+    if (tent) { await new Promise(r => setTimeout(r, 600)); _audSessaoAjusta(); }
+    try { _recadoStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { erroMic = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break; }
+  }
+  _recadoAbrindo_ = false;
+  if (!_recadoStream) {
+    try { if (_recadoCtx && _recadoCtx.state !== 'closed') _recadoCtx.close(); } catch (_) {}
+    _recadoCtx = null; _audMic = false; _audSessaoAjusta();
+    const negou = erroMic && (erroMic.name === 'NotAllowedError' || erroMic.name === 'SecurityError');
+    st0.style.color = '#d9534f';
+    st0.textContent = negou
+      ? 'O microfone está bloqueado pra este site. No iPhone: Ajustes, Safari (ou o app), Microfone, Permitir. Depois toca em Gravar de novo.'
+      : 'O celular não liberou o microfone agora (outro app pode estar usando: ligação, gravador, vídeo). Fecha ele e toca em Gravar de novo. Se não der, grava no Gravador do celular e usa o 📎 Anexar áudio.';
+    try { window.__ghAvisa && window.__ghAvisa('recado: microfone não abriu: ' + ((erroMic && (erroMic.name + ' ' + erroMic.message)) || '?'), 'recado v746'); } catch (_) {}
+    return;
+  }
   _recadoPCM = []; _recadoBlob = null; _recadoMime = 'audio/wav';
-  _recadoCtx = new AC();
+  if (!_recadoCtx || _recadoCtx.state === 'closed') _recadoCtx = new AC();
   try { if (_recadoCtx.state === 'suspended') await _recadoCtx.resume(); } catch (_) {}
   _recadoSampleRate = _recadoCtx.sampleRate || 44100;
   _recadoSrc = _recadoCtx.createMediaStreamSource(_recadoStream);
@@ -33875,6 +33900,12 @@ function _recadoStopRec() {
   const btn = document.getElementById('recadoRecBtn');
   btn.textContent = '● Regravar'; btn.classList.remove('recording');
   _recadoPausaUI_(false, false);
+  if (!pcm.length) {   // v746: o microfone abriu mas não chegou som nenhum
+    const stV = document.getElementById('recadoStatus'); stV.style.color = '#d9534f';
+    stV.textContent = 'O áudio saiu vazio, o celular não mandou o som do microfone. Toca em Gravar de novo; se repetir, grava no Gravador do celular e usa o 📎 Anexar áudio.';
+    try { window.__ghAvisa && window.__ghAvisa('recado: gravação vazia', 'recado v746'); } catch (_) {}
+    return;
+  }
   _recadoBlob = _pcmToWav(pcm, inRate, _RECADO_OUT_HZ); _recadoMime = 'audio/wav';
   const prev = document.getElementById('recadoPreview');
   prev.src = URL.createObjectURL(_recadoBlob);
