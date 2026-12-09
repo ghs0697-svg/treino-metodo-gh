@@ -3172,6 +3172,11 @@
     border-radius: 0 0 12px 12px;
   }
   .diet-section-content.show { display: block; }
+  #laudoSlot .laudo-tog { margin: 0; }
+  #laudoSlot .laudo-cont { margin: 0; }
+  #laudoSlot .laudo-tog:has(+ .laudo-cont.show) { border-radius: 16px 16px 0 0; }
+  #laudoSlot .laudo-cont { border-radius: 0 0 16px 16px; }
+  .laudo-tog-sub { color: #8d8579; font-weight: 400; font-size: 11.5px; }
 
   /* ── Receitas (§8.B.6) — toggle destacado + cards ── */
   .receitas-tog { border-left: 3px solid var(--gold); }
@@ -25562,9 +25567,10 @@ async function loadLaudoDestaque() {
     const L = laudos[0]; // o mais recente
     // TTL: fora da janela de LAUDO_TTL_DIAS dias, não destaca mais na página principal.
     if (!_laudoRecente(L.date) && !_atToken_()) { slot.innerHTML = ''; return; }   // equipe enxerga sempre (pra marcar)
-    slot.innerHTML = `<div class="gh-top-card">
-      <div class="gh-top-card-title">📊 Tua evolução <span style="color:#8d8579;font-weight:400;font-size:11.5px;">· teu antes e depois, medido</span></div>
-      <div class="laudo-imgwrap" style="margin-top:8px;"><div class="laudo-loading" id="laudoDestLoad">Carregando…</div><img id="laudoDestImg" class="laudo-img" style="display:none;" onclick="_laudoOpenFull(_laudoSrcComMarcas('laudoDestImg'))" alt="Tua evolução"></div>
+    // v753 (GH 09/12): fechado por padrão, abre no toque igual a Suplementação
+    slot.innerHTML = `<div class="diet-section-toggle laudo-tog" onclick="toggleDietSection('laudoDest')"><span class="tog-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></span><span class="tog-label">Tua evolução <span class="laudo-tog-sub">· fotos e medidas</span></span><span class="tog-chev" id="laudoDestArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></div>
+    <div class="diet-section-content laudo-cont" id="laudoDestContent">
+      <div class="laudo-imgwrap" style="margin-top:2px;"><div class="laudo-loading" id="laudoDestLoad">Carregando…</div><img id="laudoDestImg" class="laudo-img" style="display:none;" onclick="_laudoOpenFull(_laudoSrcComMarcas('laudoDestImg'))" alt="Tua evolução"></div>
       <button class="cmp-share-btn" style="margin-top:9px;" onclick="_laudoBaixarPDF('laudoDestImg', ${L.versao || 0})">⬇️ Baixar em PDF</button>
       <div style="color:#8d8579;font-size:11px;margin-top:6px;text-align:center;">Fica disponível por ${LAUDO_TTL_DIAS} dias. Baixa em PDF se quiser guardar.</div>
     </div>`;
@@ -33118,7 +33124,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v752';
+var APP_SHELL_V = 'metodo-gh-v753';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
