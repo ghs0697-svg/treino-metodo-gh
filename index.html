@@ -7181,10 +7181,14 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   .sets-grid .set-row .set-in.ph-sug { border-color: rgba(221, 182, 92, .55); }
   /* v754: peso abaixo da última vez (caixinha vermelha) e o recado da série que errou */
   .sets-grid .set-row .set-in.set-kg.kg-baixo { border-color: #d9534f !important; background: rgba(217, 83, 79, .10) !important; color: #e8746f; }
-  .set-coach { font-size: 11.5px; line-height: 1.35; padding: 4px 9px; margin: 0 0 4px; border-radius: 8px; color: #e8d9ac; background: rgba(212,175,106,.08); border-left: 3px solid var(--gold); }
-  .set-coach.erro { color: #f0b3ad; background: rgba(217, 83, 79, .09); border-left-color: #d9534f; }
-  html[data-theme="light"] .set-coach { color: hsl(42, 45%, 28%); }
-  html[data-theme="light"] .set-coach.erro { color: hsl(2, 55%, 38%); }
+  /* v756 (GH 09/12): o recado da série fica num botãozinho do lado da linha; o texto abre num balão por cima, a grade não mexe */
+  .set-coach-ic { flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--gold); background: rgba(212,175,106,.14); color: var(--gold); font-size: 12px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .set-coach-ic.erro { border-color: #d9534f; background: rgba(217, 83, 79, .14); color: #d9534f; }
+  #setCoachPop { position: fixed; z-index: 9999; max-width: 260px; font-size: 12.5px; line-height: 1.4; padding: 9px 11px; border-radius: 12px; background: #1c1710; color: #e8d9ac; border: 1px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  #setCoachPop.erro { border-color: #d9534f; color: #f0b3ad; }
+  #setCoachPop[hidden] { display: none; }
+  html[data-theme="light"] #setCoachPop { background: #fffaf0; color: hsl(42, 45%, 26%); }
+  html[data-theme="light"] #setCoachPop.erro { color: hsl(2, 55%, 36%); }
   html[data-theme="light"] .sets-grid .set-row .set-in.set-kg.kg-baixo { color: hsl(2, 60%, 42%); }
   .prog-chip.keep { background: rgba(255, 255, 255, .04); border-left: 3px solid rgba(221, 182, 92, .45); color: var(--fg-2); }
   html[data-theme="light"] .prog-chip.keep { background: rgba(0, 0, 0, .035); color: var(--fg-2); }
@@ -13421,8 +13425,9 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
         <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${s.rs || ''}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rpe" type="number" aria-label="RPE, série ${si + 1}" inputmode="numeric" min="0" max="10" placeholder="${_tipoVale(_tipo) ? rpePh : '·'}" title="RPE: esforço de 0 a 10 (10 = não dava mais nenhuma). É o RIR visto do outro lado: RPE 9 = sobrou 1." value="${_rpeDe(s.rs)}" oninput="_rpeDigitado(this,${di},'${eiS}')" onblur="_rpeNormaliza(this)">
         ${prevTxt}
+        ${_co && _co.txt ? _coachIcHtml(_co) : ''}
         ${(si < _nPresc) ? '' : `<button type="button" class="set-del" onclick="removeSet(${di},'${eiS}',${si})" title="Tirar esta série extra" aria-label="Tirar a série extra ${si + 1}">&times;</button>`}
-      </div>${_co && _co.txt ? `<div class="set-coach ${_co.cls}" data-si="${si}">${_co.txt}</div>` : ''}`;
+      </div>`;
   }).join('');
   return `<div class="sets-grid${_rotulada ? ' rotulada' : ''}${_porTempo ? ' tempo' : ''}${(!_rotulada && !_porTempo) ? ' sem-meta' : ''}${_temPl ? ' tem-pl' : ''}" id="sets-${di}-${eiS}" data-di="${di}" data-ei="${eiS}" data-noadd="${noAdd ? '1' : ''}" data-semx="${semX ? '1' : ''}">
       <div class="sg-head">Teu registro</div>
@@ -18762,12 +18767,52 @@ function _coachLinhas(di, ei, sets) {
 function _coachPinta(di, ei, arr) {
   const g = _gridEl(di, ei); if (!g || !Array.isArray(arr)) return;
   const co = _coachLinhas(di, ei, arr);
-  g.querySelectorAll('.set-coach').forEach(x => x.remove());
+  let abrir = null;
   g.querySelectorAll('.set-row').forEach((r, i) => {
     const o = co[i] || {};
     const k = r.querySelector('.set-kg'); if (k) k.classList.toggle('kg-baixo', !!o.kgBaixo);
-    if (o.txt) { const d = document.createElement('div'); d.className = 'set-coach ' + (o.cls || ''); d.setAttribute('data-si', String(i)); d.innerHTML = o.txt; r.insertAdjacentElement('afterend', d); }
+    const velho = r.querySelector('.set-coach-ic'), antes = velho ? velho.getAttribute('data-txt') : '';
+    if (velho) velho.remove();
+    if (o.txt) {
+      const t = document.createElement('template'); t.innerHTML = _coachIcHtml(o).trim(); const b = t.content.firstChild;
+      const del = r.querySelector('.set-del'); if (del) r.insertBefore(b, del); else r.appendChild(b);
+      if (b.getAttribute('data-txt') !== antes) abrir = b;   // recado novo: mostra sozinho uns segundos
+    }
   });
+  const pop = document.getElementById('setCoachPop');
+  if (pop && !pop.hidden && pop._btn && !pop._btn.isConnected) pop.hidden = true;
+  if (abrir) setCoachAbre(abrir, true);
+}
+function _coachIcHtml(o) {
+  const t = String(o.txt || '').replace(/^(⚠️|✖)\s*/, '');
+  const a = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return `<button type="button" class="set-coach-ic ${o.cls || ''}" data-txt="${a}" onclick="setCoachAbre(this)" title="${a}" aria-label="Aviso da série: ${a}">${o.cls === 'erro' ? '✕' : '!'}</button>`;
+}
+function _setCoachPos(p) {
+  const b = p && p._btn; if (!b || !b.isConnected) { if (p) p.hidden = true; return; }
+  const r = b.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  p.style.maxWidth = Math.min(260, W - 24) + 'px'; p.style.left = '0px'; p.style.top = '0px';
+  const pw = p.offsetWidth, ph = p.offsetHeight;
+  const x = Math.max(12, Math.min(W - 12 - pw, r.right - pw));
+  let y = r.top - 6 - ph; if (y < 8) y = r.bottom + 6;   // por cima da linha que acabou de anotar: não tapa a próxima série
+  p.style.left = x + 'px'; p.style.top = Math.max(8, y) + 'px';
+}
+function setCoachAbre(btn, auto) {
+  try {
+    let p = document.getElementById('setCoachPop');
+    if (!p) {
+      p = document.createElement('div'); p.id = 'setCoachPop'; p.setAttribute('role', 'status'); p.hidden = true; document.body.appendChild(p);
+      p.addEventListener('click', () => { p.hidden = true; });
+      document.addEventListener('click', e => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden && !(e.target.closest && e.target.closest('.set-coach-ic, #setCoachPop'))) q.hidden = true; }, true);
+      window.addEventListener('scroll', () => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden) _setCoachPos(q); }, { passive: true, capture: true });
+      window.addEventListener('resize', () => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden) _setCoachPos(q); });
+    }
+    if (!auto && !p.hidden && p._btn === btn) { p.hidden = true; return; }
+    p.textContent = btn.getAttribute('data-txt') || '';
+    p.className = btn.classList.contains('erro') ? 'erro' : '';
+    p._btn = btn; p.hidden = false; _setCoachPos(p);
+    clearTimeout(p._t); if (auto) p._t = setTimeout(() => { if (p._btn === btn) p.hidden = true; }, 6000);
+  } catch (_) {}
 }
 function _progChipHtml(di, ei, nomeEx) {
   // v623 (GH 10/11/2026): o Intuitivo também mostra o chip (antes, v594, ele saía aqui)
@@ -33375,7 +33420,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v755';
+var APP_SHELL_V = 'metodo-gh-v756';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
