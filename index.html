@@ -1129,6 +1129,23 @@
   }
   .dh-head { display: flex; align-items: flex-start; gap: 10px; }
   .dh-head-l { min-width: 0; }
+  /* v752: lembrete e modos no canto do cartão, no jeito do relógio da refeição */
+  .dh-kick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dh-acoes { display: flex; gap: 6px; flex: none; }
+  .dh-chip { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 1.5px solid rgba(255, 255, 255, .18); color: #8d8579; font-size: 11px; font-weight: 800; letter-spacing: .3px; padding: 5px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-family: inherit; position: relative; }
+  .dh-chip::after { content: ''; position: absolute; inset: -8px -3px; }
+  .dh-chip svg { width: 12px; height: 12px; flex: none; }
+  .dh-chip.set { color: var(--gold); border-color: rgba(201, 162, 75, .55); }
+  html[data-theme="light"] .dh-chip { border-color: var(--glass-line); color: var(--fg-2); }
+  html[data-theme="light"] .dh-chip.set { color: var(--gold); border-color: var(--gold-dim, var(--gold)); }
+  .tm-lista { display: flex; flex-direction: column; gap: 10px; }
+  .tm-item small { display: block; color: #8d8579; font-size: 11.5px; line-height: 1.45; margin: 5px 4px 0; }
+  .tm-item:has(> #vidOffBtn[style*="none"]) { display: none; }
+  .tm-op { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); color: #eaeaea; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .tm-op:disabled { opacity: .7; cursor: default; }
+  .tm-op.viagem-on { background: var(--gold-bg, var(--gold)); color: #141310; border-color: var(--gold); }
+  html[data-theme="light"] .tm-op { border-color: var(--glass-line); background: var(--glass, rgba(0,0,0,.03)); color: var(--fg, #1d1b18); }
+  html[data-theme="light"] .tm-op.viagem-on { color: #141310; }
   .dh-kicker { color: rgba(212,175,106,.8); font-size: 9.5px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
   .dh-title { color: var(--white); font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.2; margin-top: 4px; letter-spacing: .03em; }
   .dh-sub { color: #8d8579; font-size: 11.5px; margin-top: 3px; }
@@ -3057,6 +3074,7 @@
     box-shadow: 0 0 18px var(--gold-glow);
   }
   .gh-top-card + .gh-top-card { margin-top: 10px; }
+  #hojeView .gh-obs-card { margin: 0 0 14px; border-radius: 20px; padding: 16px; }
   /* v549: nota geral da dieta e explicação do ciclo */
   .diet-nota-card { margin: 0 14px 14px; box-shadow: none; }
   .diet-nota-card + .diet-nota-card { margin-top: 0; }
@@ -7690,7 +7708,10 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 <div class="day-hero" id="dayHero" style="display:none;">
   <div class="dh-head">
     <div class="dh-head-l">
-      <div class="dh-kicker">Treino de hoje</div>
+      <div class="dh-kick-row"><div class="dh-kicker">Treino de hoje</div><div class="dh-acoes">
+        <button type="button" class="dh-chip" id="tlemChip" onclick="openTlem()" aria-label="Lembrete de treino" style="display:none;"></button>
+        <button type="button" class="dh-chip" id="modosChip" onclick="openModos()" aria-label="Modos do treino"></button>
+      </div></div>
       <div class="dh-title" id="dhTitle">DIA 1</div>
       <div class="dh-sub" id="dhSub"></div>
     </div>
@@ -7716,12 +7737,6 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <button type="button" class="week-reset" id="weekResetBtn" onclick="openWeekReset()" style="display:none;">↺ Recomeçar semana do zero</button>
   <button type="button" class="dia-start" id="diaStartBtn" onclick="comecarTreino()">▶&nbsp; Começar treino</button>
   <button type="button" class="dia-lista" onclick="verListaDoDia()">ou ver a lista completa do dia</button>
-  <div class="util-row">
-  <button type="button" class="tlem-chip" id="tlemChip" onclick="openTlem()" style="display:none;">🔔 Lembrete de treino</button>
-    <button type="button" class="focus-entry util-mini" id="shortModeBtn" onclick="openShortMode()">⏱ Pouco tempo</button>
-    <button type="button" class="focus-entry util-mini" id="vidOffBtn" onclick="baixarVideosDoDia()" style="display:none;">⬇ Vídeos offline</button>
-    <button type="button" class="focus-entry util-mini" id="viagemBtn" onclick="toggleViagem()">✈️ Viagem/Livre</button>
-  </div>
   <div class="fd-card" id="fdCardT" style="display:none;"></div>
 </div>
 
@@ -9377,6 +9392,20 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   </div>
 </div>
 
+<!-- ══ v752 (GH 09/12): MODOS DO TREINO (saíram do cartão do treino pra deixar a tela limpa) ══ -->
+<div class="te-modal-overlay" id="modosModal" onclick="if(event.target.id==='modosModal')teHide('modosModal')">
+  <div class="te-modal-box" style="max-width:420px;max-height:calc(88vh / var(--fz, 1));overflow-y:auto;">
+    <h3 style="margin:0 0 4px;">Modos do treino</h3>
+    <p style="color:#aaa;font-size:11.5px;margin:0 0 12px;line-height:1.5;">Pra quando o dia foge do normal. Liga só quando precisar.</p>
+    <div class="tm-lista">
+      <div class="tm-item"><button type="button" class="tm-op" id="shortModeBtn" onclick="teHide('modosModal');openShortMode()">⏱ Pouco tempo</button><small>O essencial do treino no tempo que tu tem hoje.</small></div>
+      <div class="tm-item"><button type="button" class="tm-op" id="viagemBtn" onclick="toggleViagem()">✈️ Viagem/Livre</button><small>Longe da tua academia: troca máquina pela versão livre.</small></div>
+      <div class="tm-item" id="vidOffItem"><button type="button" class="tm-op" id="vidOffBtn" onclick="baixarVideosDoDia()" style="display:none;">⬇ Vídeos offline</button><small>Baixa os vídeos deste treino pra ver sem internet.</small></div>
+    </div>
+    <button type="button" class="te-btn ghost" style="width:100%;margin-top:12px;" onclick="teHide('modosModal')">Fechar</button>
+  </div>
+</div>
+
 <!-- ══ LEMBRETE "HOJE TEM TREINO" (o aluno escolhe os dias e o horário) ══ -->
 <div class="te-modal-overlay" id="tlemModal" onclick="if(event.target.id==='tlemModal')teHide('tlemModal')">
   <div class="te-modal-box" style="max-width:420px;max-height:calc(88vh / var(--fz, 1));overflow-y:auto;">
@@ -9384,11 +9413,17 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <p style="color:#aaa;font-size:11.5px;margin:0 0 10px;line-height:1.5;">Escolhe teus dias e o horário. No dia certo, o app te avisa: "Hoje tem treino".</p>
     <div class="tlem-sec">DIAS DA SEMANA</div>
     <div class="tlem-days" id="tlemDays"></div>
-    <div class="tlem-sec">HORÁRIO DO LEMBRETE</div>
-    <div class="tlem-grid" id="tlemHoras"></div>
-    <div class="tlem-grid tlem-min" id="tlemMins"></div>
-    <button type="button" class="tlem-onoff" id="tlemOnoff" onclick="_tlemToggleOn()"></button>
-    <button type="button" class="te-btn" style="width:100%;margin-top:10px;" onclick="salvarTlem()">Salvar lembrete</button>
+    <div class="tlem-sec">HORÁRIO</div>
+    <div class="rh-hm">
+      <select id="tlemHH" class="rh-time" aria-label="Hora"></select>
+      <span class="rh-sep">:</span>
+      <select id="tlemMM" class="rh-time" aria-label="Minutos"></select>
+    </div>
+    <div class="rh-toggle-row">
+      <span>Me lembrar nesses dias</span>
+      <button type="button" class="rh-switch" id="tlemOnoff" onclick="_tlemToggleOn()" aria-label="Ligar ou desligar o lembrete"></button>
+    </div>
+    <button type="button" class="te-btn" style="width:100%;margin-top:14px;" onclick="salvarTlem()">Salvar</button>
   </div>
 </div>
 
@@ -11599,6 +11634,7 @@ function _viagemBtnRefresh() {
   const on = _viagemOn();
   b.classList.toggle('viagem-on', on);
   b.innerHTML = on ? '✈️ Viagem/Livre ligado' : '✈️ Viagem/Livre';
+  try { _modosChipRefresh(); } catch (_) {}
 }
 // v699 (GH 22/11: "tem que levar em consideração quando ele troca o exercício, isso gera ruído no gráfico"). A troca nunca
 // misturou carga (cada exercício do lugar tem a sua, pelo _cargaSlotSuffix), mas o gráfico só mostrava o exercício ATIVO: quem
@@ -13976,9 +14012,11 @@ function _tlemChipRefresh() {
   const chip = document.getElementById('tlemChip');
   if (!chip || !SHEET_ID) return;
   const p = _tlemLoad();
-  if (!p || !p.d || !p.d.length || !p.h) chip.textContent = _lang() === 'en' ? '🔔 Workout reminder' : '🔔 Lembrete de treino';
-  else if (!p.on) chip.textContent = _lang() === 'en' ? '🔕 Workout reminder off' : '🔕 Lembrete de treino desligado';
-  else chip.textContent = (_lang() === 'en' ? '🔔 Reminder: ' : '🔔 Lembrete: ') + p.d.map(n => _tlemDias()[n - 1]).join(' · ') + (_lang() === 'en' ? ' at ' : ' às ') + p.h;
+  const sino = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+  const liga = !!(p && p.d && p.d.length && p.h && p.on);
+  chip.innerHTML = liga ? sino + ' ' + p.h : sino;
+  chip.classList.toggle('set', liga);
+  chip.title = liga ? ((_lang() === 'en' ? 'Reminder: ' : 'Lembrete: ') + p.d.map(n => _tlemDias()[n - 1]).join(' · ') + (_lang() === 'en' ? ' at ' : ' às ') + p.h) : (_lang() === 'en' ? 'Workout reminder' : 'Lembrete de treino');
   chip.style.display = '';
 }
 function openTlem() {
@@ -13991,10 +14029,12 @@ function openTlem() {
   };
   document.getElementById('tlemDays').innerHTML = _tlemDias().map((n, i) =>
     `<button type="button" class="tlem-day${_tlemSel.d.includes(i + 1) ? ' on' : ''}" onclick="_tlemDay(${i + 1}, this)">${n}</button>`).join('');
-  document.getElementById('tlemHoras').innerHTML = Array.from({ length: 19 }, (_, i) => i + 5).map(h =>
-    `<button type="button" class="tlem-h${h === _tlemSel.hh ? ' on' : ''}" onclick="_tlemHora(${h}, this)">${String(h).padStart(2, '0')}h</button>`).join('');
-  document.getElementById('tlemMins').innerHTML = ['00', '10', '20', '30', '40', '50'].map(m =>
-    `<button type="button" class="tlem-h${m === _tlemSel.mm ? ' on' : ''}" onclick="_tlemMin('${m}', this)">:${m}</button>`).join('');
+  // v752: hora e minuto num seletor só (o mesmo jeito do horário da refeição); sem lembrete ainda, sugere 18:00
+  const _hh = _tlemSel.hh == null ? 18 : _tlemSel.hh;
+  document.getElementById('tlemHH').innerHTML = Array.from({ length: 19 }, (_, i) => i + 5).map(h =>
+    `<option value="${h}"${h === _hh ? ' selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('');
+  document.getElementById('tlemMM').innerHTML = ['00', '10', '20', '30', '40', '50'].map(m =>
+    `<option value="${m}"${m === _tlemSel.mm ? ' selected' : ''}>${m}</option>`).join('');
   _tlemOnoffRefresh();
   teShow('tlemModal');
 }
@@ -14004,10 +14044,10 @@ function _tlemMin(m, el) { _tlemSel.mm = m; document.querySelectorAll('#tlemMins
 function _tlemToggleOn() { _tlemSel.on = !_tlemSel.on; _tlemOnoffRefresh(); }
 function _tlemOnoffRefresh() {
   const b = document.getElementById('tlemOnoff');
-  b.textContent = _tlemSel.on ? '🔔 Lembrete LIGADO · toca pra desligar' : '🔕 Lembrete DESLIGADO · toca pra ligar';
-  b.classList.toggle('off', !_tlemSel.on);
+  b.classList.toggle('on', !!_tlemSel.on);
 }
 async function salvarTlem() {
+  try { const hs = document.getElementById('tlemHH'), ms = document.getElementById('tlemMM'); if (hs && hs.value) _tlemSel.hh = parseInt(hs.value, 10); if (ms && ms.value) _tlemSel.mm = ms.value; } catch (_) {}
   if (!_tlemSel.d.length) { _ghToast('Escolhe pelo menos um dia da semana.'); return; }
   if (_tlemSel.hh == null) { _ghToast('Escolhe o horário do lembrete.'); return; }
   _tlemSel.d.sort((a, b) => a - b);
@@ -16576,6 +16616,16 @@ function _shortBtnSync() {
   b.innerHTML = min ? `⏱ Modo ${min}min` : '⏱ Pouco tempo';
   b.style.borderColor = min ? 'var(--gold)' : '';
   b.style.color = min ? 'var(--gold)' : '';
+  _modosChipRefresh();
+}
+function openModos() { try { _vidBtnRefresh(); } catch (_) {} teShow('modosModal'); }
+function _modosChipRefresh() {
+  const c = document.getElementById('modosChip'); if (!c) return;
+  let min = 0, via = false; try { min = _shortMin(); } catch (_) {} try { via = _viagemOn(); } catch (_) {}
+  const en = _lang() === 'en', on = [];
+  if (min) on.push('⏱ ' + min + 'min'); if (via) on.push(en ? '✈️ Free' : '✈️ Livre');
+  c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' + ' ' + (on.length ? on.join(' · ') : (en ? 'Modes' : 'Modos'));
+  c.classList.toggle('set', on.length > 0);
 }
 function openShortMode() {
   let m = document.getElementById('shortModeMenu');
@@ -30029,7 +30079,7 @@ function renderDiet() {
   let html = '';
 
   // O slot do recado saiu daqui: virou área comum acima das abas (senão só aparecia na DIETA).
-  html += _renderTopCards(d);
+  if (!(typeof _HJ_MOVE !== 'undefined' && _HJ_MOVE)) html += _renderTopCards(d);   // v751 (GH 09/12): no app do aluno o cartão mora na Hoje
 
   // Info card
   html += `<div class="diet-info-card">`;
@@ -30607,6 +30657,8 @@ function renderHojeScreen(semAnim) {
   h += '<div class="hj-ola">' + (nome ? 'Olá, ' + _hjEsc(nome) + '!' : 'Olá!') + '</div>';
   var etapa = ''; try { etapa = String((document.getElementById('maisPlanoTxt') || {}).textContent || '').trim(); } catch (_) {}
   h += '<div class="hj-sub">' + ((etapa && !/conferindo|não consegui|sem data|vitalício/i.test(etapa)) ? 'Tua etapa ' + _hjEsc(etapa) : (typeof currentWeek !== 'undefined' ? 'Semana ' + currentWeek + ' do teu treino' : '')) + '</div>';
+  // ── v751 (GH 09/12): "O que observei no teu caso" / "O que ajustei agora" saiu da Dieta e abre a Hoje ──
+  try { if (typeof _HJ_MOVE !== 'undefined' && _HJ_MOVE && typeof DIET_DATA !== 'undefined' && DIET_DATA) h += _renderTopCards(DIET_DATA); } catch (_) {}
   // ── TEU DIA: anéis de treino, dieta e água ──
   try {
     var an = [];
@@ -33066,7 +33118,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v750';
+var APP_SHELL_V = 'metodo-gh-v752';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
