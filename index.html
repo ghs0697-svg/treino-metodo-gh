@@ -18662,7 +18662,7 @@ function _progPlano(di, ei) {
     const bLoad = reg.base.pl != null ? reg.base.pl : reg.base.kg;
     const nvRef = nvB || (nvU && (kgL(ultL) >= bLoad - 0.01 || nvs.length === reg.linhas.length) ? nvU : null);   // a última válida não valeu na carga da base (ou todas não valeram)
     let nvTxt = '';
-    if (nvRef) nvTxt = nvRef.por === 'reps' ? 'passou da faixa (' + nvRef.r + ' repetições, o topo é ' + nvRef.f.hi + ')' : 'sobrou ' + nvRef.rs + (nvRef === nvU && !nvB ? ' na última válida' : ' na válida');
+    if (nvRef) nvTxt = nvRef.por === 'reps' ? 'passou da faixa' : 'sobrou ' + nvRef.rs;
     const minKg = nvRef ? _progEpleyTopo(ex, (nvB ? baseLinha : ultL).s, (nvB ? baseLinha : ultL).i) : 0;
     const c = _progProxCarga(nomeEx, reg.base, minKg);
     const fd = _fadigaDe(ex, reg.todas, baseLinha.i);
@@ -18675,9 +18675,9 @@ function _progPlano(di, ei) {
     if (alvoKg > 0 && iAj >= 0) prepPh = String(Math.max(1, Math.round(alvoKg * 0.8)));
     if (fd.n > 0 && (fAq || fAj)) {
       const p = [];
-      if (fAq) p.push('aquecimento leve, para no ' + fAq.hi);
-      if (fAj) p.push('preparação com uns ' + (prepPh ? prepPh + getUnit() : 'peso perto da válida') + ', para no ' + fAj.hi);
-      prepTxt = 'Antes das válidas: ' + p.join('; ') + '. Mesmo aguentando mais, para ali.';
+      if (fAq) p.push('aquecimento até ' + fAq.hi);
+      if (fAj) p.push('preparação ' + (prepPh ? prepPh + getUnit() + ' ' : '') + 'até ' + fAj.hi);
+      prepTxt = 'Antes: ' + p.join(', ') + '.';   // v757: curto
     }
     return { reg, c, sobe, nvTxt, fad, fadTxt: fd.txt, alvoKg, prepPh, prepTxt, baseLinha, nvs: nvs.length };
   } catch (_) { return null; }
@@ -18821,7 +18821,8 @@ function _progChipHtml(di, ei, nomeEx) {
   const ex = reg.ex || _exObjAt(di, String(ei));
   if (!ex || _exPorTempo(ex)) return '';
   const corte = _corteAtivo(), lim = _limiteValida();
-  const _quando = (reg.w === currentWeek - 1) ? 'Semana passada' : ('Na Semana ' + reg.w);   // v548: nem sempre o último registro é da semana passada
+  const _quando = (reg.w === currentWeek - 1) ? 'Semana passada' : ('Na Semana ' + reg.w);
+  const _q2 = (reg.w === currentWeek - 1) ? 'na semana passada' : ('na Semana ' + reg.w);   // v757 (GH 09/12): dica curta   // v548: nem sempre o último registro é da semana passada
   const _pl = _progPlano(di, ei);   // v754
   const c = _pl ? _pl.c : _progProxCarga(nomeEx, reg.base);
   const ult = reg.linhas[reg.linhas.length - 1];
@@ -18835,17 +18836,17 @@ function _progChipHtml(di, ei, nomeEx) {
   const topoOk = topo != null && naCarga.length > 0 && naCarga.every(x => { const r = _progNum(x.s.reps), t = _repsAlvoDaSerie(ex, x.i); return r != null && t != null && r >= t; });
   let motivo = '';
   if (_pl && _pl.nvTxt) motivo = _pl.nvTxt;   // v754: passou da faixa ou sobrou demais (na base ou na última válida)
-  else if (corte && rsUlt != null && rsUlt > lim) motivo = 'sobrou ' + rsUlt + ' na última válida';
-  else if (topoOk) motivo = naCarga.length > 1 ? 'fechou o topo da faixa em todas as válidas' : 'fechou o topo da faixa';
+  else if (corte && rsUlt != null && rsUlt > lim) motivo = 'sobrou ' + rsUlt;
+  else if (topoOk) motivo = 'fechou o topo da faixa';
   else if (reg.esf === 'sobrou3' && (corte || _alvoTopo().hi < 3)) motivo = 'sobrou 3 ou mais';
   else if (reg.esf === 'sobrou2' && corte && lim < 2) motivo = 'sobrou 2';   // v729
   const _prep = (_pl && _pl.prepTxt) ? ' ' + _pl.prepTxt : '';
-  if (motivo && c) return `<div class="prog-chip up">💡 ${_quando}: ${reg.base.txt}, ${motivo}. Hoje <b>tenta ${c.prox}</b> (${c.pctTxt} a mais).${minimo ? ' Se não fechar ' + minimo + ' repetições, volta pra ' + reg.base.txt + '.' : ''}${_prep}</div>`;
-  if (_pl && _pl.fad && c && corte) return `<div class="prog-chip up">💡 ${_quando}: ${reg.base.txt}, mas ${_pl.fadTxt} e isso tirou força das válidas. Hoje, fazendo as de antes certinho, <b>tenta ${c.prox}</b>.${_prep}</div>`;
+  if (motivo && c) return `<div class="prog-chip up">💡 Hoje <b>tenta ${c.prox}</b>: ${motivo} ${_q2}.${minimo ? ' Não fechou ' + minimo + '? Volta pra ' + reg.base.txt + '.' : ''}${_prep}</div>`;
+  if (_pl && _pl.fad && c && corte) return `<div class="prog-chip up">💡 Hoje <b>tenta ${c.prox}</b>, fazendo certo o que vem antes.${_prep}</div>`;
   if (reg.esf === 'falha_antes') return `<div class="prog-chip down">${_quando} travou antes de terminar: hoje vale <b>manter ou descer um degrau</b>.</div>`;
   if (!corte || !c || topo == null) return '';
   const reps = naCarga.map(x => _progNum(x.s.reps)).filter(r => r != null);
-  return `<div class="prog-chip keep">${_quando}: ${reg.base.txt}${reps.length ? ' x ' + reps.join(', ') : ''}. Hoje <b>mantém ${reg.base.txt}</b> e busca 1 repetição a mais. Fechou ${topo} em todas as válidas? Aí sobe pra ${c.prox}.${_prep}</div>`;
+  return `<div class="prog-chip keep">Hoje <b>mantém ${reg.base.txt}</b> e busca 1 repetição a mais. Fechou ${topo} em todas? Sobe pra ${c.prox}.${_prep}</div>`;
 }
 const _ESF_OPTS = [['sobrou3', 'Sobrou 3 ou mais: fácil'], ['sobrou2', 'Sobrou 2'], ['sobrou1', 'Sobrou 1'], ['falha_ult', 'Sobrou 0: no limite'], ['falha_antes', 'Travei antes de terminar']];   // v532: mesma palavra da coluna
 const _ESF_AP = [['maquina_ruim', 'Máquina ruim'], ['nao_sinto', 'Não sinto o músculo'], ['carga_estranha', 'Carga estranha']];
@@ -33420,7 +33421,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v756';
+var APP_SHELL_V = 'metodo-gh-v757';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
