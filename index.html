@@ -7181,7 +7181,7 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   .sets-grid .set-row .set-in.ph-sug { border-color: rgba(221, 182, 92, .55); }
   /* v754: peso abaixo da última vez (caixinha vermelha) e o recado da série que errou */
   .sets-grid .set-row .set-in.set-kg.kg-baixo { border-color: #d9534f !important; background: rgba(217, 83, 79, .10) !important; color: #e8746f; }
-  .set-coach { font-size: 11.5px; line-height: 1.45; padding: 6px 9px; margin: 0 0 4px; border-radius: 8px; color: #e8d9ac; background: rgba(212,175,106,.08); border-left: 3px solid var(--gold); }
+  .set-coach { font-size: 11.5px; line-height: 1.35; padding: 4px 9px; margin: 0 0 4px; border-radius: 8px; color: #e8d9ac; background: rgba(212,175,106,.08); border-left: 3px solid var(--gold); }
   .set-coach.erro { color: #f0b3ad; background: rgba(217, 83, 79, .09); border-left-color: #d9534f; }
   html[data-theme="light"] .set-coach { color: hsl(42, 45%, 28%); }
   html[data-theme="light"] .set-coach.erro { color: hsl(2, 55%, 38%); }
@@ -18723,38 +18723,35 @@ function _coachLinhas(di, ei, sets) {
       const ant = kgN((prev[i] || {}).kg), antPl = kgN((prev[i] || {}).pl), pl2 = kgN(s.pl);
       const baixo = tipo !== 'aq' && ((kg && ant && !pl2 && kg < ant - 0.01) || (pl2 && antPl && pl2 < antPl));
       const o = { kgBaixo: !!baixo, txt: '', cls: '' };
-      const fadAntes = fad > 0 ? ' As séries de antes passaram das repetições e já tinham te cansado.' : '';
       if ((tipo === 'aq' || tipo === 'aj' || tipo === 'pap') && f && r != null && r > f.hi) {
         fad++;
-        if (tipo === 'aq') o.txt = '⚠️ Aquecimento é pra ' + f.hi + '. Tu fez ' + r + ': as ' + (r - f.hi) + ' a mais só geraram cansaço, não constroem músculo. Para no ' + f.hi + ', mesmo aguentando mais.';
+        if (tipo === 'aq') o.txt = '⚠️ Para no ' + f.hi + '. As ' + (r - f.hi) + ' a mais só cansaram, não constroem músculo.';
         else {
           const sug = refVal ? Math.round(refVal * 0.8) : 0;
-          const nomeT = tipo === 'aj' ? 'Preparação' : 'PAP';
-          o.txt = '⚠️ ' + nomeT + ' é pra ' + f.hi + ', com peso perto da válida. Tu fez ' + r + (kg ? ' com ' + disp(kg) : '') + ': gerou cansaço e tirou força das válidas. '
-            + (sug && (!kgD || kgD < sug - 1) ? 'Na próxima: uns ' + sug + u + ' e para no ' + f.hi + '.' : 'Na próxima: mais peso e para no ' + f.hi + '.');
+          o.txt = '⚠️ Para no ' + f.hi + (sug && (!kgD || kgD < sug - 1) ? ', com uns ' + sug + u : '') + '. As ' + (r - f.hi) + ' a mais tiraram força das válidas.';
         }
         o.cls = 'aviso';
       } else if (tipo === 'aj' && f && r != null && refVal && kgD && kgD < refVal * 0.6) {
-        o.txt = 'Leve pra preparação: ela é pra chegar perto do peso da válida. Na próxima, uns ' + Math.round(refVal * 0.8) + u + ' pra ' + f.hi + '.';
+        o.txt = '⚠️ Leve demais: uns ' + Math.round(refVal * 0.8) + u + ' pra ' + f.hi + '.';
         o.cls = 'aviso';
       } else if (_tipoVale(tipo)) {
         const nv = _nvLinha(ex, i, s, tipo);
         if (nv) {
           fad++;
-          const c = _progProxCargaSerie(ex, s, i), sug = c ? ' Próxima com uns ' + c.prox + '.' : ' Próxima com mais peso.';
+          const c = _progProxCargaSerie(ex, s, i), sug = c ? ' Próxima: uns ' + c.prox + '.' : ' Próxima: mais peso.';
           o.txt = nv.por === 'reps'
-            ? '✖ Faixa ' + (nv.f.lo === nv.f.hi ? nv.f.hi : nv.f.lo + ' a ' + nv.f.hi) + '. Tu fez ' + nv.r + (nv.rs ? ' e sobrou ' + nv.rs : '') + ': o peso estava leve. Era pra parar no ' + nv.f.hi + ' e marcar sobrou ' + nv.exc + '. Essa não contou: cansou sem recrutar as fibras que mais crescem.' + sug + fadAntes
-            : '✖ Sobrou ' + nv.rs + ': o peso estava leve e essa não contou.' + sug + fadAntes;
+            ? '✖ Não contou: era parar no ' + nv.f.hi + ' e marcar sobrou ' + nv.exc + '.' + sug
+            : '✖ Não contou: sobrou ' + nv.rs + ', peso leve.' + sug;
           o.cls = 'erro';
         } else if (corte && f && r != null && r > 0 && r < f.lo && String(s.rs == null ? '' : s.rs).trim() !== '' && (_progNum(s.rs) || 0) <= lim) {
-          o.txt = 'Abaixo da faixa (' + f.lo + '): o peso ficou pesado pra hoje.' + (fad ? ' As séries de antes te cansaram: acerta elas e esse peso entra.' : ' Na próxima, tira um pouco.');
+          o.txt = 'Abaixo da faixa (' + f.lo + ').' + (fad ? ' As séries de antes te cansaram.' : ' Na próxima, tira um pouco.');
           o.cls = 'aviso';
         } else if (baixo && (r != null || String(s.rs == null ? '' : s.rs).trim())) {
-          o.txt = 'Peso abaixo da última vez (' + (pl2 ? antPl + (antPl === 1 ? ' placa' : ' placas') : disp(ant)) + ').' + (fad ? ' As séries de antes passaram das repetições e tiraram tua força: acerta elas e volta pro peso de antes.' : ' Se não foi por dor, volta pro peso de antes.');
+          o.txt = 'Abaixo da última vez (' + (pl2 ? antPl + (antPl === 1 ? ' placa' : ' placas') : disp(ant)) + ').' + (fad ? ' As séries de antes te cansaram.' : '');
           o.cls = 'aviso';
         }
       } else if (baixo && r != null) {
-        o.txt = 'Peso abaixo da última vez (' + (pl2 ? antPl + ' placas' : disp(ant)) + ').';
+        o.txt = 'Abaixo da última vez (' + (pl2 ? antPl + ' placas' : disp(ant)) + ').';
         o.cls = 'aviso';
       }
       out[i] = o;
@@ -18944,7 +18941,7 @@ function _esfMsg(di, key, val) {
     return sug ? `💪 ${_q}: na próxima <b>tenta ${sug.prox}</b>. Se travar, volta sem drama.` : '💪 ' + _q + ': na próxima dá pra subir um degrau na carga.';
   }
   if (val === 'falha_ult') {   // v754: a última no limite com série errada antes não é "perfeito"
-    try { if (_coachLinhas(di, String(key), loadSets(di, String(key), currentWeek) || []).some(o => o && o.txt)) return '🎯 A última no limite está certa. Mas olha os avisos nas séries de cima: é ali que estava o peso que faltou.'; } catch (_) {}
+    try { if (_coachLinhas(di, String(key), loadSets(di, String(key), currentWeek) || []).some(o => o && o.txt)) return '🎯 A última no limite está certa. Olha os avisos nas séries de cima.'; } catch (_) {}
     return '🎯 Perfeito: é exatamente o alvo do método.';
   }
   if (val === 'sobrou1' || val === 'sobrou2') return 'Carga certa, mantém.';
@@ -33378,7 +33375,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v754';
+var APP_SHELL_V = 'metodo-gh-v755';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
