@@ -33004,6 +33004,11 @@ async function _aparelhoEnvia() {
       } catch (_) {}
     } else if (so === 'ios') {
       var mi = ua.match(/OS (\d+)[_.](\d+)/); if (mi) versao = mi[1] + '.' + mi[2];
+      // casca da loja 1.0.5 em diante tem o plugin Device: dá o código exato ("iPhone17,2"); casca antiga e Safari seguem pela tela
+      try {
+        var Dv = nat && C.Plugins && C.Plugins.Device;
+        if (Dv && typeof Dv.getInfo === 'function') { var inf = await Dv.getInfo(); if (inf && /^iPhone\d+,\d+$/.test(inf.model || '')) modelo = inf.model; }
+      } catch (_) {}
     }
     var r = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true, redirect: 'follow',
       body: JSON.stringify({ type: 'aparelho', sheetId: SHEET_ID, origem: origem, so: so, ipad: ipad, modelo: String(modelo).slice(0, 40), versao: String(versao).slice(0, 20),
@@ -33464,7 +33469,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v758';
+var APP_SHELL_V = 'metodo-gh-v759';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
