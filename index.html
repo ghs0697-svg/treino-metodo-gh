@@ -32970,6 +32970,48 @@ function _sendAppPing() {
   } catch (_) {}
 }
 
+// v758 · APARELHO DO ALUNO (GH 10/12/2026, pedido pra CRM: celular caro = aluno mais apto ao preço reajustado na renovação).
+// 1 vez por dia: de onde abre (App Store, Play Store, ícone na tela inicial ou navegador), sistema, código do modelo no Android e
+// tela no iPhone (a Apple não entrega o modelo). A API classifica e grava 1 linha por aluno na aba APARELHOS da mestre.
+async function _aparelhoEnvia() {
+  try {
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID || SHEET_ID === 'demo' || typeof LOG_ENDPOINT === 'undefined') return;
+    // editor, admin ou aparelho da equipe (token do treinador): quem está olhando não é o aluno, o aparelho não é dele
+    var _bpA = new URLSearchParams(location.search);
+    if (_bpA.has('editor') || _bpA.has('admin') || _bpA.get('edit') === '1') return;
+    try { if (localStorage.getItem('gh_trainer_token')) return; } catch (_) {}
+    var dia = (typeof todayKey === 'function') ? todayKey() : new Date().toISOString().slice(0, 10);
+    var key = 'gh_apar_' + SHEET_ID + '_' + dia;
+    if (localStorage.getItem(key) || window._ghAparIndo) return;
+    window._ghAparIndo = true;
+    var ua = navigator.userAgent || '';
+    var C = window.Capacitor, nat = false, plat = '';
+    try { nat = !!(C && C.isNativePlatform && C.isNativePlatform()); plat = nat && C.getPlatform ? C.getPlatform() : ''; } catch (_) {}
+    var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var so = (plat === 'ios' || /iPhone|iPod/.test(ua) || ipad) ? 'ios' : ((plat === 'android' || /Android/i.test(ua)) ? 'android' : 'outro');
+    var inst = false; try { inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone; } catch (_) {}
+    var origem = nat ? (so === 'ios' ? 'appstore' : 'playstore') : (inst ? 'icone' : 'navegador');
+    var modelo = '', versao = '';
+    if (so === 'android') {
+      var m = ua.match(/Android\s([\d.]+);\s*([^;)]+?)(?:\sBuild\/|\))/);
+      if (m) { versao = m[1]; modelo = m[2].trim(); }
+      // Chrome esconde o modelo ("K") e trava a versão em 10: pede os valores de verdade
+      try {
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          var hv = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']);
+          if (hv && /android/i.test(hv.platform || '')) { if (hv.model) modelo = hv.model; if (hv.platformVersion) versao = String(hv.platformVersion).split('.')[0]; }
+        }
+      } catch (_) {}
+    } else if (so === 'ios') {
+      var mi = ua.match(/OS (\d+)[_.](\d+)/); if (mi) versao = mi[1] + '.' + mi[2];
+    }
+    var r = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true, redirect: 'follow',
+      body: JSON.stringify({ type: 'aparelho', sheetId: SHEET_ID, origem: origem, so: so, ipad: ipad, modelo: String(modelo).slice(0, 40), versao: String(versao).slice(0, 20),
+        w: (screen && screen.width) || 0, h: (screen && screen.height) || 0, dpr: window.devicePixelRatio || 1 }) });
+    if (r && r.ok) { try { localStorage.setItem(key, '1'); } catch (_) {} }
+  } catch (_) {} finally { window._ghAparIndo = false; }
+}
+
 // AVISO GLOBAL (ex.: número de suporte suspenso): texto vem da célula AVISOS!A2 da mestre.
 // Ligar/desligar não precisa de deploy. Dispensável por conteúdo (texto novo reaparece).
 // CACHE LOCAL de 10 min: pinta na hora do localStorage e só consulta o Apps Script quando
@@ -33014,6 +33056,7 @@ function dismissAvisoGlobal() {
   if (b) { try { localStorage.setItem('gh_avisoglobal_off', b.dataset.hash || '1'); } catch (_) {} b.style.display = 'none'; }
 }
 if (SHEET_ID && TAB_NAME) {
+  setTimeout(_aparelhoEnvia, 4000);   // v758: aparelho do aluno, 1 vez por dia
   setTimeout(_sendAppPing, 1500); // marca a abertura (independe de carregar treino/dieta). v495: depois do boot, senao a versao (GH_APP_V, definida mais abaixo) ia vazia
   loadAvisoGlobal();
   // Suporte: checa resposta nova SÓ pra quem já usou a aba (flag local). Quem nunca mandou
@@ -33421,7 +33464,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v757';
+var APP_SHELL_V = 'metodo-gh-v758';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
