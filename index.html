@@ -7177,7 +7177,9 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   html[data-theme="light"] .water-toggle.on { background: var(--gold-bg, var(--gold)); }
   html[data-theme="light"] .water-toggle::after { box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
   /* v622: peso sugerido depois de uma série que não valeu (dourado, dentro do campo vazio) e o chip "mantém" */
-  .sets-grid .set-row .set-in.ph-sug::placeholder { color: var(--gold); font-weight: 700; opacity: 1; }
+  .sets-grid .set-row .set-in.ph-sug::placeholder { color: var(--gold); font-weight: 500; font-style: italic; opacity: .9; }   /* v760: cara de dica, não de valor travado (Danilo Osman, Sala #7217) */
+  .sg-sug-nota { font-size: 11px; color: var(--gold); margin: -2px 0 6px; }
+  body.modo-simples .sg-sug-nota { font-size: 13px; }
   .sets-grid .set-row .set-in.ph-sug { border-color: rgba(221, 182, 92, .55); }
   /* v754: peso abaixo da última vez (caixinha vermelha) e o recado da série que errou */
   .sets-grid .set-row .set-in.set-kg.kg-baixo { border-color: #d9534f !important; background: rgba(217, 83, 79, .10) !important; color: #e8746f; }
@@ -12357,6 +12359,13 @@ function _sugPintaPh(di, ei, sets) {
       else { inp.placeholder = inp.getAttribute('data-ph0'); inp.classList.toggle('ph-sug', inp.getAttribute('data-plan') === '1'); inp.classList.toggle('ph-ant', inp.getAttribute('data-ant') === '1'); }
     });
   });
+  // v760: a nota "em dourado, o peso sugerido" aparece só enquanto tem sugestão depois de série e o campo dela está vazio
+  const nota = g.querySelector('.sg-sug-nota');
+  if (nota) {
+    let tem = false;
+    g.querySelectorAll('.set-row').forEach((r, i) => { [['.set-kg', 'ph'], ['.set-pl', 'phPl']].forEach(([sel, k]) => { const inp = r.querySelector(sel); if (inp && !inp.value && sug[i] && sug[i][k]) tem = true; }); });
+    nota.hidden = !tem;
+  }
 }
 // v729 (GH 30/11/2026: "nem toda série ... dá como não valeu e abre uma nova, tem que padronizar"): TODA válida que sobrou
 // acima do limite vira "não valeu" e abre uma série nova no fim, em qualquer exercício (rotulado ou não, bi-set, pirâmide),
@@ -13432,6 +13441,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   return `<div class="sets-grid${_rotulada ? ' rotulada' : ''}${_porTempo ? ' tempo' : ''}${(!_rotulada && !_porTempo) ? ' sem-meta' : ''}${_temPl ? ' tem-pl' : ''}" id="sets-${di}-${eiS}" data-di="${di}" data-ei="${eiS}" data-noadd="${noAdd ? '1' : ''}" data-semx="${semX ? '1' : ''}">
       <div class="sg-head">Teu registro</div>
       ${(prev && prev.length) ? '<div class="sg-ant-nota">' + ((prevCru && prevCru._origem) ? 'Em cinza, a última vez que tu fez este exercício' + (prevCru._origem.t > 0 ? ' (' + _arqDiaBR_(prevCru._origem.t) + ')' : '') : 'Em cinza, o que tu fez na última vez') + _repeteBtnHtml_(di, eiS, sets) + '</div>' : ''}
+      <div class="sg-sug-nota"${_sugL.some((x, si) => x && ((x.ph && !String((sets[si] || {}).kg || '').trim()) || (x.phPl && !String((sets[si] || {}).pl || '').trim()))) ? '' : ' hidden'}>Em dourado, só uma sugestão: digita o teu peso.</div>
       ${label ? `<div class="carga-label" style="font-size:10px;margin-bottom:2px;">${label}</div>` : ''}
       ${evo}${melhor}
       <div class="set-head">${_rotulada ? `<span class="set-num sh-tipo" role="button" onclick="openSeriesExplica('')" title="Como fazer cada série">tipo<i>?</i></span>` : '<span class="set-num"></span>'}<span class="sh-meta">meta</span><span class="sh-kg" onclick="openGlossario('kg')" title="De cada lado ou o total?">${getUnit()}</span><span class="sh-pl" onclick="openPlacaInfo()" title="O que e placa?">placa</span><span class="sh-reps">${_porTempo ? _tUnid : 'reps'}</span><span class="sh-rs" onclick="openSobrouInfo()" title="Quantas repetições sobraram">sobrou</span><span class="sh-rpe" title="Esforço de 0 a 10">RPE</span><button type="button" class="rs-info-btn" onclick="openSobrouInfo()" aria-label="O que é o sobrou?">i</button><span class="sh-prev">${(prev && prev.length) ? 'última vez' : ''}</span></div>
@@ -33469,7 +33479,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v759';
+var APP_SHELL_V = 'metodo-gh-v760';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -34618,11 +34628,11 @@ async function recadoSend() {
       fr.readAsDataURL(_recadoBlob);
     });
     const _acRec = new AbortController(); setTimeout(() => { try { _acRec.abort(); } catch (_) {} }, 180000);   // v592: áudio grande, 3 min
-    const resp = await fetch(TRAINER_APPS_SCRIPT, {
-      method: 'POST', redirect: 'follow', signal: _acRec.signal,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ type: 'recado', sheetId: trainerSheetId, base64: b64, mime: _recadoMime, permanente: _recadoPerm, token: localStorage.getItem('gh_trainer_token') || '' })   // v479: .gs 19a exige
-    });
+    const _corpoRec = JSON.stringify({ type: 'recado', sheetId: trainerSheetId, base64: b64, mime: _recadoMime, permanente: _recadoPerm, token: localStorage.getItem('gh_trainer_token') || '' });   // v479: .gs 19a exige
+    // v760 (Luiz Pimenta, Sala #7182, 09/12): mp3 de 4 min (1 MB) não subia do celular direto pro Apps Script (Chrome iOS), e o mesmo
+    // arquivo mandado de um servidor entrava na hora. Agora vai pela API (Vercel), que repassa ao .gs servidor a servidor. Se a API
+    // não responder, a camada do fetch (v625) refaz a mesma chamada direto no Apps Script, como era antes.
+    const resp = await fetch(LOG_ENDPOINT, { method: 'POST', signal: _acRec.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: _corpoRec });
     const j = await resp.json().catch(() => ({}));
     if (j && j.ok) {
       const prazoTxt = _recadoPerm ? 'fica permanente' : 'some em 2 dias';
