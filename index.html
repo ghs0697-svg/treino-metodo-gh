@@ -7179,6 +7179,37 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   /* v622: peso sugerido depois de uma série que não valeu (dourado, dentro do campo vazio) e o chip "mantém" */
   .sets-grid .set-row .set-in.ph-sug::placeholder { color: var(--gold); font-weight: 500; font-style: italic; opacity: .9; }   /* v760: cara de dica, não de valor travado (Danilo Osman, Sala #7217) */
   .sg-sug-nota { font-size: 11px; color: var(--gold); margin: -2px 0 6px; }
+  /* v761: minhas academias */
+  .acad-ref { font-size: 11px; color: #8d8579; line-height: 1.45; margin: -2px 0 6px; }
+  .acad-ref b { color: #a9a49b; font-weight: 700; }
+  body.modo-simples .acad-ref { font-size: 13px; }
+  .ex-sub-badge.maq { background: rgba(141, 133, 121, .18); color: #c8c1b4; border-color: rgba(141, 133, 121, .45); }
+  .acad-sheet .acad-tit { font-size: 16px; font-weight: 800; color: #f1ede4; padding: 2px 6px 4px; }
+  .acad-sheet .acad-sub { font-size: 12.5px; color: #a9a49b; line-height: 1.55; padding: 0 6px 8px; }
+  .acad-li { display: flex; gap: 6px; align-items: stretch; }
+  .acad-li .acad-op { flex: 1; text-align: left; }
+  .acad-li.on .acad-op { color: var(--gold); border-color: rgba(201, 162, 75, .55); }
+  .acad-li .acad-ed { flex: none; width: 48px; }
+  .acad-tag { font-size: 10.5px; color: #8d8579; font-weight: 600; margin-left: 4px; }
+  .acad-form { display: flex; flex-direction: column; gap: 8px; padding: 8px 6px 4px; }
+  .acad-form label { font-size: 12px; color: #a9a49b; }
+  .acad-form input#acadNome { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); color: #f1ede4; font-size: 16px; font-family: inherit; }
+  .acad-form .acad-chk { display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+  .acad-form .acad-chk input { margin-top: 2px; width: 18px; height: 18px; flex: none; }
+  .rs-menu-sheet .acad-salva { color: #141310 !important; background: var(--gold) !important; border-color: var(--gold) !important; font-weight: 800; }
+  .rs-menu-sheet .acad-tira { color: #c98b8b !important; font-size: 12.5px !important; }
+  .rs-menu-sheet .acad-nova { color: var(--gold) !important; border-color: rgba(201, 162, 75, .45) !important; }
+  .acad-maq { margin: 10px 2px 2px; padding: 10px; border: 1px dashed rgba(255, 255, 255, .16); border-radius: 12px; }
+  .acad-maq-t { font-size: 13px; font-weight: 800; color: #f1ede4; }
+  .acad-maq-s { font-size: 11.5px; color: #8d8579; line-height: 1.45; margin: 2px 0 8px; }
+  .acad-maq-bs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .acad-maq-bs .acad-mq { flex: 1 1 30%; min-width: 92px; padding: 9px 8px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .16); background: transparent; color: #c8c1b4; font: 700 12.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
+  .acad-maq-bs .acad-mq.on { color: var(--gold); border-color: rgba(201, 162, 75, .6); }
+  html[data-theme="light"] .acad-ref { color: var(--fg-2); }
+  html[data-theme="light"] .acad-ref b, html[data-theme="light"] .acad-maq-t, html[data-theme="light"] .acad-sheet .acad-tit { color: var(--fg-1, #1d1b17); }
+  html[data-theme="light"] .acad-form input#acadNome { color: var(--fg-1, #1d1b17); border-color: var(--glass-line); background: transparent; }
+  html[data-theme="light"] .acad-maq, html[data-theme="light"] .acad-maq-bs .acad-mq { border-color: var(--glass-line); }
+  html[data-theme="light"] .acad-maq-bs .acad-mq { color: var(--fg-2); }
   body.modo-simples .sg-sug-nota { font-size: 13px; }
   .sets-grid .set-row .set-in.ph-sug { border-color: rgba(221, 182, 92, .55); }
   /* v754: peso abaixo da última vez (caixinha vermelha) e o recado da série que errou */
@@ -7728,6 +7759,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="dh-head-l">
       <div class="dh-kick-row"><div class="dh-kicker">Treino de hoje</div><div class="dh-acoes">
         <button type="button" class="dh-chip" id="tlemChip" onclick="openTlem()" aria-label="Lembrete de treino" style="display:none;"></button>
+        <button type="button" class="dh-chip" id="acadChip" onclick="openAcademias()" aria-label="Academia de hoje"></button>
         <button type="button" class="dh-chip" id="modosChip" onclick="openModos()" aria-label="Modos do treino"></button>
       </div></div>
       <div class="dh-title" id="dhTitle">DIA 1</div>
@@ -11424,13 +11456,14 @@ const _SUB_GRUPO_BY_NORM = (function () {
 function _grupoDe(name) { return _SUB_GRUPO_BY_NORM[_normEx(name)] || null; }
 // A6 (GH 2026-06-24): chave por DIA+POSIÇÃO+NOME → desambigua o MESMO exercício 2x no mesmo dia
 // (antes era só dia+nome → trocar um pulava pra ocorrência errada).
-function _subKey(di, ei, name) { return `gh_sub_${STUDENT_ID}_d${di}_e${ei}_${_normEx(name)}`; }
+function _subKey(di, ei, name, g) { if (g === undefined) g = _acadG_(); return `gh_sub_${STUDENT_ID}_d${di}_e${ei}_${_normEx(name)}` + (g ? '@' + g : ''); }   // v761: troca feita noutra academia tem chave própria (a da principal segue igual)
 // chave de troca de ANTES da normalização de hífen (só leitura, pra ninguém perder a escolha)
-function _subKeyHifenLegado(di, ei, name) {
+function _subKeyHifenLegado(di, ei, name, g) {
+  if ((g === undefined ? _acadG_() : g)) return 'gh_sub_v761_sem_legado';   // v761: chave antiga só existe na academia principal
   const n = String(name||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u00b0/g,'\u00ba').replace(/\s+/g,' ').trim();
   return `gh_sub_${STUDENT_ID}_d${di}_e${ei}_${n}`;
 }
-function _subKeyLegacy(di, name) { return `gh_sub_${STUDENT_ID}_d${di}_${_normEx(name)}`; }   // chave antiga (dia+nome): só leitura, p/ não quebrar swaps já feitos
+function _subKeyLegacy(di, name, g) { if ((g === undefined ? _acadG_() : g)) return 'gh_sub_v761_sem_legado'; return `gh_sub_${STUDENT_ID}_d${di}_${_normEx(name)}`; }   // chave antiga (dia+nome): só leitura, p/ não quebrar swaps já feitos
 // {name, video} do substituto ESCOLHIDO e válido (no grupo do exercício + com vídeo no banco +
 // diferente do original); senão null (mostra o original). NÃO checa colisão de dia (isso é no resolve).
 // v557: a troca do aluno é guardada por dia + POSIÇÃO + nome do exercício original. Quando a equipe insere ou tira um
@@ -11449,19 +11482,20 @@ function _subRealinhaPosicoes_() {
     chaves.forEach(k => {
       const m = k.slice(pref.length).match(/^(\d+)_e(\d+)_(.+)$/);
       if (!m) return;                                   // chave antiga (dia + nome), sem posição: segue valendo como está
-      const di = +m[1], ei = +m[2], nome = m[3];
+      const di = +m[1], ei = +m[2], _at = m[3].lastIndexOf('@'), nome = _at >= 0 ? m[3].slice(0, _at) : m[3], _gK = _at >= 0 ? m[3].slice(_at + 1) : '';   // v761: "NOME@academia"
       const day = WORKOUT[di]; if (!day || !day.exercises) return;
       const aqui = day.exercises[ei];
       if (aqui && !aqui.biset && _normEx(aqui.name) === nome) return;   // o exercício segue nessa posição
       const pos = []; day.exercises.forEach((e, j) => { if (e && !e.biset && !e.warmup && _normEx(e.name) === nome) pos.push(j); });
       if (pos.length !== 1) return;
-      const nova = 'gh_sub_' + STUDENT_ID + '_d' + di + '_e' + pos[0] + '_' + nome;
+      const nova = 'gh_sub_' + STUDENT_ID + '_d' + di + '_e' + pos[0] + '_' + nome + (_gK ? '@' + _gK : '');
       if (localStorage.getItem(nova) != null) return;
       const subN = _normEx(localStorage.getItem(k) || ''); if (!subN) return;
       const corte = CURRENT_BLOCK_START > 0 ? CURRENT_BLOCK_START : (Date.now() - 56 * 86400000);
-      const prefB = 'gh_blk_' + STUDENT_ID + '_d' + di + '_e' + ei + '_w', sufB = '_' + subN;
+      const prefB = 'gh_blk_' + STUDENT_ID + '_d' + di + '_e' + ei + '_w', sufB = '_' + subN + (_gK ? '@' + _gK : '');
+      const _casaSuf = kb => { const i0 = kb.indexOf(sufB, prefB.length); if (i0 < 0) return false; const r = kb.slice(i0 + sufB.length); return r === '' || (_gK && r.charAt(0) === '#'); };   // v761: com academia, a máquina vem depois (#2)
       let emUso = false;
-      for (let i = 0; i < localStorage.length && !emUso; i++) { const kb = localStorage.key(i); if (kb && kb.indexOf(prefB) === 0 && kb.slice(-sufB.length) === sufB && Number(localStorage.getItem(kb)) >= corte) emUso = true; }
+      for (let i = 0; i < localStorage.length && !emUso; i++) { const kb = localStorage.key(i); if (kb && kb.indexOf(prefB) === 0 && _casaSuf(kb) && Number(localStorage.getItem(kb)) >= corte) emUso = true; }
       if (!emUso) return;
       localStorage.setItem(nova, localStorage.getItem(k)); localStorage.removeItem(k); n++;
     });
@@ -11473,14 +11507,14 @@ function _subRealinhaPosicoes_() {
 // aparelho (a troca já foi levada pra posição nova na carga do treino); (2) sem essa pista, o registro fica onde está se
 // ali há um exercício do mesmo grupo; (3) senão, vai pro único exercício do grupo no dia. Mais de um candidato sem pista
 // = não mexe.
-function _posDoSubNoDia_(di, ei, nomeSub) {
+function _posDoSubNoDia_(di, ei, nomeSub, g) {
   try {
     const day = WORKOUT[di]; if (!day || !day.exercises || !nomeSub) return null;
     const ns = _normEx(nomeSub), eiN = parseInt(ei, 10);
     const serve = e => { if (!e || e.biset || e.warmup || _normEx(e.name) === ns) return false; const g = _grupoDe(e.name); return !!(g && g.some(x => x.norm === ns)); };
     const cand = []; day.exercises.forEach((e, j) => { if (serve(e)) cand.push(j); });
     if (!cand.length) return null;
-    const trocadoPor = j => { try { return _normEx(localStorage.getItem(_subKey(di, j, day.exercises[j].name)) || '') === ns; } catch (_) { return false; } };
+    const trocadoPor = j => { try { return _normEx(localStorage.getItem(_subKey(di, j, day.exercises[j].name, g === undefined ? '' : g)) || '') === ns; } catch (_) { return false; } };   // v761: academia do registro (principal quando não diz)
     const comTroca = cand.filter(trocadoPor);
     if (comTroca.length === 1) return comTroca[0] === eiN ? null : comTroca[0];
     if (cand.indexOf(eiN) >= 0) return null;
@@ -11498,19 +11532,23 @@ function _subReaplicaDoServidor_(trocas, atualMs) {
   const corte = (Number(atualMs) > 0 && Number(atualMs) <= Date.now()) ? Number(atualMs) : (Date.now() - 56 * 86400000);
   trocas.forEach(t => {
     try {
-      const di = parseInt(t && t[0], 10), de = String((t && t[1]) || ''), para = String((t && t[2]) || '');
+      const di = parseInt(t && t[0], 10), para = String((t && t[2]) || '');
+      let de = String((t && t[1]) || '');
+      if (de === _ACAD_DE) return;                                   // v761: linha da lista de academias (lida em _acadDoServidor_)
+      const _tg = _acadDoNomeServ_(de), G = _tg ? _tg.G : '';        // v761: troca feita noutra academia ("Supino Reto @smartfit")
+      if (_tg) { if (_tg.M || !G || !_acadExiste_(G)) return; de = _tg.base; }
       if (!(Number(t && t[3]) >= corte)) return;
       const day = WORKOUT[di]; if (!day || !day.exercises || !de) return;
       const alvo = _normEx(de);
       const pos = []; day.exercises.forEach((e, j) => { if (e && !e.biset && !e.warmup && _normEx(e.name) === alvo) pos.push(j); });
       if (pos.length !== 1) return;
       const ei = pos[0], ex = day.exercises[ei];
-      if (localStorage.getItem(_subKey(di, ei, ex.name)) != null || localStorage.getItem(_subKeyHifenLegado(di, ei, ex.name)) != null || localStorage.getItem(_subKeyLegacy(di, ex.name)) != null) return;
+      if (localStorage.getItem(_subKey(di, ei, ex.name, G)) != null || localStorage.getItem(_subKeyHifenLegado(di, ei, ex.name, G)) != null || localStorage.getItem(_subKeyLegacy(di, ex.name, G)) != null) return;
       if (/voltou pro original/i.test(para)) return;
       const g = _grupoDe(ex.name), cn = _normEx(para);
       const m = g && g.find(x => x.norm === cn);
       if (!m || cn === alvo || STUDENT_NAO_TROCAR.has(cn) || !_bankVideo(m.name)) return;
-      localStorage.setItem(_subKey(di, ei, ex.name), cn); n++;
+      localStorage.setItem(_subKey(di, ei, ex.name, G), cn); n++;
     } catch (_) {}
   });
   return n;
@@ -11612,6 +11650,7 @@ function _semanaVista_(di, exs, res) {
   exs.forEach((e, ei) => {
     const r = res[ei];
     if (!e || e.biset || e.warmup || !r || !r.name || _semVistaOff[di + '|' + ei + '|' + w] || _semVistaOffSalvo_(di, ei, w)) return;
+    if (_acadG_() || _acadTagNome_(_normEx(r.name), '')) return;   // v761: noutra academia ou noutra máquina os slots são outros (o lugar já separa os pesos)
     const grp = _grupoDe(e.name); if (!grp) return;
     const on = _normEx(e.name), sfDe = nome => (_normEx(nome) === on ? '' : '_' + _normEx(nome));
     if (_slotDadoEm_(di, ei, w, sfDe(r.name)).tem) return;      // o exibido ja tem numero nesta semana: fica
@@ -11631,11 +11670,274 @@ function _semanaVista_(di, exs, res) {
 }
 // ══ Modo Viagem/Livre (GH 23/08: "tira exercícios de máquina que possam ser feitos livres") ══
 function _viagemKey() { return 'gh_viagem_' + STUDENT_ID; }
-function _viagemOn() { try { return localStorage.getItem(_viagemKey()) === '1'; } catch (_) { return false; } }
+function _viagemOn() { try { if (_acadLivre_()) return true; } catch (_) {} try { return localStorage.getItem(_viagemKey()) === '1'; } catch (_) { return false; } }   // v761: academia marcada "sem máquinas" liga o livre
 const _RX_MAQ = /(m[áa]quina|smith|crossover|\bcross\b|polia|pulley|pulldown|gravit|voador|peck|cadeira|mesa\s+flexora|leg\s*press|\bhack\b|extensora|\bflexora\b|abdutora|adutora|remada\s+(baixa|articulada|cavalinho))/i;
 const _RX_LIVRE = /(halter|\bbarra\b|peso do corpo|livre|caneleira|el[áa]stico|mini\s*band|banco|b[úu]lgar|\bsolo\b|barra fixa|paralela|flex[ãa]o|afundo|passada|stiff|terra|remada curvada|serrote)/i;
 function _ehMaquina(n) { return _RX_MAQ.test(String(n || '')); }
+// ══ v761 · MINHAS ACADEMIAS (GH 11/12/2026: "o aluno tem que ter bem prático criar um perfil de academia, pra cada vez que ele
+// mudar a máquina ou a academia isso ser levado em consideração... e a opção dos exercícios também, porque eles podem mudar de
+// exercício na mesma academia"). Decisões do GH (11/12): 1a peso separado por academia, o da outra aparece só como referência em
+// cinza; 2a "mesmo exercício, outra máquina" com peso separado; 3a a equipe também cria a academia pelo editor (linha meta
+// "Academias", col C com os nomes separados por ponto e vírgula).
+// A academia principal (id vazio) é o que existia até a v760, com as MESMAS chaves de sempre: zero migração, nenhum peso muda de
+// lugar. Outra academia, e outra máquina, abrem um slot próprio pelo _cargaSlotSuffix: "_<NOME>@<academia>" ou
+// "_<NOME>@<academia>#<máquina>" (principal com outra máquina: "_<NOME>@#2"). O nome do exercício entra no slot, então um reajuste
+// que troca o exercício da posição não herda o peso do outro. Na aba CARGAS o nome vai marcado ("Leg Press 45 @smartfit",
+// "Leg Press 45 @smartfit #2", "Leg Press 45 #2"): o servidor separa sozinho e o aparelho novo devolve cada peso pro lugar dele.
+// A troca de exercício feita noutra academia vai na TROCAS com o "de" marcado do mesmo jeito; a lista de academias e as máquinas
+// escolhidas vão numa linha da TROCAS com "de" = ACADEMIAS DO ALUNO e o JSON no "para". A academia ativa é só do aparelho.
+const _ACAD_DE = 'ACADEMIAS DO ALUNO';
+let _ACAD = null, _ACAD_ATIVA = '', _ACAD_SID = null;
+let STUDENT_ACADEMIAS_EQ = [];
+function _acadKey_() { return 'gh_acad_' + STUDENT_ID; }
+function _acadAtivaKey_() { return 'gh_acad_ativa_' + STUDENT_ID; }
+function _acadLimpa_(s) {
+  if (!s || typeof s !== 'object') s = {};
+  const vistos = {};
+  s.lista = (Array.isArray(s.lista) ? s.lista : []).filter(a => a && typeof a === 'object' && typeof a.id === 'string' && /^[a-z0-9]{0,16}$/.test(a.id) && !vistos[a.id] && (vistos[a.id] = 1))
+    .map(a => ({ id: a.id, nome: String(a.nome || '').replace(/\s+/g, ' ').trim().slice(0, 30) || (a.id ? a.id : 'Minha academia'), livre: !!a.livre, eq: !!a.eq }));
+  if (!s.lista.some(a => a.id === '')) s.lista.unshift({ id: '', nome: 'Minha academia', livre: false, eq: false });
+  const mq = {}; if (s.maq && typeof s.maq === 'object') Object.keys(s.maq).forEach(k => { const n = Number(s.maq[k]) || 0; if (n >= 2 && n <= 9 && /^[a-z0-9]{0,16}\|.+/.test(k)) mq[k] = n; });
+  s.maq = mq;
+  s.fora = (Array.isArray(s.fora) ? s.fora : []).filter(x => typeof x === 'string' && /^[a-z0-9]{1,16}$/.test(x));
+  s.ts = Number(s.ts) || 0;
+  return s;
+}
+function _acadLe_() {
+  if (_ACAD && _ACAD_SID === STUDENT_ID) return _ACAD;
+  let s = null; try { s = JSON.parse(localStorage.getItem(_acadKey_()) || 'null'); } catch (_) { s = null; }
+  s = _acadLimpa_(s);
+  let at = ''; try { at = localStorage.getItem(_acadAtivaKey_()) || ''; } catch (_) {}
+  if (!s.lista.some(a => a.id === at)) at = '';
+  _ACAD = s; _ACAD_ATIVA = at; _ACAD_SID = STUDENT_ID;
+  return s;
+}
+function _acadG_() { try { _acadLe_(); return _ACAD_ATIVA || ''; } catch (_) { return ''; } }
+function _acadExiste_(G) { try { return _acadLe_().lista.some(a => a.id === G); } catch (_) { return false; } }
+function _acadAtual_() { const s = _acadLe_(); return s.lista.find(a => a.id === _ACAD_ATIVA) || s.lista[0]; }
+function _acadLivre_() { try { return !!_acadAtual_().livre; } catch (_) { return false; } }
+function _acadTemMaq_() { try { for (const k in _acadLe_().maq) return true; } catch (_) {} return false; }
+function _acadMaq_(G, norm) { try { const n = Number(_acadLe_().maq[G + '|' + norm]) || 0; return n >= 2 ? n : 0; } catch (_) { return 0; } }
+function _acadTagNome_(norm, G) { if (G === undefined) G = _acadG_(); const M = _acadMaq_(G, norm); return G + (M ? '#' + M : ''); }
+function _acadPartes_(d, e) {
+  const G = _acadG_();
+  if (/[ab]$/.test(String(e))) return { G: G, M: 0 };
+  let nome = ''; try { const a = _exAtivo(d, parseInt(e)); nome = (a && a.name) || _exNameAt(d, e); } catch (_) { nome = _exNameAt(d, e); }
+  return { G: G, M: _acadMaq_(G, _normEx(nome)) };
+}
+function _acadMarcaNome_(nome, G, M) { return String(nome || '') + (G ? ' @' + G : '') + (M ? ' #' + M : ''); }
+const _ACAD_RX_SERV = /^(.*?)(?: @([a-z0-9]{1,16}))?(?: #(\d))?$/;
+function _acadDoNomeServ_(n) {   // "Leg Press 45 @smartfit #2" → { base: "Leg Press 45", G: "smartfit", M: 2 }; nome sem marca → null
+  const m = String(n == null ? '' : n).match(_ACAD_RX_SERV);
+  if (!m || (!m[2] && !m[3])) return null;
+  const M = Number(m[3]) || 0; if (m[3] && M < 2) return null;
+  return { base: m[1], G: m[2] || '', M: M };
+}
+function _exCargaNomeServ_(d, e) { const p = _acadPartes_(d, e); return _acadMarcaNome_(_exAtivoNome_(d, e), p.G, p.M); }
+function _acadSlug_(nome) {
+  let b = String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 14) || 'academia';
+  if (/^\d/.test(b)) b = 'a' + b.slice(0, 13);
+  const s = _acadLe_(); let id = b, k = 2;
+  while (s.lista.some(a => a.id === id) || s.fora.indexOf(id) >= 0) id = b.slice(0, 14) + (k++);
+  return id;
+}
+function _acadNomeDe_(G) { try { const a = _acadLe_().lista.find(x => x.id === G); return a ? a.nome : (G || 'Minha academia'); } catch (_) { return G || 'Minha academia'; } }
+function _acadSalva_(sync, semCarimbo) {
+  const s = _acadLe_(); if (!semCarimbo) s.ts = Date.now();   // semCarimbo: mudança que não é do aluno (academia da equipe) não passa na frente da lista do servidor
+  try { localStorage.setItem(_acadKey_(), JSON.stringify({ lista: s.lista, maq: s.maq, fora: s.fora, ts: s.ts })); } catch (_) {}
+  if (sync) _acadSyncAgenda_();
+}
+let _acadSyncT = null;
+function _acadSyncAgenda_() { clearTimeout(_acadSyncT); _acadSyncT = setTimeout(_acadSyncEnvia_, 3000); }
+function _acadSyncEnvia_() {
+  clearTimeout(_acadSyncT); _acadSyncT = null;
+  try {
+    const s = _acadLe_();
+    _enviaComFila_('troca', { type: 'troca', sheetId: SHEET_ID, studentName: (document.getElementById('infoNome')?.textContent || '').trim(),
+      di: 0, ei: '', w: (typeof currentWeek !== 'undefined' ? currentWeek : ''), de: _ACAD_DE,
+      para: JSON.stringify({ v: 1, ts: s.ts, lista: s.lista.map(a => ({ id: a.id, nome: a.nome, livre: a.livre ? 1 : 0, eq: a.eq ? 1 : 0 })), maq: s.maq, fora: s.fora }),
+      motivo: 'academias' }, p => (p && p.de === _ACAD_DE) ? 'acad' : String(p && p.ts));
+  } catch (_) {}
+}
+// aparelho novo, ou o outro celular do aluno: a lista e as máquinas mais novas vencem (a academia ATIVA fica a deste aparelho)
+function _acadDoServidor_(trocas) {
+  try {
+    if (!Array.isArray(trocas)) return false;
+    const t = trocas.filter(x => x && x[1] === _ACAD_DE).sort((a, b) => (Number(b[3]) || 0) - (Number(a[3]) || 0))[0];
+    if (!t) return false;
+    let j = null; try { j = JSON.parse(String(t[2] || '')); } catch (_) { j = null; }
+    if (!j || typeof j !== 'object') return false;
+    const s = _acadLe_(), tsS = Number(j.ts) || Number(t[3]) || 0;
+    if (tsS <= s.ts) return false;
+    const n = _acadLimpa_({ lista: j.lista, maq: j.maq, fora: j.fora, ts: tsS });
+    s.lista.forEach(a => { if (a.eq && !n.lista.some(x => x.id === a.id) && n.fora.indexOf(a.id) < 0) n.lista.push(a); });   // as da equipe vêm do protocolo
+    _ACAD = n; _ACAD_SID = STUDENT_ID;
+    if (!n.lista.some(a => a.id === _ACAD_ATIVA)) { _ACAD_ATIVA = ''; try { localStorage.setItem(_acadAtivaKey_(), ''); } catch (_) {} }
+    try { localStorage.setItem(_acadKey_(), JSON.stringify({ lista: n.lista, maq: n.maq, fora: n.fora, ts: n.ts })); } catch (_) {}
+    try { _acadChipRefresh_(); } catch (_) {}
+    return true;
+  } catch (_) { return false; }
+}
+// linha meta "Academias" do TREINO (a equipe cria pelo editor): entram na lista do aluno se ainda não estão (nem foram tiradas por ele)
+function _parseAcademiasMeta(rows) {
+  const out = [];
+  for (const r of (rows || [])) {
+    const a = String(r[0] == null ? '' : r[0]).toLowerCase().trim();
+    if ((a === 'meta' || a === '') && /^\s*academias?\s*$/i.test(String(r[1] || ''))) String(r[2] || '').split(/[;|\n]/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).forEach(n => { if (out.indexOf(n) < 0 && out.length < 8) out.push(n.slice(0, 30)); });
+  }
+  return out;
+}
+function _acadAplicaEquipe_() {
+  try {
+    const s = _acadLe_(); let mudou = false;
+    const chave = n => _normEx(n);
+    (STUDENT_ACADEMIAS_EQ || []).forEach(nome => {
+      if (s.lista.some(a => chave(a.nome) === chave(nome))) return;
+      let b = String(nome).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 14) || 'academia';
+      if (/^\d/.test(b)) b = 'a' + b.slice(0, 13);
+      if (s.fora.indexOf(b) >= 0) return;                       // o aluno tirou da lista dele
+      const id = _acadSlug_(nome);
+      s.lista.push({ id: id, nome: nome, livre: /\b(casa|hotel|viagem)\b/i.test(nome), eq: true });
+      mudou = true;
+    });
+    if (mudou) _acadSalva_(false, true);
+  } catch (_) {}
+}
+function _acadChipRefresh_() {
+  const c = document.getElementById('acadChip'); if (!c) return;
+  const s = _acadLe_(), G = _acadG_(), a = _acadAtual_();
+  const varias = s.lista.length > 1;
+  c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> ' + _h(varias || G ? a.nome : 'Academia');
+  c.classList.toggle('set', !!G);
+  c.setAttribute('aria-label', 'Academia de hoje: ' + a.nome + '. Toca pra trocar.');
+}
+function openAcademias(modo) {
+  const s = _acadLe_(), G = _acadG_();
+  let m = document.getElementById('acadMenu'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'acadMenu'; m.className = 'rs-menu on';
+  const linhas = s.lista.map(a => '<div class="acad-li' + (a.id === G ? ' on' : '') + '"><button type="button" class="acad-op" onclick="acadAtiva(\'' + a.id + '\')">' + (a.id === G ? '✓ ' : '') + _h(a.nome) + (a.livre ? ' <span class="acad-tag">sem máquinas</span>' : '') + '</button><button type="button" class="acad-ed" onclick="openAcademias(\'ed:' + a.id + '\')" aria-label="Editar ' + _h(a.nome) + '">✏️</button></div>').join('');
+  let corpo;
+  if (modo === 'nova' || (modo && modo.indexOf('ed:') === 0)) {
+    const ed = modo === 'nova' ? null : s.lista.find(a => a.id === modo.slice(3));
+    corpo = '<div class="acad-form"><label for="acadNome">' + (ed ? 'Nome' : 'Nome da academia') + '</label>'
+      + '<input id="acadNome" maxlength="30" placeholder="ex.: Smart Fit Centro, Casa, Hotel" value="' + (ed ? _h(ed.nome) : '') + '">'
+      + '<label class="acad-chk"><input type="checkbox" id="acadLivre"' + (ed && ed.livre ? ' checked' : '') + '> Aqui não tem máquinas (casa, hotel, condomínio). O app mostra a versão livre dos exercícios de máquina.</label>'
+      + '<button type="button" class="acad-salva" onclick="acadSalvaForm(\'' + (ed ? ed.id : '') + '\',' + (ed ? 'true' : 'false') + ')">' + (ed ? 'Salvar' : 'Criar e treinar aqui') + '</button>'
+      + (ed && ed.id ? '<button type="button" class="acad-tira" onclick="acadTira(\'' + ed.id + '\')">Tirar da lista (os pesos dela ficam guardados)</button>' : '')
+      + '</div>';
+  } else corpo = '<button type="button" class="acad-nova" onclick="openAcademias(\'nova\')">+ Nova academia</button>';
+  m.innerHTML = '<div class="rs-menu-sheet acad-sheet"><div class="acad-tit">📍 Onde tu treina hoje?</div>'
+    + '<div class="acad-sub">Cada academia guarda os teus pesos, as tuas trocas de exercício e as anilhas que tem lá. Mudou de lugar, toca nela. Na mesma academia, se a máquina for outra, usa o <b>Trocar</b> do exercício.</div>'
+    + linhas + corpo + '<button class="rs-menu-cancel" onclick="document.getElementById(\'acadMenu\').remove()">Fechar</button></div>';
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+  if (modo) setTimeout(() => { try { const i = document.getElementById('acadNome'); if (i && modo === 'nova') i.focus(); } catch (_) {} }, 60);
+}
+function acadSalvaForm(id, editando) {
+  const s = _acadLe_();
+  const nome = String((document.getElementById('acadNome') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  const livre = !!(document.getElementById('acadLivre') || {}).checked;
+  if (!nome) { try { document.getElementById('acadNome').focus(); } catch (_) {} return; }
+  if (editando) {
+    const a = s.lista.find(x => x.id === id); if (!a) return;
+    a.nome = nome; a.livre = livre; a.eq = false;
+    _acadSalva_(true);
+    if (id === _acadG_()) { _acadDepoisDeTrocar_(); } else { _acadChipRefresh_(); openAcademias(); }
+    return;
+  }
+  const dup = s.lista.find(x => _normEx(x.nome) === _normEx(nome));
+  if (dup) { acadAtiva(dup.id); return; }
+  if (s.lista.length >= 9) { _ghToast('Já tem 9 lugares na lista. Tira um que tu não usa mais (os pesos dele ficam guardados) e cria de novo.', 5000); return; }
+  const nid = _acadSlug_(nome);
+  s.lista.push({ id: nid, nome: nome, livre: livre, eq: false });
+  _acadSalva_(true);
+  acadAtiva(nid, true);
+}
+function acadTira(id) {
+  const s = _acadLe_(); if (!id) return;
+  s.lista = s.lista.filter(a => a.id !== id);
+  if (s.fora.indexOf(id) < 0) s.fora.push(id);
+  _acadSalva_(true);
+  if (_ACAD_ATIVA === id) acadAtiva(''); else openAcademias();
+}
+function _acadDepoisDeTrocar_(nova) {
+  try { const m = document.getElementById('acadMenu'); if (m) m.remove(); } catch (_) {}
+  _spnCache = { t: 0, nome: '', lst: null };
+  _acadChipRefresh_();
+  try { _viagemBtnRefresh(); } catch (_) {}
+  try { renderExercises(); } catch (_) {}
+  try { const fo = document.getElementById('focusOverlay'); if (fo && fo.classList.contains('show') && typeof _focusRender === 'function') _focusRender(); } catch (_) {}
+  const a = _acadAtual_();
+  _ghToast('📍 Treinando em <b>' + _h(a.nome) + '</b>.' + (nova ? ' Os pesos daqui começam do zero: o da outra academia aparece em cinza, só de referência.' : (a.id ? ' Os pesos e as trocas daqui.' : ' Os teus pesos de sempre.')) + (a.livre ? ' Lugar sem máquinas: exercício de máquina aparece na versão livre.' : ''), 5500);
+}
+function acadAtiva(id, nova) {
+  const s = _acadLe_(); if (!s.lista.some(a => a.id === id)) return;
+  try { _flushSetsPendentes_(false); } catch (_) {}   // o que está digitado vai pro slot da academia de ANTES
+  try { _cargaSyncFlushAll_(); } catch (_) {}
+  _ACAD_ATIVA = id; try { localStorage.setItem(_acadAtivaKey_(), id); } catch (_) {}
+  _acadDepoisDeTrocar_(nova);
+}
+// "Mesmo exercício, outra máquina" (decisão 2a): cada máquina com o peso dela, nesta academia
+function _acadMaqHtml_(di, ei) {
+  try {
+    const ex = WORKOUT[di] && WORKOUT[di].exercises && WORKOUT[di].exercises[ei]; if (!ex || ex.biset || ex.warmup) return '';
+    const nome = _exAtivo(di, ei).name || ex.name, G = _acadG_(), M = _acadMaq_(G, _normEx(nome));
+    const max = Math.max(3, M + 1 > 9 ? 9 : M + 1);
+    let b = '';
+    for (let n = 1; n <= max; n++) { const on = (n === 1 ? !M : M === n); b += '<button type="button" class="acad-mq' + (on ? ' on' : '') + '" onclick="acadMaqEscolhe(' + di + ',' + ei + ',' + n + ')">' + (on ? '✓ ' : '') + (n === 1 ? 'A de sempre' : 'Máquina ' + n) + '</button>'; }
+    return '<div class="acad-maq"><div class="acad-maq-t">Mesmo exercício, outra máquina' + (G ? ' (em ' + _h(_acadNomeDe_(G)) + ')' : '') + '</div><div class="acad-maq-s">Cada máquina guarda o peso dela. Usa quando a de sempre está ocupada ou é diferente.</div><div class="acad-maq-bs">' + b + '</div></div>';
+  } catch (_) { return ''; }
+}
+function acadMaqEscolhe(di, ei, n) {
+  try {
+    const ex = WORKOUT[di] && WORKOUT[di].exercises && WORKOUT[di].exercises[ei]; if (!ex) return;
+    try { _flushSetsPendentes_(false); } catch (_) {}
+    try { if (typeof flushCargaPendente_ === 'function') flushCargaPendente_(di, ei); } catch (_) {}
+    const s = _acadLe_(), G = _acadG_(), nome = _exAtivo(di, ei).name || ex.name, k = G + '|' + _normEx(nome);
+    if (n >= 2) s.maq[k] = n; else delete s.maq[k];
+    _acadSalva_(true);
+    _spnCache = { t: 0, nome: '', lst: null };
+    try { closeSubPicker(); } catch (_) {}
+    try { const fm = document.getElementById('subFallbackMenu'); if (fm) fm.remove(); } catch (_) {}
+    renderExercises();
+    try { const fo = document.getElementById('focusOverlay'); if (fo && fo.classList.contains('show') && typeof _focusRender === 'function') _focusRender(); } catch (_) {}
+    _ghToast(n >= 2 ? '✓ <b>' + _h(nome) + '</b> na máquina ' + n + '. O peso dela fica separado do da máquina de sempre.' : '↩ <b>' + _h(nome) + '</b> de volta na máquina de sempre, com os teus pesos dela.', 5000);
+  } catch (_) {}
+}
+// referência em cinza: o mesmo exercício noutro lugar (outra academia ou outra máquina), quando aqui ainda não tem registro
+function _acadOndeTxt_(tag) {
+  const i = tag.indexOf('#'), G = i >= 0 ? tag.slice(0, i) : tag, M = i >= 0 ? Number(tag.slice(i + 1)) : 0;
+  const aqui = _acadG_();
+  if (G === aqui) return M ? 'na máquina ' + M + ' daqui' : 'na máquina de sempre daqui';
+  return 'em ' + _acadNomeDe_(G) + (M ? ' (máquina ' + M + ')' : '');
+}
+function _acadRefHtml_(di, ei) {
+  try {
+    if (/[ab]$/.test(String(ei))) return '';
+    const p = _acadPartes_(di, ei); if (!p.G && !p.M) return '';
+    const nome = _normEx(_exAtivoNome_(di, ei)); if (!nome) return '';
+    const T = p.G + (p.M ? '#' + p.M : '');
+    const pre = 'gh_sets_' + STUDENT_ID + '_d'; let best = null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!k || k.indexOf(pre) !== 0) continue;
+      const m = k.slice(pre.length).match(/^(\d+)_e(\d+)_w(\d+)(?:_(.+))?$/); if (!m) continue;
+      const at = m[4] ? m[4].lastIndexOf('@') : -1, tag = at >= 0 ? m[4].slice(at + 1) : '';
+      const nm = m[4] ? (at >= 0 ? m[4].slice(0, at) : m[4]) : _normEx(localStorage.getItem(exnKey(m[1], m[2], m[3])) || '');
+      if (nm !== nome || tag === T) continue;
+      let a = null; try { a = JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) {}
+      if (!Array.isArray(a)) continue;
+      let top = null; a.forEach(x => { const kg = parseFloat(String((x && x.kg) || '').replace(',', '.')); if (isFinite(kg) && kg > 0 && (!top || kg > top.kg)) top = { kg: kg, reps: String((x && x.reps) || '').trim() }; });
+      if (!top) continue;
+      const t = Number(localStorage.getItem(blkKey(m[1], m[2], m[3]) + (m[4] ? '_' + m[4] : ''))) || 0;
+      if (!best || t > best.t) best = { t: t, kg: top.kg, reps: top.reps, tag: tag };
+    }
+    if (!best) return '';
+    const kgT = String(kgToDisplay(best.kg)).replace('.', ',') + getUnit() + (best.reps ? ' × ' + _h(best.reps) : '');
+    return '<div class="acad-ref"><b>Referência ' + _h(_acadOndeTxt_(best.tag)) + ':</b> ' + kgT + (best.t > 0 ? ' em ' + _arqDiaBR_(best.t) : '') + '. Aqui o aparelho pode pesar diferente: começa nele e ajusta.</div>';
+  } catch (_) { return ''; }
+}
 function toggleViagem() {
+  try { if (_acadLivre_()) { _ghToast('📍 <b>' + _h(_acadAtual_().nome) + '</b> está marcada como lugar sem máquinas, então o modo livre fica ligado aqui. Pra voltar às máquinas, troca de academia no 📍 do topo do treino.', 6500); return; } } catch (_) {}   // v761
   try { _flushSetsPendentes_(false); } catch (_) {}   // v480: grava o pendente no slot de antes da troca
   const on = !_viagemOn();
   try { localStorage.setItem(_viagemKey(), on ? '1' : '0'); } catch (_) {}
@@ -11775,7 +12077,7 @@ function escolherSub(di, ei, chosenNorm, doArrasto) {
     if (voltouOriginal) localStorage.removeItem(k);
     else localStorage.setItem(k, _normEx(chosenNorm));
     // registro na mestre (fire-and-forget; a troca em si nunca depende do POST)
-    const _pay = { di: di, ei: ei, w: currentWeek, de: ex.name, para: voltouOriginal ? '(voltou pro original)' : chosenNorm };
+    const _pay = { di: di, ei: ei, w: currentWeek, de: _acadMarcaNome_(ex.name, _acadG_(), 0), para: voltouOriginal ? '(voltou pro original)' : chosenNorm };   // v761: troca noutra academia vai marcada ("Supino Reto @smartfit")
     try { clearTimeout(_trocaTimer); } catch (_) {}
     if (_trocaPend) { _trocaEnvia(_trocaPend, 'nao_informado'); _trocaPend = null; }   // trocou de novo antes de responder
     if (doArrasto && !voltouOriginal) {
@@ -11865,6 +12167,7 @@ function _nomeBlocoHtml(di, ei, act, exDone, isWarmup, hasVid) {
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   return '<div class="exercise-name">' + esc(act.name)
     + (act.sub ? (act.viagem ? ' <span class="ex-sub-badge viagem">✈ LIVRE</span>' : ' <span class="ex-sub-badge">SUBST.</span>') : '')
+    + (() => { try { const _m = _acadMaq_(_acadG_(), _normEx(act.name)); return _m ? ' <span class="ex-sub-badge maq">MÁQ. ' + _m + '</span>' : ''; } catch (_) { return ''; } })()   // v761
     + (_shortSkip(di, ei) ? ' <span class="short-tag">⏳ se sobrar tempo</span>' : '')
     + (hasVid ? ' <span class="video-icon">&#9654; ' + ((typeof _lang === 'function' && _lang() === 'en') ? 'video' : 'vídeo') + '</span>' : '') + '</div>';   // v568: "▶ vídeo", não só o triângulo
 }
@@ -12570,7 +12873,8 @@ function openSubFallback(di, ei) {
   m.id = 'subFallbackMenu'; m.className = 'rs-menu on';
   const nome = _h(ex.name);   // v592
   m.innerHTML = `<div class="rs-menu-sheet">
-    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;"><b style="color:#f1ede4;">${nome}</b> ainda não tem troca pronta no app. Pede pro Gabriel que ele resolve direto no teu protocolo.</div>
+    ${_acadMaqHtml_(di, ei)}
+    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;"><b style="color:#f1ede4;">${nome}</b> ainda não tem troca por outro exercício no app. Pede pro Gabriel que ele resolve direto no teu protocolo.</div>
     <button onclick="document.getElementById('subFallbackMenu').remove(); openAjusteModal('Trocar o exercício ${_hj(ex.name)}: ', 'TREINO')">🔧 Pedir a troca pro Gabriel</button>
     <button class="rs-menu-cancel" onclick="document.getElementById('subFallbackMenu').remove()">Cancelar</button>
   </div>`;
@@ -12619,6 +12923,7 @@ function openSubPicker(di, ei) {
   list.innerHTML = aviso + linhas.join('');
   // sem nenhuma opção livre: oferece o caminho de falar comigo, dentro do próprio modal
   if (!livres) list.innerHTML += `<button class="sub-opt" style="justify-content:center;color:var(--gold);border-color:rgba(212,175,106,.45);" onclick="teHide('subPickerOverlay'); openSubFallback(${di}, ${ei});">🔧 Pedir a troca pro Gabriel</button>`;
+  list.innerHTML += _acadMaqHtml_(di, ei);   // v761
   ov.classList.add('show');
 }
 function closeSubPicker() {
@@ -12987,8 +13292,13 @@ function _stampExn(d, e, w) { const n = _exNameAt(d, e); if (n) localStorage.set
 // SUBSTITUTO ativo; pro original o sufixo e vazio (slot LEGADO, 100% intocado, zero migracao).
 // Assim trocar pro substituto abre um slot proprio (zerado ate preencher) e o original fica intacto.
 function _cargaSlotSuffix(d, e) {
-  if (/[ab]$/.test(String(e))) return '';            // biset nao tem substituto
-  try { const a = _exAtivo(d, parseInt(e)); if (a && a.sub && a.name) return '_' + _normEx(a.name); } catch (_) {}
+  const G = _acadG_();
+  if (/[ab]$/.test(String(e))) { if (!G) return ''; const nb = _normEx(_exNameAt(d, e)); return nb ? '_' + nb + '@' + G : ''; }   // biset nao tem substituto; v761: noutra academia tem slot proprio
+  try {
+    const a = _exAtivo(d, parseInt(e));
+    if (G || _acadTemMaq_()) { const nn = _normEx((a && a.name) || _exNameAt(d, e)), T = _acadTagNome_(nn, G); if (T && nn) return '_' + nn + '@' + T; }   // v761: "_NOME@academia#maquina"
+    if (a && a.sub && a.name) return '_' + _normEx(a.name);
+  } catch (_) {}
   return '';
 }
 // nome/flag do exercicio ATIVO (substituto ou original) pro payload do servidor
@@ -13285,7 +13595,8 @@ function _slotsPorNome_(d, e) {
   const sfAqui = _cargaSlotSuffix(d, e), dAqui = String(d), eAqui = String(e);
   const foraDaqui = x => !(x.d === dAqui && x.e === eAqui && x.sf === sfAqui);
   const agora = Date.now();
-  if (_spnCache.lst && _spnCache.nome === nome && agora - _spnCache.t < 1500) return _spnCache.lst.filter(foraDaqui);
+  const tagAqui = /[ab]$/.test(String(e)) ? _acadG_() : _acadTagNome_(nome);   // v761: só fonte do MESMO lugar (academia e máquina)
+  if (_spnCache.lst && _spnCache.nome === nome && _spnCache.tag === tagAqui && agora - _spnCache.t < 1500) return _spnCache.lst.filter(foraDaqui);
   const out = [];
   try {
     const pre = 'gh_sets_' + STUDENT_ID + '_d';
@@ -13294,15 +13605,16 @@ function _slotsPorNome_(d, e) {
       const k = localStorage.key(i); if (!k || k.indexOf(pre) !== 0) continue;
       const m = k.slice(pre.length).match(/^(\d+)_e(\d+[ab]?)_w(\d+)(?:_(.+))?$/); if (!m) continue;
       const sf = m[4] ? '_' + m[4] : '';
-      const nm = m[4] ? m[4] : _normEx(localStorage.getItem(exnKey(m[1], m[2], m[3])) || '');
-      if (!nm || nm !== nome) continue;
+      const _at = m[4] ? m[4].lastIndexOf('@') : -1, tagK = _at >= 0 ? m[4].slice(_at + 1) : '';
+      const nm = m[4] ? (_at >= 0 ? m[4].slice(0, _at) : m[4]) : _normEx(localStorage.getItem(exnKey(m[1], m[2], m[3])) || '');
+      if (!nm || nm !== nome || tagK !== tagAqui) continue;
       let a = null; try { a = JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { a = null; }
       if (!temDado(a)) continue;
       out.push({ sets: a, t: Number(localStorage.getItem(blkKey(m[1], m[2], m[3]) + sf)) || 0, w: +m[3], d: m[1], e: m[2], sf: sf });
     }
   } catch (_) {}
   out.sort((a, b) => (b.t - a.t) || (b.w - a.w));
-  _spnCache = { t: agora, nome: nome, lst: out };
+  _spnCache = { t: agora, nome: nome, tag: tagAqui, lst: out };
   return out.filter(foraDaqui);
 }
 function getPrevSets(d, e, w) {
@@ -13441,6 +13753,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   return `<div class="sets-grid${_rotulada ? ' rotulada' : ''}${_porTempo ? ' tempo' : ''}${(!_rotulada && !_porTempo) ? ' sem-meta' : ''}${_temPl ? ' tem-pl' : ''}" id="sets-${di}-${eiS}" data-di="${di}" data-ei="${eiS}" data-noadd="${noAdd ? '1' : ''}" data-semx="${semX ? '1' : ''}">
       <div class="sg-head">Teu registro</div>
       ${(prev && prev.length) ? '<div class="sg-ant-nota">' + ((prevCru && prevCru._origem) ? 'Em cinza, a última vez que tu fez este exercício' + (prevCru._origem.t > 0 ? ' (' + _arqDiaBR_(prevCru._origem.t) + ')' : '') : 'Em cinza, o que tu fez na última vez') + _repeteBtnHtml_(di, eiS, sets) + '</div>' : ''}
+      ${(!_porTempo && !(prev && prev.length)) ? _acadRefHtml_(di, eiS) : ''}
       <div class="sg-sug-nota"${_sugL.some((x, si) => x && ((x.ph && !String((sets[si] || {}).kg || '').trim()) || (x.phPl && !String((sets[si] || {}).pl || '').trim()))) ? '' : ' hidden'}>Em dourado, só uma sugestão: digita o teu peso.</div>
       ${label ? `<div class="carga-label" style="font-size:10px;margin-bottom:2px;">${label}</div>` : ''}
       ${evo}${melhor}
@@ -13941,7 +14254,7 @@ function syncCargaToServer_(di, ei, w, carga, placas, sets) {
     sheetId: SHEET_ID,
     studentName: (document.getElementById('infoNome')?.textContent || '').trim(),
     di: di, ei: ei, w: w,
-    exercicio: _exAtivoNome_(di, ei),   // nome do exercicio ATIVO (substituto ou original) — vai pra aba CARGAS
+    exercicio: _exCargaNomeServ_(di, ei),   // nome do exercicio ATIVO (substituto ou original) — vai pra aba CARGAS; v761: com a academia/maquina marcada ("Leg Press 45 @smartfit #2")
     sub: _exAtivoSub_(di, ei),          // flag: e um substituto? (pro restore saber o slot)
     bloco: (typeof WORKOUT !== 'undefined' && WORKOUT[di] && WORKOUT[di].bloco) || '',   // A7: bloco estável → restore casa por bloco+nome (robusto a reordenar bloco)
     carga: carga !== null && carga !== undefined ? String(carga) : '',
@@ -14458,6 +14771,17 @@ function _restoreCargasRealign(cargas, ifEmpty) {
   try { _arqDoServidor_(cargas, CURRENT_BLOCK_START); } catch (_) {}   // v580: sessões de antes do protocolo atual vão pro arquivo (só leitura)
   const _isSub = v => v === true || v === 1 || v === 'TRUE' || v === 'true' || v === 'sim';
   const items = (cargas || []).map(c => {
+    // v761: peso de outra academia ou outra máquina ("Leg Press 45 @smartfit #2"): slot próprio "_NOME@smartfit#2", achado pelo nome sem a marca
+    const _tg = _acadDoNomeServ_(c.exercicio);
+    if (_tg && _tg.base) {
+      const T = _tg.G + (_tg.M ? '#' + _tg.M : '');
+      let di = c.di, ei = c.ei;
+      if (!/[ab]$/.test(String(c.ei))) {
+        if (_isSub(c.sub)) { const _pS = _posDoSubNoDia_(c.di, c.ei, _tg.base, _tg.G); if (_pS != null) ei = _pS; }
+        else { let p = c.bloco ? _posByNameInBloco(_tg.base, c.bloco) : null; if (!p) p = _uniquePosByName(_tg.base); if (p) { di = p.di; ei = p.ei; } }
+      }
+      return { c, di, ei, suffix: '_' + _normEx(_tg.base) + '@' + T, moved: (di !== c.di || ei !== c.ei), sub: true };
+    }
     // Substituto (GH 2026-06-24): slot PROPRIO na posicao do row (nome no key), SEM realign.
     // v557: se o exercício original mudou de posição no dia, a carga do substituto vai pra posição nova (antes ficava órfã na antiga)
     if (_isSub(c.sub)) { const _pS = _posDoSubNoDia_(c.di, c.ei, c.exercicio); return { c, di: c.di, ei: _pS != null ? _pS : c.ei, suffix: c.exercicio ? '_' + _normEx(c.exercicio) : '', moved: _pS != null, sub: true }; }
@@ -14563,7 +14887,8 @@ async function syncCargasFromServer_() {
     }
     if (!data || !Array.isArray(data.cargas)) return;
     let _reaplic = 0;
-    try { _reaplic = _subReaplicaDoServidor_(data.trocas, Number(data.atual) || CURRENT_BLOCK_START || 0); } catch (_) {}   // v557: aparelho sem a escolha guardada volta a mostrar o substituto do aluno
+    try { if (_acadDoServidor_(data.trocas)) _reaplic++; } catch (_) {}   // v761: lista de academias e máquinas
+    try { _reaplic += _subReaplicaDoServidor_(data.trocas, Number(data.atual) || CURRENT_BLOCK_START || 0); } catch (_) {}   // v557: aparelho sem a escolha guardada volta a mostrar o substituto do aluno
     try { _arqDoServidor_(data.cargas, Number(data.atual) || CURRENT_BLOCK_START); } catch (_) {}   // v580: com o "atual" do servidor (o global pode estar atrasado nesta abertura)
     const restored = _restoreCargasRealign(data.cargas, true); // if-empty: respeita peso local
     try { _arqDoAparelho_(true, Number(data.atual) || CURRENT_BLOCK_START); } catch (_) {}   // v580
@@ -15278,8 +15603,11 @@ function calMesMuda(n) {
 const _AN_PLACAS = [25, 20, 15, 10, 5, 2.5, 1.25];
 const _AN_COR = { 25: '#c0392b', 20: '#2e6fd1', 15: '#d4a017', 10: '#3a9b5a', 5: '#dcd6ca', 2.5: '#4a4a4a', 1.25: '#9a9a9a' };
 const _AN_ALT = { 25: 88, 20: 88, 15: 78, 10: 66, 5: 50, 2.5: 40, 1.25: 32 };
-function _anLe_(k, def) { try { const v = JSON.parse(localStorage.getItem('gh_anilha_' + k)); return v == null ? def : v; } catch (_) { return def; } }
-function _anGrava_(k, v) { try { localStorage.setItem('gh_anilha_' + k, JSON.stringify(v)); } catch (_) {} }
+function _anLe_(k, def) {
+  try { const G = _acadG_(); if (G && (k === 'disp' || k === 'barra')) { const vg = JSON.parse(localStorage.getItem('gh_anilha_' + k + '@' + G)); if (vg != null) return vg; } } catch (_) {}   // v761: cada academia com as anilhas dela (sem nada marcado, parte das da principal)
+  try { const v = JSON.parse(localStorage.getItem('gh_anilha_' + k)); return v == null ? def : v; } catch (_) { return def; }
+}
+function _anGrava_(k, v) { try { const G = _acadG_(); localStorage.setItem('gh_anilha_' + k + ((G && (k === 'disp' || k === 'barra')) ? '@' + G : ''), JSON.stringify(v)); } catch (_) {} }
 function _anEhBarra_(nome) {
   const n = String(nome || '').toLowerCase();
   if (/barra fixa|paralela|halter|máquina|maquina|polia|cabo|graviton|puxada|crossover|elástico|elastico|kettle/.test(n)) return false;
@@ -15322,7 +15650,7 @@ function anilhaAbre(kg, nome) {
     + '<div class="an-l">Barra</div>'
     + '<div class="an-chips" id="anBarra">' + [20, 15, 10, 0].map(b => '<button type="button" data-b="' + b + '" onclick="anilhaBarra(' + b + ')">' + (b ? b + ' kg' : 'Sem barra') + '</button>').join('') + '</div>'
     + '<div id="anRes" class="an-res" aria-live="polite"></div>'
-    + '<div class="an-l">Anilhas que tem na tua academia (kg)</div>'
+    + '<div class="an-l">Anilhas que tem ' + (_acadG_() ? 'em ' + esc(_acadAtual_().nome) : 'na tua academia') + ' (kg)</div>'
     + '<div class="an-chips" id="anDisp">' + _AN_PLACAS.map(p => '<button type="button" data-p="' + p + '" onclick="anilhaDisp(' + p + ')">' + _anBr_(p) + '</button>').join('') + '</div>'
     + '<div class="vs-nota">A barra olímpica pesa 20 kg, a feminina 15 kg e a barra W ou curta uns 10 kg. No Smith o peso da barra muda de máquina pra máquina: marca "Sem barra".</div>'
     + '</div>';
@@ -16812,6 +17140,7 @@ function updateDayProgress() {
   try { _semCardRender(); } catch (_) {}
   try { _fdRender_(); } catch (_) {}   // v581
   try { _viagemBtnRefresh(); } catch (_) {}
+  try { _acadChipRefresh_(); } catch (_) {}   // v761
   try { _langBtnRefresh(); } catch (_) {}
   try { _celebBtnRefresh(); } catch (_) {}
   renderMuscleMap();
@@ -20403,6 +20732,7 @@ async function loadFromSheets(injectedText) {
     // Esforco-alvo (RIR): badge no topo + valor global pro Modo Focado mostrar do lado do esforco
     STUDENT_ESFORCO_ALVO = _parseEsforcoAlvo(rows);
     STUDENT_NAO_TROCAR = _parseNaoTrocar(rows);   // v538
+    try { STUDENT_ACADEMIAS_EQ = _parseAcademiasMeta(rows); _acadAplicaEquipe_(); _acadChipRefresh_(); } catch (_) {}   // v761: academias criadas pela equipe
     _corteClasseBody_();   // v517: manual e glossário trocam a frase do corte quando o alvo é limitado
     STUDENT_META_NOTAS = _parseMetaNotas(rows);   // v497: notas da montagem pro aluno (Como ler as tuas séries, etc.)
     _metaNotasRender();
@@ -33479,7 +33809,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v760';
+var APP_SHELL_V = 'metodo-gh-v761';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -41519,11 +41849,12 @@ function _teEmBloco(i) { const b = _teBlocoAt_(); return !b || (i >= b.ini && i 
 function _teBlocosBarra_() {
   if (!Array.isArray(trainerData)) return '';
   const bs = _teBlocos_(), at = _teBlocoAt_(), e = escTrainer;
-  if (!bs.length) return '<div class="te-blocos"><button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()" title="Pra aluno que treina em mais de um lugar: academia e casa, viagem">+ Outro treino (ex.: em casa)</button></div>';
+  const _acB = '<button type="button" class="te-bl-acao" onclick="teAcademias()" title="Academias do aluno: ele escolhe no app onde treina hoje e cada uma guarda os pesos dela">📍 Academias' + (_teAcadLinha_() >= 0 ? ' (' + String(trainerData[_teAcadLinha_()][2] || '').split(';').filter(x => x.trim()).length + ')' : '') + '</button>';   // v761
+  if (!bs.length) return '<div class="te-blocos"><button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()" title="Pra aluno que treina em mais de um lugar: academia e casa, viagem">+ Outro treino (ex.: em casa)</button>' + _acB + '</div>';
   return '<div class="te-blocos">' + bs.map((b, k) => '<button type="button" class="te-bl' + (at && b.ini === at.ini ? ' on' : '') + '" onclick="teBlocoVai(' + k + ')">' + e(b.nome) + '</button>').join('')
     + '<button type="button" class="te-bl-acao" onclick="teBlocoRenomeia()" title="Trocar o nome que o aluno vê na aba">✏️ Nome</button>'
     + '<button type="button" class="te-bl-acao" onclick="teBlocoApaga()" title="Apagar o treino aberto inteiro">🗑 Este treino</button>'
-    + '<button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()">+ Outro treino</button></div>';
+    + '<button type="button" class="te-bl-acao novo" onclick="teBlocoNovoAbre()">+ Outro treino</button>' + _acB + '</div>';
 }
 function teBlocoVai(k) {
   const b = _teBlocos_()[k]; if (!b) return;
@@ -41592,6 +41923,22 @@ function teBlocoApaga() {
   const resto = _teBlocos_();
   if (resto.length === 1 && resto[0].marc >= 0) trainerData.splice(resto[0].marc, 1);   // sobrou um só: volta a ser o treino normal, sem aba
   _teBlocoAtivo = null; _teExAberto = -1; renderTrainerEditor();
+}
+// v761 (GH 11/12, decisão 3a): a equipe cria as academias do aluno. Linha 'meta' do topo, col B "Academias", col C os nomes separados
+// por ponto e vírgula. O app junta na lista do aluno (📍 no topo do treino); cada academia guarda os pesos, as trocas e as anilhas dela.
+// Mesmo treino nas academias: o que muda é o peso. Treino DIFERENTE (casa sem aparelho) continua sendo "+ Outro treino".
+function _teAcadLinha_() { return Array.isArray(trainerData) ? trainerData.findIndex(r => String((r && r[0]) || '').trim().toLowerCase() === 'meta' && /^\s*academias?\s*$/i.test(String((r && r[1]) || ''))) : -1; }
+function teAcademias() {
+  if (!Array.isArray(trainerData)) return;
+  const i = _teAcadLinha_(), atual = i >= 0 ? String(trainerData[i][2] || '') : '';
+  const v = prompt('Academias deste aluno, separadas por ponto e vírgula (ex.: SMART FIT CENTRO; CONDOMÍNIO).\nNo app ele escolhe onde treina hoje e cada academia guarda os pesos dela. Nome com CASA, HOTEL ou VIAGEM já entra como lugar sem máquinas.\nApagar tudo = tira a linha.', atual);
+  if (v == null) return;
+  const nomes = String(v).split(/[;|\n]/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8).join('; ');
+  if (nomes === atual.trim()) return;
+  teSnapshot();
+  if (i >= 0) { if (nomes) trainerData[i][2] = nomes; else trainerData.splice(i, 1); }
+  else if (nomes) { let pos = trainerData.findIndex(r => _teEhDia_(r) || _teEhMarcador_(r)); if (pos < 0) pos = trainerData.length; trainerData.splice(pos, 0, ['meta', 'Academias', nomes, '', '', '', '', '']); }
+  renderTrainerEditor();
 }
 // Montar, Girar, template pronto e Copiar de outro aluno trocam o treino INTEIRO: com mais de um treino, trocam só o aberto.
 // Roda a ação numa cópia com o topo da aba + o treino aberto e devolve o resultado pro lugar dele, com os outros treinos intactos.
