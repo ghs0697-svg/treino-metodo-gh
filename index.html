@@ -9494,6 +9494,10 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       ✓ Chegou. Eu olho e mexo no que precisar no teu protocolo.<br>
       <span style="color:#aaa;font-size:11px;">Se a dor for forte, repentina ou piorar, não força: procura uma avaliação presencial.</span>
     </div>
+    <div id="dorFila" style="display:none;color:var(--fg);font-size:13px;font-weight:600;line-height:1.6;padding:8px 0;">
+      📶 Sem conexão agora. Teu aviso ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.<br>
+      <span style="color:#aaa;font-size:11px;font-weight:400;">Se a dor for forte, repentina ou piorar, não força: procura uma avaliação presencial.</span>
+    </div>
   </div>
 </div>
 
@@ -10124,6 +10128,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       </div>
     </div>
     <div id="ajusteSuccess" style="display:none;text-align:center;padding:30px 10px;">
+      <div id="ajusteOkRecebido">
       <div style="font-size:48px;margin-bottom:14px;">✅</div>
       <h4 style="color:var(--gold);margin:0 0 10px;">Pedido recebido!</h4>
       <p style="color:#ddd;font-size:13px;line-height:1.55;margin:0 0 12px;">
@@ -10132,6 +10137,14 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <p style="color:#888;font-size:11px;line-height:1.4;margin:0 0 18px;">
         Quando estiver pronto, dá um <b>Recarregar do servidor</b> no menu pra puxar a versão nova.
       </p>
+      </div>
+      <div id="ajusteOkFila" style="display:none;">
+      <div style="font-size:48px;margin-bottom:14px;">📶</div>
+      <h4 style="color:var(--gold);margin:0 0 10px;">Pedido guardado</h4>
+      <p style="color:#ddd;font-size:13px;line-height:1.55;margin:0 0 18px;">
+        Sem conexão agora. Teu pedido ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.
+      </p>
+      </div>
       <button class="te-btn" onclick="teHide('ajusteModal')" style="width:100%;">Fechar</button>
     </div>
   </div>
@@ -10922,7 +10935,7 @@ const I18N_EN = {
   'Pouco tempo': 'Short on time', 'Por que trocou?': 'Why did you swap?',
   'Não tem o aparelho': 'Machine not available', 'Estava ocupado': 'It was busy', 'Senti desconforto': 'It felt uncomfortable',
   'Ver todas as opções de troca': 'See every swap option', 'Pedir a troca pro Gabriel': 'Ask Gabriel for the swap',
-  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
+  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'Pedido guardado': 'Request saved', 'Sem conexão agora. Teu pedido ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': 'No connection right now. Your request is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', '📶 Sem conexão agora. Teu aviso ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': '📶 No connection right now. Your report is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', 'Sem conexão agora. O texto do teu pedido ficou guardado e sobe sozinho. Pra ir com as fotos, toca em Enviar de novo quando a internet voltar.': 'No connection right now. The text of your request is saved and will be sent on its own. To include the photos, tap Send again when you are back online.', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
   'Treinar no ritmo': 'Train to the tempo', 'Histórico de carga': 'Weight history',
   'Remover a última série': 'Remove the last set', 'Fechar': 'Close',
   'prescrito pelo Gabriel': 'prescribed by Gabriel', 'troca do mesmo grupo, com vídeo': 'swap from the same group, with video',
@@ -14265,7 +14278,7 @@ let _syncFlushRunning = false;
 // v545: recuo por tipo de fila. Se uma rodada inteira de um tipo falha (servidor fora, cota do Sheets), a próxima tentativa
 // daquele tipo espera 1, 2, 4... até 10 minutos, em vez de todo aparelho reenviar a fila inteira a cada 30 s.
 const _syncFalhas = {}, _syncProxTent = {};
-const _SYNC_TIPOS = ['carga', 'done', 'completion', 'esforco', 'nota_serie', 'nota_aluno', 'nota_aluno_del', 'treino_lembrete', 'troca', 'pulado', 'tempo_treino', 'meal', 'cardio_reg', 'dieta_sinal', 'ajuste_request', 'diario_treino', 'cardio_sessao', 'fechar_dia'];   // v571, v581 fechar_dia
+const _SYNC_TIPOS = ['carga', 'done', 'completion', 'esforco', 'nota_serie', 'nota_aluno', 'nota_aluno_del', 'treino_lembrete', 'troca', 'pulado', 'tempo_treino', 'meal', 'cardio_reg', 'dieta_sinal', 'ajuste_request', 'diario_treino', 'cardio_sessao', 'fechar_dia', 'erro_app'];   // v763: erro_app = rastro do pedido que ficou na fila   // v571, v581 fechar_dia
 async function flushSyncQueues() {
   if (_syncFlushRunning) return;
   if (typeof LOG_ENDPOINT === 'undefined') return;
@@ -14325,6 +14338,30 @@ async function flushSyncQueues() {
 // de treino, refeição, dia de dieta, cardio, "não rolou", pedido de ajuste pelo chat). Entra na fila ANTES de enviar e só
 // sai com a gravação confirmada pelo servidor; sem sinal, sobe sozinho depois. Devolve uma promessa: true = gravou agora.
 function _kFilaPadrao_(p) { return [p.type, p.plano || '', p.date || '', p.day != null ? p.day : '', p.refIdx != null ? p.refIdx : '', p.shared ? 1 : 0].join('|'); }
+// v763 (GH 11/12/2026, pedido da Ajustes diários: "todo pedido que o aluno faz no app tem que chegar"): o formulário de
+// ajuste e o "Sentindo dor?" enviavam direto, sem fila. Falhou (sem sinal, servidor fora): o aluno via o aviso, fechava
+// e o pedido se perdia sem rastro. Agora o TEXTO do pedido entra na mesma fila de reenvio do chat, com ReqId (o servidor
+// atualiza a mesma linha, não duplica), e a falha deixa uma linha na ERROS_APP assim que houver sinal. Foto não entra na
+// fila (não cabe no aparelho): o pedido sobe com a anotação de que as fotos não foram.
+function _ajNovoReqId_() { return 'aj_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function _ajKFila_(p) { return (p && p.reqId) || String(p && p.ts); }
+function _ajGuardaFila_(pl, onde, err) {
+  let guardou = false;
+  try {
+    const p = Object.assign({}, pl, { fotos: [], ts: new Date().toISOString() });
+    _syncQueuePush('ajuste_request', p, _ajKFila_);
+    guardou = _syncQueueGet('ajuste_request').some(x => _ajKFila_(x) === _ajKFila_(p));
+  } catch (_) {}
+  try {
+    const motivo = String((err && err.message) || err || 'sem resposta').slice(0, 90);
+    _enviaComFila_('erro_app', { type: 'erro_app', sheetId: SHEET_ID, v: String(window.GH_APP_V || (typeof APP_SHELL_V !== 'undefined' ? APP_SHELL_V : '')),
+      msg: 'pedido de ajuste não gravou na hora (' + motivo + '): ' + (guardou ? 'ficou na fila do aparelho e sobe sozinho' : 'NÃO coube na fila do aparelho'),
+      onde: 'ajuste_request · ' + onde + ' · ' + String((pl && pl.reqId) || ''), stack: String((pl && pl.contexto) || '').slice(0, 120),
+      ua: String(navigator.userAgent || '').slice(0, 140), vivo: true }, p => String(p.ts));
+  } catch (_) {}
+  try { setTimeout(() => { try { flushSyncQueues(); } catch (_) {} }, 22000); } catch (_) {}
+  return guardou;
+}
 function _enviaComFila_(kind, payload, keyFn) {
   try {
     if (!SHEET_ID || typeof LOG_ENDPOINT === 'undefined') return Promise.resolve(false);
@@ -14762,6 +14799,7 @@ function openDor(di, key) {
   document.getElementById('dorObs').value = '';
   document.getElementById('dorForm').style.display = '';
   document.getElementById('dorOk').style.display = 'none';
+  document.getElementById('dorFila').style.display = 'none';
   const b = document.getElementById('dorEnviarBtn');
   b.disabled = false; b.textContent = 'Enviar pra equipe';
   teShow('dorModal');
@@ -14788,29 +14826,37 @@ async function enviarDor() {
     'Intensidade: ' + s.intensidade + '\n' +
     'Quando dói: ' + (s.quando || 'não informado') +
     (obs ? '\nObs do aluno: ' + obs : '');
+  // v763: com ReqId (reenvio atualiza a mesma linha) e, se não gravar agora, fica na fila e sobe sozinho
+  const _plDor = {
+    type: 'ajuste_request',
+    sheetId: SHEET_ID,
+    studentName: (document.getElementById('infoNome')?.textContent || '').trim(),
+    contexto: 'DOR · ' + (_dorCtx.nome || 'treino'),
+    pedido: pedido,
+    fotos: [],
+    reqId: _ajNovoReqId_()
+  };
   try {
     const resp = await fetch(LOG_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        type: 'ajuste_request',
-        sheetId: SHEET_ID,
-        studentName: (document.getElementById('infoNome')?.textContent || '').trim(),
-        contexto: 'DOR · ' + (_dorCtx.nome || 'treino'),
-        pedido: pedido,
-        fotos: [],
-        reqId: ''
-      }),
+      body: JSON.stringify(_plDor),
       redirect: 'follow'
     });
     const j = await resp.json().catch(() => ({}));
-    if (!j || !j.success) throw new Error((j && j.error) || 'erro');
+    if (!j || !j.success) throw new Error((j && j.error) || ('resposta ' + resp.status));
     document.getElementById('dorForm').style.display = 'none';
     document.getElementById('dorOk').style.display = '';
     setTimeout(() => teHide('dorModal'), 3500);
   } catch (e) {
-    _ghToast('Não consegui enviar agora. Confere a internet e tenta de novo.', 6000);
-    b.disabled = false; b.textContent = 'Enviar pra equipe';
+    if (_ajGuardaFila_(_plDor, 'dor', e)) {
+      document.getElementById('dorForm').style.display = 'none';
+      document.getElementById('dorFila').style.display = '';
+      setTimeout(() => teHide('dorModal'), 6500);
+    } else {
+      _ghToast('Não consegui enviar agora. Confere a internet e tenta de novo.', 6000);
+      b.disabled = false; b.textContent = 'Enviar pra equipe';
+    }
   }
 }
 
@@ -25119,35 +25165,45 @@ async function submitAjuste() {
     if (_fotosFalha && !confirm(_fotosFalha + (_fotosFalha === 1 ? ' foto não pôde ser lida' : ' fotos não puderam ser lidas') + ' (formato que não abre aqui; um print da foto resolve). Enviar o pedido sem ' + (_fotosFalha === 1 ? 'ela' : 'elas') + '?')) { btn.disabled = false; btn.textContent = 'Enviar pedido'; return; }
     btn.textContent = 'Enviando...';
   }
+  // v763: todo envio tem ReqId (o do chat, ou um novo que vale até o modal abrir de novo): tentar outra vez ou subir pela
+  // fila atualiza a MESMA linha. Falhou: o texto fica na fila e sobe sozinho; com foto, o formulário fica aberto pra tentar
+  // de novo com elas (e se o aluno fechar, o texto sobe com a anotação de que as fotos não foram).
+  if (!_ajusteReqId) _ajusteReqId = _ajNovoReqId_();
+  // o mesmo pedido já está na fila (tentativa anterior, ou o registro do chat sem sinal)? A fila espera este envio terminar,
+  // pra não subir o texto velho por cima do que vai agora com as fotos
+  try { const _naFila = _syncQueueGet('ajuste_request').find(x => _ajKFila_(x) === _ajusteReqId); if (_naFila) { _naFila.ts = new Date(Date.now() + 80000).toISOString(); _syncQueuePush('ajuste_request', _naFila, _ajKFila_); } } catch (_) {}
+  const _plAj = { type: 'ajuste_request', sheetId: SHEET_ID, studentName: studentName, contexto: contexto, pedido: texto, fotos: fotos, reqId: _ajusteReqId };
+  const _ajMostra = fila => {
+    document.getElementById('ajusteForm').style.display = 'none';
+    document.getElementById('ajusteSuccess').style.display = '';
+    document.getElementById('ajusteOkRecebido').style.display = fila ? 'none' : '';
+    document.getElementById('ajusteOkFila').style.display = fila ? '' : 'none';
+  };
+  const _ajFalhou = (motivo, aviso) => {
+    const nF = fotos.length;
+    const guardou = _ajGuardaFila_(Object.assign({}, _plAj, nF ? { pedido: (texto + '\n(O aluno anexou ' + nF + (nF === 1 ? ' foto que não subiu' : ' fotos que não subiram') + ': sem conexão na hora do envio.)').slice(0, 2000) } : {}), 'formulario', motivo);
+    if (guardou && !nF) { _ajMostra(true); dismissAjusteBanner(); return; }
+    _ghToast(guardou ? 'Sem conexão agora. O texto do teu pedido ficou guardado e sobe sozinho. Pra ir com as fotos, toca em Enviar de novo quando a internet voltar.' : aviso, guardou ? 9000 : 6000);
+    btn.disabled = false;
+    btn.textContent = 'Enviar pedido';
+  };
   try {
     const _acAj = new AbortController(); setTimeout(() => { try { _acAj.abort(); } catch (_) {} }, 90000);   // v592: 90 s (pedido pode levar fotos); o pedido de dor, sem foto, fica no teto geral de 60 s
     const resp = await fetch(LOG_ENDPOINT, {
       method: 'POST', signal: _acAj.signal,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        type: 'ajuste_request',
-        sheetId: SHEET_ID,
-        studentName: studentName,
-        contexto: contexto,
-        pedido: texto,
-        fotos: fotos,
-        reqId: _ajusteReqId || '' // se veio do chat (já auto-registrado), atualiza a mesma linha
-      })
+      body: JSON.stringify(_plAj)
     });
     const result = await resp.json().catch(() => ({}));
     if (result.success) {
-      document.getElementById('ajusteForm').style.display = 'none';
-      document.getElementById('ajusteSuccess').style.display = '';
+      try { _syncQueueDrop('ajuste_request', _plAj, _ajKFila_); } catch (_) {}   // o texto que tinha ficado na fila numa tentativa anterior já foi junto
+      _ajMostra(false);
       dismissAjusteBanner(); // já usou a função — esconde o banner por 30 dias
     } else {
-      _ghToast('Não consegui enviar agora. Tenta de novo em 1 minuto.', 6000);
-      btn.disabled = false;
-      btn.textContent = 'Enviar pedido';
+      _ajFalhou(result.error || ('resposta ' + resp.status), 'Não consegui enviar agora. Tenta de novo em 1 minuto.');
     }
   } catch (err) {
-    _ghToast('Sem conexão agora. Confere a internet e tenta de novo.', 6000);
-    btn.disabled = false;
-    btn.textContent = 'Enviar pedido';
+    _ajFalhou(err, 'Sem conexão agora. Confere a internet e tenta de novo.');
   }
 }
 
@@ -33908,7 +33964,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v762';
+var APP_SHELL_V = 'metodo-gh-v763';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
