@@ -10935,7 +10935,7 @@ const I18N_EN = {
   'Pouco tempo': 'Short on time', 'Por que trocou?': 'Why did you swap?',
   'Não tem o aparelho': 'Machine not available', 'Estava ocupado': 'It was busy', 'Senti desconforto': 'It felt uncomfortable',
   'Ver todas as opções de troca': 'See every swap option', 'Pedir a troca pro Gabriel': 'Ask Gabriel for the swap',
-  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'Pedido guardado': 'Request saved', 'Sem conexão agora. Teu pedido ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': 'No connection right now. Your request is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', '📶 Sem conexão agora. Teu aviso ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': '📶 No connection right now. Your report is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', 'Sem conexão agora. O texto do teu pedido ficou guardado e sobe sozinho. Pra ir com as fotos, toca em Enviar de novo quando a internet voltar.': 'No connection right now. The text of your request is saved and will be sent on its own. To include the photos, tap Send again when you are back online.', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
+  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'Pedido guardado': 'Request saved', '📌 Também anotei o que tu contou pra equipe olhar no teu protocolo. Não precisa pedir ajuste de novo.': "📌 I also noted what you told me so the team can check your plan. No need to request an adjustment again.", 'Sem conexão agora. Teu pedido ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': 'No connection right now. Your request is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', '📶 Sem conexão agora. Teu aviso ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': '📶 No connection right now. Your report is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', 'Sem conexão agora. O texto do teu pedido ficou guardado e sobe sozinho. Pra ir com as fotos, toca em Enviar de novo quando a internet voltar.': 'No connection right now. The text of your request is saved and will be sent on its own. To include the photos, tap Send again when you are back online.', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
   'Treinar no ritmo': 'Train to the tempo', 'Histórico de carga': 'Weight history',
   'Remover a última série': 'Remove the last set', 'Fechar': 'Close',
   'prescrito pelo Gabriel': 'prescribed by Gabriel', 'troca do mesmo grupo, com vídeo': 'swap from the same group, with video',
@@ -24523,6 +24523,35 @@ function _chatGuessContexto(t) {
   if (/exerc|treino|s[eé]rie|repeti|carga|agacha|supino|rosca|flexora|\bleg\b|puxada|remada|panturr|ombro|peito|costas|b[ií]ceps|tr[ií]ceps|gl[uú]teo|cardio|aquecimento|abdominal|cadeira|crucifixo/.test(s)) return 'TREINO';
   return 'OUTRO';
 }
+// v764 (GH 12/12): dor ou lesão que o aluno escreve no chat e o assistente manda pro suporte TAMBÉM vira linha na
+// AJUSTES_PEDIDOS (contexto "DOR · chat"), pra equipe de ajustes enxergar sem depender de o aluno ir pro whats. Antes só
+// aparecia o botão do suporte e nada entrava na fila. Tarja preta segue fora (regra #564). O que ele escrever em seguida
+// na mesma conversa (30 min, até 6 mensagens) entra na MESMA linha: mesmo ReqId, o servidor atualiza enquanto estiver pending.
+let _chatDorPend = null;   // { reqId, ts, partes: [] }
+function _chatEhDor_(t) {
+  const s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  return /\b(dor|dores|doi|doem|doeu|doia|doendo|dolorid[oa]s?|lesao|lesoes|lesion\w*|machuqu\w*|machucad\w*|machucou|tendinite|bursite|hernia|distens\w*|estirament\w*|entorse|torci|torcao|fisgad\w*|inflamad\w*|inflamacao|inchad\w*|inchaco|inchou|formigament\w*|dormencia|rompi|rompeu|rompiment\w*|ruptura|fratur\w*|luxa\w*)\b/.test(s);
+}
+function _chatDorSuporte_(text) {
+  try {
+    const t = String(text || '').trim();
+    if (!t || _isTarjaPreta(t)) return false;
+    const agora = Date.now();
+    const viva = !!(_chatDorPend && agora - _chatDorPend.ts < 30 * 60000);
+    if (!viva && !_chatEhDor_(t)) return false;
+    if (!viva) _chatDorPend = { reqId: _ajNovoReqId_(), ts: agora, partes: [] };
+    else if (_chatDorPend.partes.length >= 6 || _chatDorPend.partes.indexOf(t) >= 0) return false;
+    _chatDorPend.partes.push(t); _chatDorPend.ts = agora;
+    _chatRegisterAjusteAuto(_chatDorPend.partes.join('\n').slice(0, 2000), _chatDorPend.reqId, 'DOR · chat');
+    if (!viva) {
+      const av = '📌 Também anotei o que tu contou pra equipe olhar no teu protocolo. Não precisa pedir ajuste de novo.';
+      const b = document.getElementById('chatMsgs');
+      if (b && _chatMode !== 'suporte') { b.appendChild(_chatBubble('assistant', av)); _chatScrollBottom(); }
+      _chatHistory.push({ role: 'assistant', content: av });
+    }
+    return true;
+  } catch (_) { return false; }
+}
 function _chatRegisterAjusteAuto(pedido, reqId, contexto) {
   // v545: vai pela fila de reenvio e devolve se gravou AGORA. Era dispara-e-esquece: com sinal ruim o app dizia "Anotado!"
   // e nada entrava na fila da equipe. O reqId torna o reenvio seguro (o servidor atualiza a mesma linha, não duplica).
@@ -24964,7 +24993,7 @@ async function sendChat() {
       _chatLogConversa(text, respA, 'resposta');
     } else if (tipoA === 'pro_suporte') {
       if (respA) { box.appendChild(_chatBubble('assistant', respA)); _chatHistory.push({ role: 'assistant', content: respA }); }
-      _chatAddSupportCta(); _chatSaveHistory(); _chatScrollBottom();
+      _chatAddSupportCta(); _chatDorSuporte_(text); _chatSaveHistory(); _chatScrollBottom();
       _chatLogConversa(text, respA || '(pro_suporte)', 'pro_suporte');
     } else {
       // pro_gh, ou 'resposta' sem texto, ou erro → registro determinístico (comportamento de sempre)
@@ -25006,8 +25035,9 @@ async function sendChat() {
     // MODO DÚVIDA: o bot responde. Se ele achar que é ajuste (pro_gh), NÃO auto-registra —
     // avisa que não foi marcado como ajuste e oferece registrar com 1 toque (a decisão fica
     // com o aluno, mas o palpite do bot continua valendo). pro_suporte → WhatsApp.
+    if (_naAbaSup && j.tipo === 'pro_suporte') _chatDorSuporte_(text);   // v764: mesmo com ele na aba Suporte, a dor entra na fila da equipe
     if (_naAbaSup) { if (j.tipo === 'pro_gh') { try { const u = [..._chatHistory].reverse().find(m => m.role === 'user' && m.content === text); if (u) u.proGh = true; } catch (_) {} } }
-    else if (j.tipo === 'pro_suporte') _chatAddSupportCta();
+    else if (j.tipo === 'pro_suporte') { _chatAddSupportCta(); _chatDorSuporte_(text); }
     else if (j.tipo === 'pro_gh') { try { const u = [..._chatHistory].reverse().find(m => m.role === 'user' && m.content === text); if (u) u.proGh = true; _chatSaveHistory(); } catch (_) {} _chatAddAjusteNudge(text); }   // v534: marca pra entrar no registro
     _chatSaveHistory();
     _chatScrollBottom();
@@ -33964,7 +33994,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v763';
+var APP_SHELL_V = 'metodo-gh-v764';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
