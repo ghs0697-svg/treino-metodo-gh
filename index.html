@@ -7395,6 +7395,81 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
   .hist-troca-bs button { font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; min-height: 34px; border-radius: 999px; border: 1px solid rgba(212,175,106,.45); background: transparent; color: var(--gold, #D4AF6A); cursor: pointer; }
   html[data-theme="light"] .hist-troca { background: rgba(167,126,42,.07); color: var(--fg-2); }
   html[data-theme="light"] .hist-troca b, html[data-theme="light"] .hist-troca-bs button { color: #8a6410; border-color: rgba(138,100,16,.4); }
+  /* ══ v762 (GH 11/12/2026: "as opções de troca tão meio apagadas, fica confuso o que é exercício e o que não é, melhora os
+     botões de ritmo e tal"). Folha de trocar: cada exercício é um cartão com a miniatura do vídeo e botão dourado; motivo e
+     máquina são blocos com título. Fileira do cartão: ícone maior, nome legível. Só desenho, nada do que salva mudou. ══ */
+  :root { --sp2-ouro: linear-gradient(135deg, #E6C76A, #B8913F); --sp2-ouro-linha: rgba(221, 182, 92, .50); --sp2-linha: rgba(150, 142, 124, .42); }
+  :root[data-theme="light"] { --sp2-ouro-linha: rgba(167, 126, 42, .50); --sp2-linha: rgba(90, 80, 60, .30); }
+  .sub-picker-card.sp2 { padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); max-height: calc(88vh / var(--fz, 1)); }
+  .sp2-grab { width: 40px; height: 4px; border-radius: 99px; background: var(--fg-3, #7a766d); opacity: .5; margin: 2px auto 10px; flex: none; }
+  .sp2-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+  .sp2 .sub-picker-title { font-size: 20px; font-weight: 800; letter-spacing: -.2px; margin: 0; color: var(--fg, #f4f2ec); }
+  html .sp2 button.sp2-x { width: 34px; height: 34px; min-height: 0; flex: none; padding: 0 0 2px; border-radius: 50%; border: 1px solid var(--glass-line); background: var(--glass-2); color: var(--fg-2); font-size: 22px; font-weight: 400; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+  .sp2 .sub-picker-orig:empty { display: none; }
+  .sp2 .sub-opt { gap: 12px; padding: 10px 12px 10px 10px; margin-bottom: 8px; border-radius: 16px; min-height: 76px; box-sizing: border-box; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .sp2-th { position: relative; width: 56px; height: 56px; flex: none; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--glass-2, rgba(255,255,255,.1)); border: 1px solid var(--glass-line, rgba(255,255,255,.1)); color: var(--fg-3, #7a766d); }
+  .sp2-th .sp2-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sp2-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+  .sp2 .sub-opt-name { flex: none; color: var(--fg, #f4f2ec); overflow-wrap: anywhere; }
+  .sp2-lbl { font-size: 10px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: var(--fg-3, #7a766d); line-height: 1.2; }
+  .sp2-musc { font-size: 12px; font-weight: 600; color: var(--fg-3, #7a766d); line-height: 1.2; }
+  /* o exercício de agora: contexto, sem cara de botão */
+  html .sp2 .sub-opt-now { min-height: 0; padding: 8px 12px 8px 8px; background: var(--gold-soft, rgba(221,182,92,.10)); border: 1px solid var(--sp2-ouro-linha); cursor: default; margin-bottom: 0; }
+  .sp2 .sub-opt-now .sp2-th { width: 46px; height: 46px; border-radius: 10px; }
+  .sp2 .sub-opt-now .sp2-lbl { color: var(--gold); }
+  /* opção que dá pra escolher: cartão cheio, borda dourada, botão dourado */
+  html .sp2 button.sp2-opt { background: var(--glass-2); border: 1.5px solid var(--sp2-ouro-linha); color: var(--fg); box-shadow: 0 3px 12px rgba(0, 0, 0, .12); -webkit-tap-highlight-color: transparent; transition: transform .08s ease; }
+  html .sp2 button.sp2-opt:active { transform: scale(.985); }
+  .sp2 .sub-opt-go { flex: none; font-size: 13px; font-weight: 800; text-transform: capitalize; padding: 10px 14px; border-radius: 999px; border: 0; color: #1A1405; background: var(--sp2-ouro); box-shadow: 0 2px 8px rgba(184, 145, 63, .35); white-space: nowrap; }
+  .sp2 .sub-opt-go.sp2-go2 { background: transparent; color: var(--gold); border: 1.5px solid var(--sp2-ouro-linha); box-shadow: none; padding: 8.5px 14px; }
+  html .sp2 button.sub-opt-volta { border: 1.5px solid var(--sp2-linha); box-shadow: none; }
+  /* opção que já está no treino do dia: aparece, sem toque */
+  html .sp2 .sub-opt-nodia { opacity: .6; background: transparent; border: 1px dashed var(--sp2-linha); cursor: default; }
+  .sp2 .sub-opt-nodia .sub-opt-name { text-decoration: none; }
+  .sp2 .sub-opt-nodia .sub-opt-tag { border: 0; padding: 0; border-radius: 0; font-size: 12px; font-weight: 600; color: var(--fg-3); }
+  .sp2 .sub-opt-nodia .sp2-th { filter: grayscale(1); }
+  /* motivo: pergunta com chips pequenos, não se confunde com exercício */
+  .sp2-mot { margin: 16px 2px 0; }
+  .sp2-mot-q { font-size: 14px; font-weight: 700; color: var(--fg, #f4f2ec); }
+  .sp2-mot-s { font-size: 12px; color: var(--fg-3, #7a766d); margin: 2px 0 9px; line-height: 1.4; }
+  .sp2-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  html .sp2-chips .esf-chip { flex: 0 1 auto; min-height: 36px; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: transparent; border: 1px solid var(--sp2-linha); color: var(--fg-2); }
+  html .sp2-chips .esf-chip.sel { background: var(--sp2-ouro); color: #1A1405; border-color: #C9A24B; }
+  /* título de bloco */
+  .sp2-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 18px 2px 9px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); line-height: 1.3; }
+  .sp2-sec small { flex: none; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-3, #7a766d); }
+  .sp2 .sub-aviso { border-radius: 14px; font-size: 13px; }
+  html .sp2 button.sp2-pedir { justify-content: center; gap: 9px; min-height: 52px; padding: 12px 14px; color: var(--gold); background: transparent; border: 1.5px solid var(--sp2-ouro-linha); font-size: 14.5px; font-weight: 700; text-align: center; }
+  html .sp2 .sub-picker-close { margin-top: 10px; border-color: transparent; background: transparent; color: var(--fg-3); font-weight: 600; }
+  /* outra máquina: bloco próprio, com a escolhida preenchida */
+  html .acad-maq { margin: 14px 0 2px; padding: 16px 0 0; border: 0; border-top: 1px solid var(--glass-line, rgba(255,255,255,.1)); border-radius: 0; }
+  html .acad-maq .sp2-sec.acad-maq-t { margin: 0 2px 3px; font-size: 11px; font-weight: 800; color: var(--gold); }
+  html .acad-maq .acad-maq-s { font-size: 12px; color: var(--fg-3, #8d8579); line-height: 1.45; margin: 0 2px 10px; }
+  html .acad-maq-bs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--glass, rgba(255,255,255,.06)); border: 1px solid var(--glass-line, rgba(255,255,255,.1)); }
+  html .acad-maq-bs .acad-mq { flex: 1 1 30%; min-width: 76px; min-height: 42px; padding: 9px 4px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--fg-2, #c8c1b4); font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; }
+  html .acad-maq-bs .acad-mq.on { background: var(--sp2-ouro); color: #1A1405; border-color: #C9A24B; box-shadow: 0 2px 8px rgba(184, 145, 63, .30); }
+  /* a mesma folha quando o exercício não tem troca no app */
+  .rs-menu-sheet.sp2-fb { padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+  .sp2-fb .sp2-head { margin-bottom: 2px; }
+  .sp2-fb .sub-opt { margin-bottom: 0; }
+  .sp2-fb .sp2-fb-txt { font-size: 13.5px; line-height: 1.55; color: var(--fg-2, #a9a49b); padding: 2px; }
+  .sp2-fb .sp2-fb-txt b { color: var(--fg, #f1ede4); }
+  .sp2-fb .acad-maq { margin-top: 4px; }
+  /* menu ··· do exercício */
+  .rs-menu-sheet.ex-mais-sheet { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .ex-mais-sheet .sp2-grab { margin-bottom: 4px; }
+  .ex-mais-tit { font-size: 16px; font-weight: 800; color: var(--fg, #f1ede4); padding: 0 6px 4px; line-height: 1.25; }
+  html .ex-mais-sheet button:not(.rs-menu-cancel) { display: flex; align-items: center; gap: 13px; text-align: left; padding: 14px 16px; font-weight: 600; }
+  .ex-mais-sheet button svg { flex: none; color: var(--gold); }
+  /* fileira de botões do cartão aberto */
+  body:not(.modo-simples) .ex-actions { gap: 6px; }
+  body:not(.modo-simples) .ex-actions .ex-action-btn { min-width: 0; min-height: 58px; padding: 9px 2px 8px; gap: 6px; border-radius: 14px; justify-content: center; background: var(--glass-2); border-color: var(--sp2-linha); }
+  body:not(.modo-simples) .ex-actions .ex-action-btn svg { width: 22px; height: 22px; vertical-align: 0 !important; display: block; }
+  body:not(.modo-simples) .ex-actions .ex-action-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: capitalize; color: var(--fg-2); }
+  body:not(.modo-simples) .ex-actions .ex-action-btn.ex-troca-btn.on .ex-action-lbl { color: #1A1405; }
+  @media (max-width: 379px) { body:not(.modo-simples) .ex-actions .ex-action-lbl { font-size: 10.5px; } }
+  @media (max-width: 345px) { body:not(.modo-simples) .ex-actions { gap: 4px; } body:not(.modo-simples) .ex-actions .ex-action-lbl { font-size: 10px; }
+    .sp2 .sub-opt { gap: 10px; } .sp2-th { width: 46px; height: 46px; } .sp2 .sub-opt-go { padding: 9px 11px; font-size: 12.5px; } html .acad-maq-bs .acad-mq { white-space: normal; } }
 </style>
 <div id="painelGate" style="display:none;position:fixed;inset:0;z-index:99999;background:#0D0D0D;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center;">
   <div style="font-family:'Cinzel',serif;font-size:34px;letter-spacing:6px;color:var(--gold);font-weight:700;">MÉTODO<svg class="gh-mono" role="img" aria-label="GH"><use href="#ghMono"/></svg></div>
@@ -7821,14 +7896,10 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 
 <!-- ══ TIMER OVERLAY ══ -->
 <div class="sub-picker-overlay" id="subPickerOverlay" onclick="if(event.target===this)closeSubPicker()">
-  <div class="sub-picker-card">
-    <div class="sub-picker-title">Trocar exercício</div>
+  <div class="sub-picker-card sp2">
+    <div class="sp2-grab" aria-hidden="true"></div>
+    <div class="sp2-head"><div class="sub-picker-title">Trocar exercício</div><button type="button" class="sp2-x" onclick="closeSubPicker()" aria-label="Fechar">&times;</button></div>
     <div class="sub-picker-orig" id="subPickerOrig"></div>
-    <div style="color:#8d8579;font-size:11px;margin:8px 0 4px;">Por que a troca? (ajuda o GH a ajustar teu protocolo)</div>
-    <div id="subMotivoChips" style="display:flex;gap:6px;margin-bottom:10px;">
-      <button type="button" class="esf-chip" data-m="sem_aparelho" onclick="_subSetMotivo(this)">Não tem o aparelho</button>
-      <button type="button" class="esf-chip" data-m="desconforto" onclick="_subSetMotivo(this)">Sinto desconforto</button>
-    </div>
     <div id="subPickerList"></div>
     <button class="sub-picker-close" onclick="closeSubPicker()">Fechar</button>
   </div>
@@ -10851,7 +10922,7 @@ const I18N_EN = {
   'Pouco tempo': 'Short on time', 'Por que trocou?': 'Why did you swap?',
   'Não tem o aparelho': 'Machine not available', 'Estava ocupado': 'It was busy', 'Senti desconforto': 'It felt uncomfortable',
   'Ver todas as opções de troca': 'See every swap option', 'Pedir a troca pro Gabriel': 'Ask Gabriel for the swap',
-  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'já no treino de hoje': 'already in today\'s workout',
+  'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
   'Treinar no ritmo': 'Train to the tempo', 'Histórico de carga': 'Weight history',
   'Remover a última série': 'Remove the last set', 'Fechar': 'Close',
   'prescrito pelo Gabriel': 'prescribed by Gabriel', 'troca do mesmo grupo, com vídeo': 'swap from the same group, with video',
@@ -10998,6 +11069,7 @@ Object.assign(I18N_EN, {
 const I18N_RX = [
   [/^Em cinza, a última vez que tu fez este exercício( \(.+\))?$/, 'In gray, the last time you did this exercise$1'],
   [/^\u00b7 (\d+) opções$/, '\u00b7 $1 options'], [/^\u00b7 1 opção$/, '\u00b7 1 option'],
+  [/^(\d+) opções$/, '$1 options'], [/^1 opção$/, '1 option'],
   [/^Ir pra Semana (\d+) →$/, 'Go to Week $1 →'], [/^Tamanho da letra: (.+)$/, 'Text size: $1'],
   [/^Dia (\d+) de (\d+) · Semana (\d+)$/, 'Day $1 of $2 · Week $3'],
   [/^▶\s*Iniciar treino$/, '▶ Start workout'],
@@ -11885,7 +11957,7 @@ function _acadMaqHtml_(di, ei) {
     const max = Math.max(3, M + 1 > 9 ? 9 : M + 1);
     let b = '';
     for (let n = 1; n <= max; n++) { const on = (n === 1 ? !M : M === n); b += '<button type="button" class="acad-mq' + (on ? ' on' : '') + '" onclick="acadMaqEscolhe(' + di + ',' + ei + ',' + n + ')">' + (on ? '✓ ' : '') + (n === 1 ? 'A de sempre' : 'Máquina ' + n) + '</button>'; }
-    return '<div class="acad-maq"><div class="acad-maq-t">Mesmo exercício, outra máquina' + (G ? ' (em ' + _h(_acadNomeDe_(G)) + ')' : '') + '</div><div class="acad-maq-s">Cada máquina guarda o peso dela. Usa quando a de sempre está ocupada ou é diferente.</div><div class="acad-maq-bs">' + b + '</div></div>';
+    return '<div class="acad-maq"><div class="sp2-sec acad-maq-t"><span>Mesmo exercício, outra máquina' + (G ? ' (em ' + _h(_acadNomeDe_(G)) + ')' : '') + '</span></div><div class="acad-maq-s">Cada máquina guarda o peso dela. Usa quando a de sempre está ocupada ou é diferente.</div><div class="acad-maq-bs">' + b + '</div></div>';
   } catch (_) { return ''; }
 }
 function acadMaqEscolhe(di, ei, n) {
@@ -12313,20 +12385,24 @@ function exMaisMenu(di, ei) {
     const sheet = document.createElement('div');
     sheet.className = 'rs-menu-sheet';
     const fecha = () => m.remove();
-    const add = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = () => { fecha(); try { fn(); } catch (_) {} }; sheet.appendChild(b); };
+    sheet.className = 'rs-menu-sheet ex-mais-sheet';   // v762: ícone em cada linha, alinhado à esquerda
+    try { const g = document.createElement('div'); g.className = 'sp2-grab'; g.setAttribute('aria-hidden', 'true'); sheet.appendChild(g); const t = document.createElement('div'); t.className = 'ex-mais-tit'; t.textContent = (act && act.name) || base.name; sheet.appendChild(t); } catch (_) {}
+    const _ic = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const _IC = { troca: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>', mais: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', menos: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', pula: '<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>', video: '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>', salva: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>', anilha: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>' };
+    const add = (txt, fn, ic) => { const b = document.createElement('button'); b.type = 'button'; if (ic && _IC[ic]) { b.innerHTML = _ic(_IC[ic]); const sp = document.createElement('span'); sp.textContent = txt; b.appendChild(sp); } else b.textContent = txt; b.onclick = () => { fecha(); try { fn(); } catch (_) {} }; sheet.appendChild(b); };
     const alts = (!ex.biset && !ex.warmup) ? _alternativasNoDia(di, ei) : null;
-    if (!ex.biset && !ex.warmup) add(alts ? 'Ver todas as opções de troca' : 'Pedir a troca pro Gabriel', () => alts ? openSubPicker(di, ei) : openSubFallback(di, ei));
+    if (!ex.biset && !ex.warmup) add(alts ? 'Ver todas as opções de troca' : 'Pedir a troca pro Gabriel', () => alts ? openSubPicker(di, ei) : openSubFallback(di, ei), 'troca');
     if (!ex.warmup) {
       // v544: conta pela grade salva completada até o prescrito (é o que está na tela). Antes o menu contava só o que estava
       // salvo e mandava remover por esse índice: em "4 séries com 3 feitas", o 2º toque apagava a 3ª série, COM dado.
       const _nLin = _setsBase(di, eiS).length;
-      if (_nLin < 12 && _nLin < _serieCountPresc(ex) + 2) add('Adicionar uma série', () => addSet(di, eiS));   // v617: até 2 extras   // v523: o aluno abre série quando precisar (GH 25/09)
-      if (_nLin > _serieCountPresc(ex)) add('Remover a última série', () => removeSet(di, eiS, _setsBase(di, eiS).length - 1));   // só sai a série a mais; a prescrita fica
+      if (_nLin < 12 && _nLin < _serieCountPresc(ex) + 2) add('Adicionar uma série', () => addSet(di, eiS), 'mais');   // v617: até 2 extras   // v523: o aluno abre série quando precisar (GH 25/09)
+      if (_nLin > _serieCountPresc(ex)) add('Remover a última série', () => removeSet(di, eiS, _setsBase(di, eiS).length - 1), 'menos');   // só sai a série a mais; a prescrita fica
     }
-    if (!ex.warmup && !ex.biset) add(isSkipped(di, ei) ? 'Desfazer "não consegui fazer"' : 'Não consegui fazer', () => onSkipExercise(di, ei));
-    if (!ex.warmup) add('Vídeo pro GH corrigir', () => { const a = document.querySelector('#exerciseContainer .ex-vid-pill[data-di="' + di + '"][data-ei="' + eiS + '"]'); if (a) a.click(); });   // v609c: a pill saiu da vista do cartão, a ação é a mesma
-    if (!ex.warmup) add('Salvar agora', () => saveSetsManual(di, eiS, null));   // v609c: o botão salvar saiu do cartão (salva sozinho)
-    try { const _nm = (act && act.name) || base.name; if (!ex.warmup && _anEhBarra_(_nm)) add('Calculadora de anilhas', () => anilhaAbre(_anKgDoEx_(di, eiS), _nm)); } catch (_) {}   // v739
+    if (!ex.warmup && !ex.biset) add(isSkipped(di, ei) ? 'Desfazer "não consegui fazer"' : 'Não consegui fazer', () => onSkipExercise(di, ei), 'pula');
+    if (!ex.warmup) add('Vídeo pro GH corrigir', () => { const a = document.querySelector('#exerciseContainer .ex-vid-pill[data-di="' + di + '"][data-ei="' + eiS + '"]'); if (a) a.click(); }, 'video');   // v609c: a pill saiu da vista do cartão, a ação é a mesma
+    if (!ex.warmup) add('Salvar agora', () => saveSetsManual(di, eiS, null), 'salva');   // v609c: o botão salvar saiu do cartão (salva sozinho)
+    try { const _nm = (act && act.name) || base.name; if (!ex.warmup && _anEhBarra_(_nm)) add('Calculadora de anilhas', () => anilhaAbre(_anKgDoEx_(di, eiS), _nm), 'anilha'); } catch (_) {}   // v739
     const c = document.createElement('button'); c.type = 'button'; c.className = 'rs-menu-cancel'; c.textContent = 'Fechar'; c.onclick = fecha;
     sheet.appendChild(c);
     m.appendChild(sheet);
@@ -12863,6 +12939,17 @@ function _dicaTrocaHtml(di) {
 }
 function dicaTrocaFecha() { try { localStorage.setItem(_dicaTrocaKey(), '1'); } catch (_) {} try { document.querySelectorAll('.ex-dica-troca').forEach(d => d.remove()); } catch (_) {} }   // todos os dias (o render poe uma por dia)
 // Exercício SEM troca no banco: em vez de silêncio, dá o caminho (pedir ajuste pro GH).
+// v762: miniatura (ou um quadro neutro quando o vídeo não tem miniatura) e o músculo principal de cada opção de troca
+const _SP2_IC_EX = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>';
+const _SP2_IC_CHAVE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+function _sp2Thumb_(nome) {
+  let img = '';
+  try { img = _thumbHtml(_bankVideo(nome), 'sp2-img') || ''; } catch (_) {}
+  return '<span class="sp2-th" aria-hidden="true">' + _SP2_IC_EX + img + '</span>';
+}
+function _sp2Musc_(nome) {
+  try { const m = MUSCULOS_ALVO[_normEx(nome)]; const p = m && (m.p || [])[0]; return p ? '<span class="sp2-musc">' + _h(p) + '</span>' : ''; } catch (_) { return ''; }
+}
 function openSubFallback(di, ei) {
   dicaTrocaFecha();   // v478: usou a troca, a dica ja cumpriu o papel
   const ex = WORKOUT[di] && WORKOUT[di].exercises && WORKOUT[di].exercises[ei];
@@ -12872,10 +12959,14 @@ function openSubFallback(di, ei) {
   m = document.createElement('div');
   m.id = 'subFallbackMenu'; m.className = 'rs-menu on';
   const nome = _h(ex.name);   // v592
-  m.innerHTML = `<div class="rs-menu-sheet">
+  const _agora = (() => { try { return _exAtivo(di, ei).name || ex.name; } catch (_) { return ex.name; } })();
+  m.innerHTML = `<div class="rs-menu-sheet sp2 sp2-fb">
+    <div class="sp2-grab" aria-hidden="true"></div>
+    <div class="sp2-head"><div class="sub-picker-title">Trocar exercício</div><button type="button" class="sp2-x" onclick="document.getElementById('subFallbackMenu').remove()" aria-label="Fechar">&times;</button></div>
+    <div class="sub-opt sub-opt-now" aria-current="true">${_sp2Thumb_(_agora)}<span class="sp2-txt"><span class="sp2-lbl">no teu treino agora</span><span class="sub-opt-name">${_h(_agora)}</span></span></div>
+    <div class="sp2-fb-txt"><b>${nome}</b> ainda não tem troca por outro exercício no app. Pede pro Gabriel que ele resolve direto no teu protocolo.</div>
+    <button class="sub-opt sp2-pedir" onclick="document.getElementById('subFallbackMenu').remove(); openAjusteModal('Trocar o exercício ${_hj(ex.name)}: ', 'TREINO')">${_SP2_IC_CHAVE}<span>Pedir a troca pro Gabriel</span></button>
     ${_acadMaqHtml_(di, ei)}
-    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;"><b style="color:#f1ede4;">${nome}</b> ainda não tem troca por outro exercício no app. Pede pro Gabriel que ele resolve direto no teu protocolo.</div>
-    <button onclick="document.getElementById('subFallbackMenu').remove(); openAjusteModal('Trocar o exercício ${_hj(ex.name)}: ', 'TREINO')">🔧 Pedir a troca pro Gabriel</button>
     <button class="rs-menu-cancel" onclick="document.getElementById('subFallbackMenu').remove()">Cancelar</button>
   </div>`;
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
@@ -12909,21 +13000,29 @@ function openSubPicker(di, ei) {
   const ativoAlt = alts.find(a => a.atual);
   const origAlt = alts.find(a => a.norm === norig);
   const subAtivo = !!(ativoAlt && ativoAlt.norm !== norig);
-  orig.textContent = subAtivo
-    ? ('Prescrito: ' + ex.name + '. Toca em outro pra trocar de novo, ou volta pro original.')
-    : ('Toca no exercício que tu vai fazer no lugar de ' + ex.name + '.');
+  orig.textContent = '';   // v762: o cartão "no teu treino agora" e o título da lista já dizem isso
+  // v762 (GH 11/12: "as opções de troca tão meio apagadas, fica confuso o que é exercício e o que não é"): cada exercício
+  // vira um cartão com a miniatura do vídeo e o botão dourado; motivo e máquina viram blocos com título próprio.
   const linhas = [];
-  if (ativoAlt) linhas.push(`<div class="sub-opt sub-opt-now" aria-current="true"><span class="sub-opt-name">${escHtml(ativoAlt.name)}</span><span class="sub-opt-tag">no teu treino agora</span></div>`);
+  if (ativoAlt) linhas.push(`<div class="sub-opt sub-opt-now" aria-current="true">${_sp2Thumb_(ativoAlt.name)}<span class="sp2-txt"><span class="sp2-lbl">no teu treino agora</span><span class="sub-opt-name">${escHtml(ativoAlt.name)}</span></span></div>`);
+  const opcs = [];
+  if (subAtivo && origAlt && !origAlt.noDia) opcs.push(`<button class="sub-opt sp2-opt sub-opt-volta" onclick="escolherSub(${di}, ${ei}, '${escAttr(norig)}')">${_sp2Thumb_(ex.name)}<span class="sp2-txt"><span class="sp2-lbl">prescrito pelo Gabriel</span><span class="sub-opt-name">${escHtml(ex.name)}</span></span><span class="sub-opt-go sp2-go2">voltar</span></button>`);
   alts.filter(a => !a.atual).forEach(a => {
-    if (a.noDia) { linhas.push(`<div class="sub-opt sub-opt-nodia" aria-disabled="true"><span class="sub-opt-name">${escHtml(a.name)}</span><span class="sub-opt-tag">já no treino de hoje</span></div>`); return; }
-    if (a.norm === norig) return;   // o original entra como botão de voltar, embaixo
-    linhas.push(`<button class="sub-opt" onclick="escolherSub(${di}, ${ei}, '${escAttr(a.norm)}')"><span class="sub-opt-name">${escHtml(a.name)}</span><span class="sub-opt-go">escolher</span></button>`);
+    if (a.noDia) { opcs.push(`<div class="sub-opt sub-opt-nodia" aria-disabled="true">${_sp2Thumb_(a.name)}<span class="sp2-txt"><span class="sub-opt-name">${escHtml(a.name)}</span><span class="sub-opt-tag">já no treino de hoje</span></span></div>`); return; }
+    if (a.norm === norig) return;   // o original entra como "voltar", no topo da lista
+    opcs.push(`<button class="sub-opt sp2-opt" onclick="escolherSub(${di}, ${ei}, '${escAttr(a.norm)}')">${_sp2Thumb_(a.name)}<span class="sp2-txt"><span class="sub-opt-name">${escHtml(a.name)}</span>${_sp2Musc_(a.name)}</span><span class="sub-opt-go">escolher</span></button>`);
   });
-  if (subAtivo && origAlt && !origAlt.noDia) linhas.push(`<button class="sub-opt sub-opt-volta" onclick="escolherSub(${di}, ${ei}, '${escAttr(norig)}')"><span class="sub-opt-name">↩ Voltar pro original: ${escHtml(ex.name)}</span></button>`);
-  list.innerHTML = aviso + linhas.join('');
+  const _temEscolha = livres > 0 || (subAtivo && origAlt && !origAlt.noDia);
+  if (_temEscolha) linhas.push('<div class="sp2-mot"><div class="sp2-mot-q">Por que tu quer trocar?</div><div class="sp2-mot-s">Opcional. Ajuda o Gabriel a ajustar teu protocolo.</div><div id="subMotivoChips" class="sp2-chips">'
+    + '<button type="button" class="esf-chip" data-m="sem_aparelho" onclick="_subSetMotivo(this)">Não tem aparelho</button>'
+    + '<button type="button" class="esf-chip" data-m="ocupado" onclick="_subSetMotivo(this)">Ocupado</button>'
+    + '<button type="button" class="esf-chip" data-m="desconforto" onclick="_subSetMotivo(this)">Desconforto</button></div></div>');
+  if (opcs.length) linhas.push('<div class="sp2-sec"><span>Escolhe o novo exercício</span>' + (livres ? '<small>' + livres + (livres === 1 ? ' opção' : ' opções') + '</small>' : '') + '</div>');
+  list.innerHTML = linhas.join('') + aviso + opcs.join('');
   // sem nenhuma opção livre: oferece o caminho de falar comigo, dentro do próprio modal
-  if (!livres) list.innerHTML += `<button class="sub-opt" style="justify-content:center;color:var(--gold);border-color:rgba(212,175,106,.45);" onclick="teHide('subPickerOverlay'); openSubFallback(${di}, ${ei});">🔧 Pedir a troca pro Gabriel</button>`;
+  if (!livres) list.innerHTML += `<button class="sub-opt sp2-pedir" onclick="teHide('subPickerOverlay'); openSubFallback(${di}, ${ei});">${_SP2_IC_CHAVE}<span>Pedir a troca pro Gabriel</span></button>`;
   list.innerHTML += _acadMaqHtml_(di, ei);   // v761
+  try { const c = ov.querySelector('.sub-picker-card'); if (c) c.scrollTop = 0; } catch (_) {}
   ov.classList.add('show');
 }
 function closeSubPicker() {
@@ -19448,7 +19547,7 @@ function _focusRender() {
     html += `<span class="focus-badge">BI-SET: sem descanso entre A e B</span>`;
     html += `<div class="focus-name">${_dx(ex.a.name)}</div>${vidBtn(ex.a)}<div class="focus-tags">${tags(ex.a)}</div>`;
     if (ex.a.obs) html += `<div class="focus-obs">${_glossWrap(_dx(ex.a.obs))}</div>`;
-    if (!_exPorTempo(ex.a)) html += `<button class="focus-sub-btn" onclick="openPacer(_focusDi, _focusIdx)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Treinar no ritmo</button>`;
+    if (!_exPorTempo(ex.a)) html += `<button class="focus-sub-btn" onclick="openPacer(_focusDi, _focusIdx)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><path d="M9 3h6l4 18H5L9 3z"/><path d="M12 16l4.5-9.5"/><path d="M6.6 14h10.8"/></svg> Treinar no ritmo</button>`;
     html += _focusCargaBlock(_focusDi, `${_focusIdx}a`, 'Carga A');
     html += `<div style="text-align:center;color:var(--gold);font-size:11px;font-weight:700;margin:10px 0;">↓ SEM DESCANSO ↓</div>`;
     html += `<div class="focus-name" style="font-size:20px;">${_dx(ex.b.name)}</div>${vidBtn(ex.b)}`;
@@ -19465,7 +19564,7 @@ function _focusRender() {
     if (_falts) html += `<button class="focus-sub-btn" onclick="openSubPicker(${_focusDi}, ${_focusIdx})">🔄 Trocar exercício</button>`;
     html += `<div class="focus-tags">${tags(ex)}</div>`;
     if (ex.obs) html += `<div class="focus-obs">${_glossWrap(_dx(ex.obs))}</div>`;
-    if (!ex.warmup && !_exPorTempo(ex)) html += `<button class="focus-sub-btn" onclick="openPacer(_focusDi, _focusIdx)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Treinar no ritmo</button>`;
+    if (!ex.warmup && !_exPorTempo(ex)) html += `<button class="focus-sub-btn" onclick="openPacer(_focusDi, _focusIdx)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><path d="M9 3h6l4 18H5L9 3z"/><path d="M12 16l4.5-9.5"/><path d="M6.6 14h10.8"/></svg> Treinar no ritmo</button>`;
     if (!ex.warmup) { try { html += _progChipHtml(_focusDi, _focusIdx, _fact.name); } catch (_) {} }   // v548: a dica "hoje tenta X" também aparece no modo treino
     if (!ex.warmup) html += _focusCargaBlock(_focusDi, String(_focusIdx), 'Carga de hoje');
     if (!ex.warmup) html += _focusEsforcoBlock(_focusDi, String(_focusIdx));
@@ -21293,10 +21392,10 @@ function _renderExercisesMiolo_() {
             <div class="ex-actions">
               <button class="ex-action-btn save-btn" onclick="event.stopPropagation(); saveSetsManual(${di}, '${ei}', this)" title="Salvar as séries agora (o app já salva sozinho enquanto tu digita; isto manda pro servidor na hora)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span class="ex-action-lbl">salvar</span></button>
               ${!exDone ? _trocaBtnHtml_(di, ei, act, subAlts) : ''}
-              <button class="ex-action-btn"${_exPorTempo(ex) ? ' style="display:none"' : ''} onclick="event.stopPropagation(); openPacer(${di}, ${ei})" title="Treinar no ritmo (coach de cadência)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="ex-action-lbl">ritmo</span></button>
-              <button class="ex-action-btn" onclick="event.stopPropagation(); startTimer('${safeName}', parseIntervalSeconds('${safeRest}'))" title="Cronômetro de descanso (${_h(ex.rest || 'auto')})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="ex-action-lbl">descanso</span></button>
+              <button class="ex-action-btn"${_exPorTempo(ex) ? ' style="display:none"' : ''} onclick="event.stopPropagation(); openPacer(${di}, ${ei})" title="Treinar no ritmo (coach de cadência)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><path d="M9 3h6l4 18H5L9 3z"/><path d="M12 16l4.5-9.5"/><path d="M6.6 14h10.8"/></svg><span class="ex-action-lbl">ritmo</span></button>
+              <button class="ex-action-btn" onclick="event.stopPropagation(); startTimer('${safeName}', parseIntervalSeconds('${safeRest}'))" title="Cronômetro de descanso (${_h(ex.rest || 'auto')})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="14" r="7.5"/><path d="M12 14v-4M9.5 2.5h5M12 2.5v4M18.6 7.4l1.4-1.4"/></svg><span class="ex-action-lbl">descanso</span></button>
               <button class="ex-action-btn" onclick="event.stopPropagation(); showHistory(${di}, ${ei})" title="Histórico de cargas"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span class="ex-action-lbl">histórico</span></button>
-              <button class="ex-action-btn ex-mais" onclick="event.stopPropagation(); exMaisMenu(${di}, '${ei}')" title="Mais opções" aria-label="Mais opções deste exercício"><span style="font-size:15px;line-height:14px;letter-spacing:1px;">&#183;&#183;&#183;</span><span class="ex-action-lbl">mais</span></button>
+              <button class="ex-action-btn ex-mais" onclick="event.stopPropagation(); exMaisMenu(${di}, '${ei}')" title="Mais opções" aria-label="Mais opções deste exercício"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span class="ex-action-lbl">mais</span></button>
             </div>
             </div>
             <div class="set-sug" id="sug-${di}-${ei}" style="display:none;"></div>
@@ -33809,7 +33908,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v761';
+var APP_SHELL_V = 'metodo-gh-v762';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
