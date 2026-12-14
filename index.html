@@ -1072,6 +1072,26 @@
   .chat-mode-tab { flex: 1; padding: 9px 8px; background: transparent; border: none; color: #aaa; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background .15s, color .15s; position: relative; }
   .chat-mode-tab + .chat-mode-tab { border-left: 1px solid var(--gold-dim); }
   .chat-mode-tab.active { background: var(--gold-bg, var(--gold)); color: #111; }
+  /* v765: "Teus pedidos" na aba Pedir ajuste (andamento de cada pedido do aluno) */
+  .chat-ped { border: 1px solid var(--glass-line, #2f2f2f); border-radius: 10px; margin: 6px 0 8px; overflow: hidden; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 36px; }
+  .chat-ped.aberto ~ .chat-mode-tabs { flex-shrink: 0; }   /* lista aberta em tela baixa: quem encolhe é a lista, nunca as abas */
+  .chat-ped-cab { flex: 0 0 auto; width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: transparent; border: none; color: var(--fg, #eee); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
+  .chat-ped-tit { flex: 0 0 auto; }
+  .chat-ped-chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--gold-dim); color: var(--gold); }
+  .chat-ped-cab .chat-ped-chip { margin-left: auto; }
+  .chat-ped-chip.ok { border-color: var(--ok, #3FD68E); color: var(--ok, #3FD68E); }
+  .chat-ped-chip.neutro { border-color: var(--fg-3, #777); color: var(--fg-2, #aaa); }
+  .chat-ped-seta { flex: 0 0 auto; color: var(--fg-3, #888); transition: transform .15s; }
+  .chat-ped.aberto .chat-ped-seta { transform: rotate(180deg); }
+  .chat-ped-lista { display: none; flex: 0 1 auto; min-height: 0; max-height: calc(34vh / var(--fz, 1)); overflow-y: auto; border-top: 1px solid var(--glass-line, #2f2f2f); }
+  .chat-ped.aberto .chat-ped-lista { display: block; }
+  .chat-ped-item { padding: 8px 10px; border-bottom: 1px solid var(--glass-line, #2f2f2f); }
+  .chat-ped-item:last-child { border-bottom: none; }
+  .chat-ped-top { display: flex; align-items: center; gap: 8px; }
+  .chat-ped-dia { font-size: 11px; color: var(--fg-3, #888); flex: 0 0 auto; }
+  .chat-ped-txt { font-size: 12.5px; color: var(--fg, #eee); line-height: 1.4; margin-top: 4px; overflow-wrap: anywhere; }
+  .chat-ped-para { font-size: 12px; color: var(--fg-2, #aaa); line-height: 1.4; margin-top: 3px; overflow-wrap: anywhere; }
+  .chat-ped-selo { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 5px; border-radius: 999px; background: var(--gold); color: #111; font-size: 10px; line-height: 16px; font-weight: 700; vertical-align: 1px; }
   /* Bolinha de "resposta nova da equipe" (aba Suporte + botão flutuante) */
   .sup-dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: #e74c3c; position: absolute; top: 5px; right: 7px; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
   .sup-dot.on { display: block; }
@@ -10076,9 +10096,17 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <b>Exames e protocolo</b> não passam por aqui. Esses são só no <a href="https://wa.me/555520131470" target="_blank" rel="noopener" style="color:#25D366;text-decoration:underline;font-weight:600;">WhatsApp de suporte</a>, onde o GH valida e te orienta direto. Foto pra avaliar ou dúvida mais robusta, também por lá <b>(de segunda a sexta, em horário comercial)</b>.
     </p>
     <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-ped" id="chatPedidos" style="display:none;">
+      <button type="button" class="chat-ped-cab" id="chatPedCab" onclick="chatPedidosAlterna()" aria-expanded="false" aria-controls="chatPedLista">
+        <span class="chat-ped-tit">📋 Teus pedidos</span>
+        <span class="chat-ped-chip" id="chatPedResumo"></span>
+        <span class="chat-ped-seta" aria-hidden="true">▾</span>
+      </button>
+      <div class="chat-ped-lista" id="chatPedLista"></div>
+    </div>
     <div class="chat-mode-tabs" id="chatModeTabs">
       <button type="button" class="chat-mode-tab active" id="chatModeDuvida" onclick="setChatMode('duvida')">💬 Tirar dúvida</button>
-      <button type="button" class="chat-mode-tab" id="chatModeAjuste" onclick="setChatMode('ajuste')">🔧 Pedir ajuste</button>
+      <button type="button" class="chat-mode-tab" id="chatModeAjuste" onclick="setChatMode('ajuste')">🔧 Pedir ajuste<span class="chat-ped-selo" id="chatPedSelo" style="display:none;"></span></button>
       <button type="button" class="chat-mode-tab" id="chatModeSuporte" style="display:none;" onclick="setChatMode('suporte')">🎧 Suporte<span class="sup-dot" id="supDotTab"></span></button>
     </div>
     <div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px;">
@@ -24442,6 +24470,66 @@ function setChatMode(m) {
   if (intro) intro.style.display = (_chatMode === 'suporte') ? 'none' : '';
   if (_chatMode === 'suporte') { _supRender(); _supFetch(); _supPollStart(); }
   else { _supPollStop(); _chatRenderAll(); }
+  _chatPedidosDesenha(); if (_chatMode !== 'suporte') _chatPedidosCarrega();   // v765: andamento dos pedidos (a faixa só aparece na aba Pedir ajuste)
+}
+
+// v765 (GH 14/12, "mais interação e utilidade" no chat; pedido da Ajustes, Sala #7396): "Teus pedidos" na aba Pedir ajuste.
+// Mostra os últimos pedidos do aluno com o andamento de cada um, lidos da fila da equipe (rota ajustes_aluno, só na Vercel).
+// O servidor nunca manda a observação interna; aqui entra só: dia, começo do texto do PRÓPRIO aluno e o estado. Texto de
+// fechamento: o que a equipe escreveu pro aluno (para) ou, sem ele, a frase fixa do desfecho. Sem resposta do servidor ou sem
+// pedido nenhum, a faixa nem aparece. Tudo por textContent (o texto vem do aluno e da planilha).
+let _chatPed = { em: 0, lista: null, aberto: false, indo: false };
+const _CP_CHIP = { fila: 'Recebido, na fila', gh: 'Com o GH', feito: 'Feito', sem_mudanca: 'Analisado', whats: 'Respondido no whats', duplicado: 'Junto com outro pedido' };
+const _CP_FRASE = { gh: 'O GH está olhando o teu caso.', feito: 'Já está no teu protocolo.', sem_mudanca: 'Teu protocolo segue como está.', whats: 'A resposta foi pelo whats do suporte.', duplicado: 'Foi resolvido junto com outro pedido teu.' };
+function _chatPedEstado(p) {
+  if (!p || p.fase !== 'fechado') return (p && p.fase === 'gh') ? 'gh' : 'fila';
+  return Object.prototype.hasOwnProperty.call(_CP_CHIP, p.desfecho) && p.desfecho !== 'fila' && p.desfecho !== 'gh' ? p.desfecho : 'feito';
+}
+function _chatPedChip(el, est) {
+  el.textContent = _CP_CHIP[est] || '';
+  el.className = 'chat-ped-chip' + (est === 'feito' ? ' ok' : ((est === 'fila' || est === 'gh') ? '' : ' neutro'));
+}
+function _chatPedidosDesenha() {
+  try {
+    const box = document.getElementById('chatPedidos'); if (!box) return;
+    const l = Array.isArray(_chatPed.lista) ? _chatPed.lista : [];
+    const abertos = l.filter(p => p && p.fase !== 'fechado').length;
+    const selo = document.getElementById('chatPedSelo');
+    if (selo) { selo.textContent = abertos ? String(abertos) : ''; selo.style.display = abertos ? '' : 'none'; }
+    if (_chatMode !== 'ajuste' || !l.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.classList.toggle('aberto', !!_chatPed.aberto);
+    const cab = document.getElementById('chatPedCab'); if (cab) cab.setAttribute('aria-expanded', _chatPed.aberto ? 'true' : 'false');
+    const res = document.getElementById('chatPedResumo'); if (res) _chatPedChip(res, _chatPedEstado(l[0]));
+    const lista = document.getElementById('chatPedLista'); if (!lista) return;
+    lista.textContent = '';
+    l.forEach(p => {
+      if (!p) return;
+      const est = _chatPedEstado(p);
+      const it = document.createElement('div'); it.className = 'chat-ped-item';
+      const top = document.createElement('div'); top.className = 'chat-ped-top';
+      const dia = document.createElement('span'); dia.className = 'chat-ped-dia'; dia.textContent = String(p.dia || '').slice(0, 5);
+      const chip = document.createElement('span'); _chatPedChip(chip, est);
+      top.appendChild(dia); top.appendChild(chip); it.appendChild(top);
+      const txt = document.createElement('div'); txt.className = 'chat-ped-txt'; txt.textContent = String(p.texto || '').slice(0, 140); it.appendChild(txt);
+      const frase = (p.fase === 'fechado' && p.para) ? String(p.para).slice(0, 160) : (_CP_FRASE[est] || '');
+      if (frase) { const pa = document.createElement('div'); pa.className = 'chat-ped-para'; pa.textContent = frase; it.appendChild(pa); }
+      lista.appendChild(it);
+    });
+  } catch (_) {}
+}
+function chatPedidosAlterna() { _chatPed.aberto = !_chatPed.aberto; _chatPedidosDesenha(); }
+function _chatPedidosCarrega(forca) {
+  try {
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID || typeof LOG_ENDPOINT === 'undefined') return;
+    if (_chatPed.indo || (!forca && Date.now() - _chatPed.em < 30000)) return;
+    _chatPed.indo = true; _chatPed.em = Date.now();
+    fetch(LOG_ENDPOINT + '?action=ajustes_aluno&sheetId=' + encodeURIComponent(SHEET_ID) + '&_=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.json())
+      .then(j => { if (j && j.ok && Array.isArray(j.pedidos)) _chatPed.lista = j.pedidos.slice(0, 5); })
+      .catch(() => {})
+      .then(() => { _chatPed.indo = false; _chatPedidosDesenha(); });
+  } catch (_) { _chatPed.indo = false; }
 }
 
 function _chatKey() { return 'gh_chat_' + (typeof SHEET_ID !== 'undefined' ? SHEET_ID : 'x'); }
@@ -24532,19 +24620,21 @@ function _chatEhDor_(t) {
   const s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
   return /\b(dor|dores|doi|doem|doeu|doia|doendo|dolorid[oa]s?|lesao|lesoes|lesion\w*|machuqu\w*|machucad\w*|machucou|tendinite|bursite|hernia|distens\w*|estirament\w*|entorse|torci|torcao|fisgad\w*|inflamad\w*|inflamacao|inchad\w*|inchaco|inchou|formigament\w*|dormencia|rompi|rompeu|rompiment\w*|ruptura|fratur\w*|luxa\w*)\b/.test(s);
 }
-function _chatDorSuporte_(text) {
+// v765: o assistente passou a devolver "dor" (true/false) em toda resposta que vem do modelo (Agentes, 14/12). Com o campo,
+// vale ele; sem o campo (resposta que não passa pelo modelo, servidor antigo), vale a lista de palavras como na v764.
+function _chatDorSuporte_(text, dorBot) {
   try {
     const t = String(text || '').trim();
     if (!t || _isTarjaPreta(t)) return false;
     const agora = Date.now();
     const viva = !!(_chatDorPend && agora - _chatDorPend.ts < 30 * 60000);
-    if (!viva && !_chatEhDor_(t)) return false;
+    if (!viva && !(typeof dorBot === 'boolean' ? dorBot : _chatEhDor_(t))) return false;
     if (!viva) _chatDorPend = { reqId: _ajNovoReqId_(), ts: agora, partes: [] };
     else if (_chatDorPend.partes.length >= 6 || _chatDorPend.partes.indexOf(t) >= 0) return false;
     _chatDorPend.partes.push(t); _chatDorPend.ts = agora;
     _chatRegisterAjusteAuto(_chatDorPend.partes.join('\n').slice(0, 2000), _chatDorPend.reqId, 'DOR · chat');
     if (!viva) {
-      const av = '📌 Também anotei o que tu contou pra equipe olhar no teu protocolo. Não precisa pedir ajuste de novo.';
+      const av = '📌 Avisei a equipe do que tu contou';   // v765: relato de dor sem pedido de troca é dúvida, não ajuste (GH 14/12): nada de "anotei pro teu protocolo". Quem manda pro whats e diz o que contar lá é a resposta do assistente, com o botão embaixo; a linha DOR · chat segue igual
       const b = document.getElementById('chatMsgs');
       if (b && _chatMode !== 'suporte') { b.appendChild(_chatBubble('assistant', av)); _chatScrollBottom(); }
       _chatHistory.push({ role: 'assistant', content: av });
@@ -24555,7 +24645,7 @@ function _chatDorSuporte_(text) {
 function _chatRegisterAjusteAuto(pedido, reqId, contexto) {
   // v545: vai pela fila de reenvio e devolve se gravou AGORA. Era dispara-e-esquece: com sinal ruim o app dizia "Anotado!"
   // e nada entrava na fila da equipe. O reqId torna o reenvio seguro (o servidor atualiza a mesma linha, não duplica).
-  return _enviaComFila_('ajuste_request', {
+  const _env = _enviaComFila_('ajuste_request', {
     type: 'ajuste_request',
     sheetId: SHEET_ID,
     studentName: (document.getElementById('infoNome')?.textContent || '').trim(),
@@ -24565,6 +24655,8 @@ function _chatRegisterAjusteAuto(pedido, reqId, contexto) {
     reqId: reqId || '', // permite anexar foto depois SEM duplicar a linha
     origem: 'chat'
   }, p => p.reqId || String(p.ts));
+  try { Promise.resolve(_env).then(ok => { if (ok) setTimeout(() => _chatPedidosCarrega(true), 2500); }).catch(() => {}); } catch (_) {}   // v765: o pedido novo entra em "Teus pedidos"
+  return _env;
 }
 // Tarja preta = protocolo hormonal/peptídeo/clínico. O app NUNCA registra isso como
 // ajuste normal (regra GH #564, 2026-07-06): pega na ENTRADA, avisa o aluno pra falar
@@ -24959,7 +25051,7 @@ async function sendChat() {
     typingA.innerHTML = 'assistente conferindo<span>.</span><span>.</span><span>.</span>';
     box.appendChild(typingA); _chatScrollBottom();
 
-    let tipoA = 'pro_gh', respA = '';   // default: respeita a escolha do aluno → registra
+    let tipoA = 'pro_gh', respA = '', dorA;   // default: respeita a escolha do aluno → registra
     try {
       const ctrl = new AbortController();
       const to = setTimeout(() => ctrl.abort(), 4500);   // não deixa o registro esperar demais
@@ -24980,7 +25072,7 @@ async function sendChat() {
       } finally { clearTimeout(to); }
       const jA = await rA.json().catch(() => ({}));
       if (jA && jA.tipo) tipoA = jA.tipo;
-      respA = jA.resposta || '';
+      respA = jA.resposta || ''; dorA = jA && jA.dor;
     } catch (_) { tipoA = 'pro_gh'; respA = ''; }   // falha/timeout → registra (garantia preservada)
     const tArm = document.getElementById('chatTyping'); if (tArm) tArm.remove();
 
@@ -24993,7 +25085,7 @@ async function sendChat() {
       _chatLogConversa(text, respA, 'resposta');
     } else if (tipoA === 'pro_suporte') {
       if (respA) { box.appendChild(_chatBubble('assistant', respA)); _chatHistory.push({ role: 'assistant', content: respA }); }
-      _chatAddSupportCta(); _chatDorSuporte_(text); _chatSaveHistory(); _chatScrollBottom();
+      _chatAddSupportCta(); _chatDorSuporte_(text, dorA); _chatSaveHistory(); _chatScrollBottom();
       _chatLogConversa(text, respA || '(pro_suporte)', 'pro_suporte');
     } else {
       // pro_gh, ou 'resposta' sem texto, ou erro → registro determinístico (comportamento de sempre)
@@ -25035,9 +25127,9 @@ async function sendChat() {
     // MODO DÚVIDA: o bot responde. Se ele achar que é ajuste (pro_gh), NÃO auto-registra —
     // avisa que não foi marcado como ajuste e oferece registrar com 1 toque (a decisão fica
     // com o aluno, mas o palpite do bot continua valendo). pro_suporte → WhatsApp.
-    if (_naAbaSup && j.tipo === 'pro_suporte') _chatDorSuporte_(text);   // v764: mesmo com ele na aba Suporte, a dor entra na fila da equipe
+    if (_naAbaSup && j.tipo === 'pro_suporte') _chatDorSuporte_(text, j.dor);   // v764: mesmo com ele na aba Suporte, a dor entra na fila da equipe
     if (_naAbaSup) { if (j.tipo === 'pro_gh') { try { const u = [..._chatHistory].reverse().find(m => m.role === 'user' && m.content === text); if (u) u.proGh = true; } catch (_) {} } }
-    else if (j.tipo === 'pro_suporte') { _chatAddSupportCta(); _chatDorSuporte_(text); }
+    else if (j.tipo === 'pro_suporte') { _chatAddSupportCta(); _chatDorSuporte_(text, j.dor); }
     else if (j.tipo === 'pro_gh') { try { const u = [..._chatHistory].reverse().find(m => m.role === 'user' && m.content === text); if (u) u.proGh = true; _chatSaveHistory(); } catch (_) {} _chatAddAjusteNudge(text); }   // v534: marca pra entrar no registro
     _chatSaveHistory();
     _chatScrollBottom();
@@ -32273,6 +32365,10 @@ function _equipeVencidoAviso(motivo, j) {
     b.style.display = 'block';
   } catch (_) {}
 }
+// v765 (GH 14/12): em etapa de até 35 dias (plano mensal) o aviso de fim de etapa só aparece nos últimos 7 dias. Com os 25
+// de sempre, quem tem plano de 30 dias via "Tua etapa está acabando" no 6º dia. A duração vem do servidor (etapaDias = do
+// protocolo inicial ao vencimento); sem ela (servidor antigo), segue o de sempre. Bloqueio e carência não mudam.
+function _planPreDias(j, padrao) { var n = Number(j && j.etapaDias) || 0; return (n > 0 && n <= 35) ? Math.min(7, padrao) : padrao; }
 function planBlockGate(pre) {   // v512: pre = pedaço do boot; sem ele busca sozinho
   try {
     if (typeof SHEET_ID === 'undefined' || !SHEET_ID) return;
@@ -32288,7 +32384,7 @@ function planBlockGate(pre) {   // v512: pre = pedaço do boot; sem ele busca so
       .then(function (r) { return r.json(); }))
       .then(function (j) {
         var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-        var d = _planGateDecision(j, GRACE, PRE_DIAS, hoje.getTime());
+        var d = _planGateDecision(j, GRACE, _planPreDias(j, PRE_DIAS), hoje.getTime());
         if (d.action === 'cancelado' || d.action === 'pausado' || d.action === 'vencido') {
           if (_equipeNoAparelho_()) _equipeVencidoAviso(d.action, j); else mostrarPlanBlock(d.action);   // v475
         }
@@ -33994,7 +34090,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v764';
+var APP_SHELL_V = 'metodo-gh-v765';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
