@@ -7240,6 +7240,14 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   #setCoachPop { position: fixed; z-index: 9999; max-width: 260px; font-size: 12.5px; line-height: 1.4; padding: 9px 11px; border-radius: 12px; background: #1c1710; color: #e8d9ac; border: 1px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
   #setCoachPop.erro { border-color: #d9534f; color: #f0b3ad; }
   #setCoachPop[hidden] { display: none; }
+  /* v768: a pergunta do balão quando passou da meta no aquecimento ou na preparação, e a meta como ordem */
+  #setCoachPop.pir { max-width: 290px; }
+  #setCoachPop .pir-q { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(212,175,106,.35); }
+  #setCoachPop .pir-bts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  #setCoachPop .pir-bt { flex: 1 1 auto; min-height: 34px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--gold); background: rgba(212,175,106,.16); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  #setCoachPop .pir-bt.nao { background: transparent; font-weight: 600; }
+  .set-meta .meta-so { color: var(--gold); font-weight: 800; white-space: nowrap; }
+  .sets-grid .set-row .set-in.set-reps.ph-so::placeholder { color: var(--gold); opacity: .85; font-weight: 700; }
   html[data-theme="light"] #setCoachPop { background: #fffaf0; color: hsl(42, 45%, 26%); }
   html[data-theme="light"] #setCoachPop.erro { color: hsl(2, 55%, 36%); }
   html[data-theme="light"] .sets-grid .set-row .set-in.set-kg.kg-baixo { color: hsl(2, 60%, 42%); }
@@ -11108,6 +11116,7 @@ Object.assign(I18N_EN, {
   'Tamanho da letra: normal (tocar pra aumentar)': 'Text size: normal (tap to enlarge)', 'Tamanho da letra: muito grande (tocar pra aumentar mais)': 'Text size: very large (tap to enlarge more)', 'Tamanho da letra: grande (tocar pra aumentar mais)': 'Text size: large (tap to enlarge more)', 'Tamanho da letra: maior (tocar pra voltar ao normal)': 'Text size: larger (tap to go back to normal)'
 });
 const I18N_RX = [
+  [/^só (\d+)$/, 'only $1'],
   [/^Em cinza, a última vez que tu fez este exercício( \(.+\))?$/, 'In gray, the last time you did this exercise$1'],
   [/^\u00b7 (\d+) opções$/, '\u00b7 $1 options'], [/^\u00b7 1 opção$/, '\u00b7 1 option'],
   [/^(\d+) opções$/, '$1 options'], [/^1 opção$/, '1 option'],
@@ -13876,13 +13885,17 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     const _phKg = (_rotulada && _tipo !== 'val') ? (SERIE_TIPO_CARGA[_tipo] || getUnit()) : getUnit();
     const _phTempo = _porTempo ? (_tempoCurto((_rotulada && _segR != null) ? _repsSegmento(_exG, _segR) : _exG.reps) || _tUnid) : '';   // v504
     const _antKg = (p && p.kg) ? kgToDisplay(p.kg) : '', _antPl = (p && p.pl) ? String(p.pl) : '', _antReps = (p && p.reps) ? String(p.reps) : '';   // v531: última vez dentro do campo
-    const _metaTxt = _porTempo ? (_phTempo || '') : ((_rotulada && _tipo !== 'val') ? (_phKg + '<br>' + _phReps) : _phReps);   // v609: a prescrição desta linha, sempre à vista (a última carga vai no campo)
+    // v768 (GH 14/12: "o pessoal fica fazendo essa série piramidal clássica ... preciso acabar com isso"): no aquecimento e na
+    // preparação a meta é uma ORDEM ("só 6") e o campo de repetições vazio mostra o 6, não as 12 da última vez (o número da
+    // última vez ensinava a repetir a pirâmide). A última vez continua na coluna da direita.
+    const _soN = (!_porTempo && _rotulada && (_tipo === 'aq' || _tipo === 'aj')) ? _faixaDaLinha(_exG, si) : null;
+    const _metaTxt = _porTempo ? (_phTempo || '') : (_soN ? (_phKg + '<br><b class="meta-so">só ' + _soN.hi + '</b>') : ((_rotulada && _tipo !== 'val') ? (_phKg + '<br>' + _phReps) : _phReps));   // v609: a prescrição desta linha, sempre à vista (a última carga vai no campo)
     return `<div class="set-row ${feita ? 'feita' : ''} ${_rotulada ? 't-' + _tipo : ''} ${_nv ? 'nv' : ''} ${si >= _nPresc ? 'extra' : ''}" data-si="${si}" data-tipo="${_tipo}">
         <button type="button" class="set-num ${_rotulada ? 't-' + _tipo : ''}" onclick="toggleSetFeita(${di},'${eiS}',${si})" title="${_rotulada ? 'Série de ' + SERIE_TIPO_NOME[_tipo] + '. ' : ''}Marcar série como feita" aria-label="Marcar série ${si + 1} como feita">${feita ? '✓' : (_nv ? 'não valeu' : (_rotulada ? _rot : si + 1))}</button>
         <span class="set-meta"${_rotulada ? ` onclick="openSeriesExplica('${_tipo}')"` : ''}>${_metaTxt}</span>
         <input class="set-in set-kg${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) ? ' ph-sug' : ((_antKg || (_sesL[si] && _sesL[si].ph)) ? ' ph-ant' : '')}${_co && _co.kgBaixo ? ' kg-baixo' : ''}" type="number" aria-label="Peso, série ${si + 1}" inputmode="decimal" placeholder="${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) || _antKg || (_sesL[si] && _sesL[si].ph) || _phKg}" data-ph0="${(_pl && _pl.ph) || _antKg || _phKg}" data-ant="${(!(_pl && _pl.ph) && _antKg) ? '1' : ''}" data-plan="${(_pl && _pl.ph) ? '1' : ''}" value="${kgToDisplay(s.kg)}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${(_sugL[si] && _sugL[si].phPl) || _antPl || (_sesL[si] && _sesL[si].phPl) || 'pl'}" data-ph0="${_antPl || 'pl'}" data-ant="${_antPl ? '1' : ''}" value="${s.pl || ''}" oninput="onSetField(${di},'${eiS}')">
-        <input class="set-in set-reps${_antReps ? ' ph-ant' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_antReps || (_porTempo ? _tUnid : _phReps)}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${s.reps || ''}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${s.reps || ''}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${s.rs || ''}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rpe" type="number" aria-label="RPE, série ${si + 1}" inputmode="numeric" min="0" max="10" placeholder="${_tipoVale(_tipo) ? rpePh : '·'}" title="RPE: esforço de 0 a 10 (10 = não dava mais nenhuma). É o RIR visto do outro lado: RPE 9 = sobrou 1." value="${_rpeDe(s.rs)}" oninput="_rpeDigitado(this,${di},'${eiS}')" onblur="_rpeNormaliza(this)">
         ${prevTxt}
@@ -19238,10 +19251,13 @@ function _coachLinhas(di, ei, sets) {
       const tipo = (tp[i] && tp[i].tipo) || 'val', f = _faixaDaLinha(ex, i), r = _progNum(s.reps);
       const kg = kgN(s.kg), kgD = kg ? parseFloat(String(kgToDisplay(String(kg))).replace(',', '.')) : 0;
       const ant = kgN((prev[i] || {}).kg), antPl = kgN((prev[i] || {}).pl), pl2 = kgN(s.pl);
-      const baixo = tipo !== 'aq' && ((kg && ant && !pl2 && kg < ant - 0.01) || (pl2 && antPl && pl2 < antPl));
+      // v768: na preparação, o peso da dica (80% da válida de hoje) não fica vermelho, senão o app diz duas coisas ao mesmo tempo
+      const ajLivre = tipo === 'aj' && !!(pl && pl.prepPh && kgD && kgD >= parseFloat(pl.prepPh) * 0.9);
+      const baixo = tipo !== 'aq' && !ajLivre && ((kg && ant && !pl2 && kg < ant - 0.01) || (pl2 && antPl && pl2 < antPl));
       const o = { kgBaixo: !!baixo, txt: '', cls: '' };
       if ((tipo === 'aq' || tipo === 'aj' || tipo === 'pap') && f && r != null && r > f.hi) {
         fad++;
+        o.pir = { tipo, r, hi: f.hi };   // v768: pergunta no balão (fez mesmo?) e conta pro treinador
         if (tipo === 'aq') o.txt = '⚠️ Para no ' + f.hi + '. As ' + (r - f.hi) + ' a mais só cansaram, não constroem músculo.';
         else {
           const sug = refVal ? Math.round(refVal * 0.8) : 0;
@@ -19298,7 +19314,8 @@ function _coachPinta(di, ei, arr) {
 function _coachIcHtml(o) {
   const t = String(o.txt || '').replace(/^(⚠️|✖)\s*/, '');
   const a = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  return `<button type="button" class="set-coach-ic ${o.cls || ''}" data-txt="${a}" onclick="setCoachAbre(this)" title="${a}" aria-label="Aviso da série: ${a}">${o.cls === 'erro' ? '✕' : '!'}</button>`;
+  const pir = o.pir ? ` data-pir="${o.pir.tipo}|${o.pir.r}|${o.pir.hi}"` : '';
+  return `<button type="button" class="set-coach-ic ${o.cls || ''}" data-txt="${a}"${pir} onclick="setCoachAbre(this)" title="${a}" aria-label="Aviso da série: ${a}">${o.cls === 'erro' ? '✕' : '!'}</button>`;
 }
 function _setCoachPos(p) {
   const b = p && p._btn; if (!b || !b.isConnected) { if (p) p.hidden = true; return; }
@@ -19314,7 +19331,7 @@ function setCoachAbre(btn, auto) {
     let p = document.getElementById('setCoachPop');
     if (!p) {
       p = document.createElement('div'); p.id = 'setCoachPop'; p.setAttribute('role', 'status'); p.hidden = true; document.body.appendChild(p);
-      p.addEventListener('click', () => { p.hidden = true; });
+      p.addEventListener('click', e => { if (p.classList.contains('pir') && !(e.target.closest && e.target.closest('.pir-bt'))) return; p.hidden = true; });   // v768: tocar no texto da pergunta não fecha
       document.addEventListener('click', e => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden && !(e.target.closest && e.target.closest('.set-coach-ic, #setCoachPop'))) q.hidden = true; }, true);
       window.addEventListener('scroll', () => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden) _setCoachPos(q); }, { passive: true, capture: true });
       window.addEventListener('resize', () => { const q = document.getElementById('setCoachPop'); if (q && !q.hidden) _setCoachPos(q); });
@@ -19322,8 +19339,58 @@ function setCoachAbre(btn, auto) {
     if (!auto && !p.hidden && p._btn === btn) { p.hidden = true; return; }
     p.textContent = btn.getAttribute('data-txt') || '';
     p.className = btn.classList.contains('erro') ? 'erro' : '';
+    const pq = _pirPergunta(btn);   // v768: passou da meta no aquecimento ou na preparação e ainda não respondeu
+    p.classList.remove('pir');
+    if (pq) { p.appendChild(pq); p.classList.add('pir'); }
     p._btn = btn; p.hidden = false; _setCoachPos(p);
-    clearTimeout(p._t); if (auto) p._t = setTimeout(() => { if (p._btn === btn) p.hidden = true; }, 6000);
+    clearTimeout(p._t); if (auto && !pq) p._t = setTimeout(() => { if (p._btn === btn) p.hidden = true; }, 6000);
+  } catch (_) {}
+}
+// ── v768: a pirâmide clássica (ir subindo o peso e fazendo muitas em toda série) ──
+// Quando o aluno passa da meta no aquecimento ou na preparação, o balão pergunta se ele fez aquilo mesmo e não some sozinho.
+// "Fiz N mesmo" guarda a resposta (aquele número, naquela série, naquele dia) e conta pro treinador uma vez por exercício por dia
+// (aba CLICKS_AFILIADOS, partner "piramide"); "Errei o número" leva o dedo pro campo. Nada da carga é mudado: o número dele fica.
+function _pirChave(btn) {
+  try {
+    const row = btn.closest('.set-row'), g = btn.closest('[id^="sets-"]'); if (!row || !g) return '';
+    return 'gh_pir_' + (typeof SHEET_ID !== 'undefined' ? SHEET_ID : '') + '_' + _pirHoje() + '_' + g.id + '_' + row.getAttribute('data-si') + '_' + String(btn.getAttribute('data-pir') || '').split('|')[1];
+  } catch (_) { return ''; }
+}
+function _pirHoje() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function _pirPergunta(btn) {
+  try {
+    const dp = btn.getAttribute('data-pir'); if (!dp) return null;
+    const k = _pirChave(btn); if (!k) return null;
+    try { if (localStorage.getItem(k)) return null; } catch (_) {}
+    const [tipo, r, hi] = dp.split('|');
+    const row = btn.closest('.set-row'), g = btn.closest('[id^="sets-"]'), m = g ? g.id.match(/^sets-(\d+)-(.+)$/) : null;
+    const ctx = { k, tipo, r, hi, di: m ? +m[1] : null, ei: m ? m[2] : null, si: row ? row.getAttribute('data-si') : null };
+    const w = document.createElement('div'); w.className = 'pir-q';
+    w.innerHTML = '<div class="pir-tx">' + (tipo === 'aq' ? 'Aquecimento' : 'Preparação') + ' é só ' + hi + ', mesmo sobrando muito. Subir o peso fazendo muitas em toda série é a pirâmide antiga: cansa antes da válida, que é a que faz crescer. Fez ' + r + ' mesmo?</div>'
+      + '<div class="pir-bts"><button type="button" class="pir-bt sim">Fiz ' + r + ' mesmo</button><button type="button" class="pir-bt nao">Errei o número</button></div>';
+    w.querySelector('.sim').addEventListener('click', ev => { ev.stopPropagation(); _pirResponde(ctx, true); });
+    w.querySelector('.nao').addEventListener('click', ev => { ev.stopPropagation(); _pirResponde(ctx, false); });
+    return w;
+  } catch (_) { return null; }
+}
+function _pirResponde(c, fez) {
+  // c guardado na hora da pergunta: a grade se redesenha a cada tecla e o botão de antes some
+  const p = document.getElementById('setCoachPop'); if (p) { p.hidden = true; p.classList.remove('pir'); }
+  try {
+    if (c.di == null) return;
+    if (!fez) {
+      const g = _gridEl(c.di, c.ei), row = g && g.querySelector('.set-row[data-si="' + c.si + '"]'), i = row && row.querySelector('.set-reps');
+      if (i) { i.focus(); try { i.select(); } catch (_) {} }
+      return;
+    }
+    try { localStorage.setItem(c.k, '1'); } catch (_) {}
+    const kl = 'gh_pirlog_' + (typeof SHEET_ID !== 'undefined' ? SHEET_ID : '') + '_' + _pirHoje() + '_' + c.di + '_' + c.ei;
+    try { if (localStorage.getItem(kl)) return; localStorage.setItem(kl, '1'); } catch (_) {}
+    let nome = ''; try { nome = _exCargaNomeServ_(c.di, c.ei); } catch (_) { try { nome = (_exObjAt(c.di, c.ei) || {}).name || ''; } catch (_) {} }
+    if (!SHEET_ID || typeof LOG_ENDPOINT === 'undefined') return;
+    fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true,
+      body: JSON.stringify({ type: 'click', sheetId: SHEET_ID, studentName: (document.getElementById('infoNome') ? document.getElementById('infoNome').textContent : '').trim(),
+        partner: 'piramide', productName: String(nome).slice(0, 120), tag: (c.tipo === 'aq' ? 'aquecimento ' : 'preparação ') + c.r + ' de ' + c.hi, url: '', ts: new Date().toISOString() }) }).catch(() => {});
   } catch (_) {}
 }
 function _progChipHtml(di, ei, nomeEx) {
@@ -34080,7 +34147,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v767';
+var APP_SHELL_V = 'metodo-gh-v768';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
