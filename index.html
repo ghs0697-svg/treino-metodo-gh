@@ -24479,15 +24479,15 @@ function setChatMode(m) {
 // fechamento: o que a equipe escreveu pro aluno (para) ou, sem ele, a frase fixa do desfecho. Sem resposta do servidor ou sem
 // pedido nenhum, a faixa nem aparece. Tudo por textContent (o texto vem do aluno e da planilha).
 let _chatPed = { em: 0, lista: null, aberto: false, indo: false };
-const _CP_CHIP = { fila: 'Recebido, na fila', gh: 'Com o GH', feito: 'Feito', sem_mudanca: 'Analisado', whats: 'Respondido no whats', duplicado: 'Junto com outro pedido' };
-const _CP_FRASE = { gh: 'O GH está olhando o teu caso.', feito: 'Já está no teu protocolo.', sem_mudanca: 'Teu protocolo segue como está.', whats: 'A resposta foi pelo whats do suporte.', duplicado: 'Foi resolvido junto com outro pedido teu.' };
+const _CP_CHIP = { fila: 'Recebido, na fila', gh: 'Com o GH', feito: 'Feito', sem_mudanca: 'Analisado', whats: 'Chama no whats', duplicado: 'Junto com outro pedido' };   // v766: desfecho whats = o aluno foi MANDADO chamar no whats, ninguém respondeu ainda (Ajustes 14/12); "Respondido no whats" fazia ele achar que já tinha resposta
+const _CP_FRASE = { gh: 'O GH está olhando o teu caso.', feito: 'Já está no teu protocolo.', sem_mudanca: 'Teu protocolo segue como está.', whats: 'Chama no whats do suporte pra gente te orientar direito.', whats_dor: 'Explica a dor no whats do suporte pra gente te orientar direito.', duplicado: 'Foi resolvido junto com outro pedido teu.' };
 function _chatPedEstado(p) {
   if (!p || p.fase !== 'fechado') return (p && p.fase === 'gh') ? 'gh' : 'fila';
   return Object.prototype.hasOwnProperty.call(_CP_CHIP, p.desfecho) && p.desfecho !== 'fila' && p.desfecho !== 'gh' ? p.desfecho : 'feito';
 }
 function _chatPedChip(el, est) {
   el.textContent = _CP_CHIP[est] || '';
-  el.className = 'chat-ped-chip' + (est === 'feito' ? ' ok' : ((est === 'fila' || est === 'gh') ? '' : ' neutro'));
+  el.className = 'chat-ped-chip' + (est === 'feito' ? ' ok' : ((est === 'fila' || est === 'gh' || est === 'whats') ? '' : ' neutro'));   // v766: whats pede uma ação do aluno, fica em destaque
 }
 function _chatPedidosDesenha() {
   try {
@@ -24512,7 +24512,7 @@ function _chatPedidosDesenha() {
       const chip = document.createElement('span'); _chatPedChip(chip, est);
       top.appendChild(dia); top.appendChild(chip); it.appendChild(top);
       const txt = document.createElement('div'); txt.className = 'chat-ped-txt'; txt.textContent = String(p.texto || '').slice(0, 140); it.appendChild(txt);
-      const frase = (p.fase === 'fechado' && p.para) ? String(p.para).slice(0, 160) : (_CP_FRASE[est] || '');
+      const frase = (p.fase === 'fechado' && p.para) ? String(p.para).slice(0, 160) : ((est === 'whats' && p.tipo === 'dor' ? _CP_FRASE.whats_dor : _CP_FRASE[est]) || '');
       if (frase) { const pa = document.createElement('div'); pa.className = 'chat-ped-para'; pa.textContent = frase; it.appendChild(pa); }
       lista.appendChild(it);
     });
@@ -34090,7 +34090,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v765';
+var APP_SHELL_V = 'metodo-gh-v766';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
