@@ -32402,21 +32402,11 @@ function planBlockGate(pre) {   // v512: pre = pedaço do boot; sem ele busca so
 }
 
 // Vitrine: ofusca a aba GHFLIX pra quem não assina (cosmético; clicar abre a oferta dentro do iframe).
-function ghflixTabState(pre) {   // v512: pre = pedaço do boot
-  try {
-    if (typeof SHEET_ID === 'undefined' || !SHEET_ID) return;
-    var ep = 'https://metodogh-api.vercel.app/exec';   // v625
-    (pre ? Promise.resolve(pre) : fetch(ep + '?action=ghflixAccess&id=' + encodeURIComponent(SHEET_ID))
-      .then(function (r) { return r.json(); }))
-      .then(function (j) {
-        if (!(j && j.liberado)) {
-          var btn = document.getElementById('navGhflix');
-          if (btn) btn.classList.add('locked');
-          var bn = document.getElementById('bnGhflix');
-          if (bn) bn.classList.add('locked');
-        }
-      }).catch(function () {});
-  } catch (e) {}
+// v767 (GH 14/12: "tem que tirar esse login, tem que ficar aberto/acessível pra todos"): o GHFlix ficou aberto, o player
+// não pede login nem confere acesso (GHFlix, commit 522d159). O app parou de pintar o cadeado na aba e de consultar
+// ghflixAccess: da v512 à v766 o botão ganhava a classe locked quando o servidor devolvia liberado false.
+function ghflixTabState(pre) {
+  try { ['navGhflix', 'bnGhflix', 'maisGhflix'].forEach(function (k) { var b = document.getElementById(k); if (b) b.classList.remove('locked'); }); } catch (e) {}
 }
 
 // ══ v512 ("fluidez", GH 23/09/2026): UMA chamada ao Apps Script na abertura (action=boot) no lugar de 9 a 11
@@ -34090,7 +34080,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v766';
+var APP_SHELL_V = 'metodo-gh-v767';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
