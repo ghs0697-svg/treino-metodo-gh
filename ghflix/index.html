@@ -308,7 +308,9 @@ const MUSCULOS=['Peito','Costas','Ombro','Bíceps','Tríceps','Antebraço','Quad
 const FILTROS=['Tudo','Execução','Correção de técnica','Conceito','Mito','Nutrição','Mobilidade','Treinos completos'];
 let IDX=null, filtro='Tudo', termo='';
 /* vitrine aberta: todo mundo navega; o cadeado aparece so na hora do play */
-const ACESSO={liberado:IS_LOCAL||IS_PREVIEW,pronto:false};
+/* GHFLIX ABERTO (GH 14/12/2026): "tem que tirar esse login, tem que ficar aberto/acessivel pra todos".
+   Sem login, sem cadeado, sem assinatura: todo mundo assiste tudo. */
+const ACESSO={liberado:true,pronto:true};
 /* token de reproducao: o /api/v so serve video com carimbo do /api/t (assinante).
    URL absoluta porque a copia do app roda em app.metodogh.com.br */
 const TOKEN_ENDPOINT='https://ghflix.metodogh.com.br/api/t';
@@ -323,8 +325,7 @@ async function mintToken(){
     const qs=new URLSearchParams();
     if(ALUNO_ID)qs.set('id',ALUNO_ID);
     else{ const em=emailSalvo(); if(em)qs.set('email',em); else{ const dc=docSalvo(); if(dc){ qs.set('cpf',dc); qs.set('phone',dc); } } }
-    if(![...qs.keys()].length)return;
-    const r=await fetch(TOKEN_ENDPOINT+'?'+qs.toString());
+    const r=await fetch(TOKEN_ENDPOINT+([...qs.keys()].length?'?'+qs.toString():''));
     const j=await r.json();
     if(j&&j.ok&&j.t)TOKEN=j.t;
   }catch(e){}
@@ -811,22 +812,9 @@ loadCatalog();
 /* CACHE DE ACESSO (6h): o Apps Script leva 2-3s pra responder e quem clicava
    num video nesse meio tempo via o cadeado indevido (aluno liberado com cara
    de bloqueado). Com o cache, as proximas aberturas ja nascem liberadas. */
-const ACC_KEY='ghflix_acc_'+(ALUNO_ID||emailSalvo()||docSalvo()||'anon');
-try{
-  const c=JSON.parse(localStorage.getItem(ACC_KEY)||'null');
-  if(c&&c.lib&&(Date.now()-c.ts)<6*3600e3){ ACESSO.liberado=true; ACESSO.pronto=true; mintToken(); syncAuthUI(); }
-}catch(e){}
-const ACCESS_PROMISE=checkAccess().then(acc=>{
-  ACESSO.liberado=!!(acc&&acc.liberado)||IS_LOCAL||IS_PREVIEW;
-  ACESSO.pronto=true;
-  if(ACESSO.liberado)mintToken(); /* carimbo de reproducao do /api/v */
-  try{
-    if(ACESSO.liberado)localStorage.setItem(ACC_KEY,JSON.stringify({lib:1,ts:Date.now()}));
-    else localStorage.removeItem(ACC_KEY);
-  }catch(e){}
-  syncAuthUI();
-  if(IDX)render(); /* re-render pra badges GRÁTIS/cadeado refletirem o estado */
-});
+/* aberto pra todos: nao checa acesso, so pega o carimbo de reproducao do /api/v */
+const ACCESS_PROMISE=Promise.resolve();
+mintToken(); syncAuthUI();
 
 /* O app manda o aluno pra ca quando ele toca numa aula dentro do exercicio do
    treino. Dois caminhos: ?abrir=<id> na URL (iframe recem-montado) ou aviso por
