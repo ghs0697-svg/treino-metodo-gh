@@ -470,6 +470,12 @@
   .set-in.set-kg { width: 58px; } .set-in.set-pl { width: 44px; } .set-in.set-reps { width: 52px; }
   /* "sobrou" = reps que sobraram na série (percepção de esforço, casa com o Esforço-alvo) */
   .set-head .sh-rs { width: 46px; } .set-in.set-rs { width: 46px; }
+  /* v772 (GH 17/12): descanso que o aluno fez, em segundos. Mesmo jeito do sobrou. */
+  .set-head .sh-ds, .set-in.set-ds { width: 46px; }
+  .set-head .sh-ds { cursor: default; }
+  .set-head .sh-ds, .set-in.set-ds { flex-shrink: 0; }   /* título e caixa sempre da mesma largura (título encolhia e saía da coluna) */
+  body.fonte-gg:not(.modo-simples) .set-head .sh-ds, body.fonte-gg:not(.modo-simples) .set-in.set-ds { width: 30px; min-width: 0; padding-left: 1px; padding-right: 1px; }
+  body.fonte-gg:not(.modo-simples) .set-head .sh-ds { font-size: 8px; letter-spacing: 0; }
   /* v584 VERSÃO SIMPLES (GH 22/10: aluno achando o app difícil): a tela de treino fica só com o registro (carga, reps,
      RIR e RPE). Tudo escondido por CSS com a classe body.modo-simples; nada é apagado nem deixa de salvar. O RPE é a
      mesma informação do "sobrou" (RIR) vista do outro lado: RPE = 10 menos o RIR. Só o RIR é gravado (caminho de carga
@@ -540,6 +546,8 @@
   body.modo-simples .set-head > span.sh-rs::after { content: 'Sobrou\A(RIR)' !important; }
   body.modo-simples .set-head > span.sh-rpe { font-size: 0 !important; }
   body.modo-simples .set-head > span.sh-rpe::after { content: 'Esforço\A(RPE)'; }
+  body.modo-simples .set-head > span.sh-ds { font-size: 0 !important; }
+  body.modo-simples .set-head > span.sh-ds::after { content: 'Descanso\A(seg)'; }
   body.modo-simples .set-head .rs-info-btn { width: 24px; height: 24px; font-size: 12px; }
   /* letra aumentada no máximo (ggg/gggg): a página já vem com zoom, os títulos da grade voltam pro tamanho da Completa */
   body.modo-simples.fonte-ggg .set-head > span, body.modo-simples.fonte-ggg .set-head > span::after, body.modo-simples.fonte-ggg .set-head > span::before { font-size: 8.5px !important; }
@@ -635,6 +643,7 @@
     .set-head .sh-pl, .set-in.set-pl { width: 38px; }
     .set-head .sh-reps, .set-in.set-reps { width: 44px; }
     .set-head .sh-rs, .set-in.set-rs { width: 40px; }
+    .set-head .sh-ds, .set-in.set-ds { width: 40px; }
     .set-in { font-size: 13px; padding: 6px 2px; }
     .set-prev { font-size: 10.5px; margin-left: 0; }
     .set-prev .sp-lb { display: none; }   /* "ant:" vira so o numero: "12kg x10" */
@@ -6643,13 +6652,16 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   /* 5) grade de séries sem carga anterior em nenhuma linha: os campos dividem a largura do cartão (84 px = número da série, 4 vãos e o "i") */
   @supports selector(:has(*)) {
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-kg,
-    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-kg { width: calc((100% - 84px) * .28); flex: none; }
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-kg { width: calc((100% - 88px) * .27); flex: none; }
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-pl,
-    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-pl { width: calc((100% - 84px) * .21); flex: none; }
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-pl { width: calc((100% - 88px) * .12); flex: none; }
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-reps,
-    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-reps { width: calc((100% - 84px) * .28); flex: none; }
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-reps { width: calc((100% - 88px) * .28); flex: none; }
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-rs,
-    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-rs { width: calc((100% - 84px) * .23); flex: none; }
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-rs { width: calc((100% - 88px) * .18); flex: none; }
+    /* v772: a caixa do descanso entra na divisão (placa e sobrou cedem; peso e repetições quase iguais, a faixa segue cabendo) */
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-ds,
+    body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-ds { width: calc((100% - 88px) * .15); flex: none; }
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-row .set-in { padding-left: 4px; padding-right: 4px; }
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-prev,
     body:not(.modo-simples):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-prev { display: none; }
@@ -6667,11 +6679,18 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
     body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head > span { letter-spacing: 0; }
     /* no segundo nível o campo das repetições ganha um pouco da largura dos outros, pra faixa caber */
     body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-kg,
-    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-kg { width: calc((100% - 84px) * .26); }
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-kg { width: calc((100% - 88px) * .25); }
     body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-pl,
-    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-pl { width: calc((100% - 84px) * .18); }
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-pl { width: calc((100% - 88px) * .11); }
     body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-reps,
-    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-reps { width: calc((100% - 84px) * .33); }
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-reps { width: calc((100% - 88px) * .32); }
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-rs,
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-rs { width: calc((100% - 88px) * .17); }
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-ds,
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-ds { width: calc((100% - 88px) * .15); }
+    /* letra grande: o descanso tem piso (3 algarismos inteiros); tem folga no fim da linha */
+    body.fonte-gg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-ds, body.fonte-gg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-ds,
+    body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-in.set-ds, body.fonte-ggg:not(.modo-simples) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) .set-head .sh-ds { min-width: 26px; }
   }
   /* 6) dieta: nome da refeição na linha inteira, botões na linha de baixo */
   .diet-meal-header { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
@@ -7481,12 +7500,18 @@ body:not(.modo-simples).fonte-gg .sets-grid .set-in.set-rs, body:not(.modo-simpl
 .set-head .sh-rs { cursor: pointer; }
 body:not(.modo-simples) .set-head:has(.sh-prev:not(:empty)) .rs-info-btn { display: none; }
 body:not(.modo-simples) .set-head:has(.sh-prev:not(:empty)) .sh-rs { text-decoration: underline dotted; text-underline-offset: 2px; text-decoration-color: var(--fg-3); }
+/* v772: com a coluna do descanso o "i" do sobrou passava do cartão. Some sempre; o título "sobrou" (pontilhado) abre a explicação. */
+body:not(.modo-simples) .set-head .rs-info-btn { display: none; }
+body:not(.modo-simples) .set-head .sh-rs { text-decoration: underline dotted; text-underline-offset: 2px; text-decoration-color: var(--fg-3); }
 /* 11) app da loja (App Store / Play): some o "Instalar app na tela inicial" (já está instalado) */
 html.app-loja .mais-opt[onclick*="showInstallInstructions"], html.app-loja #installBtn { display: none !important; }
 /* 12) modo Intuitivo: o "i" empurrava os títulos pra fora das colunas. Some o "i" e o título "Sobrou (RIR)" abre a explicação
        (sublinhado pontilhado, igual "Peso kg" e "Placas"). */
 body.modo-simples .set-head .rs-info-btn { display: none; }
 body.modo-simples .set-head > span.sh-rs::after { text-decoration: underline dotted; text-underline-offset: 2px; }
+/* v772: no Intuitivo o título "meta" esticava (flex) e a linha tem a meta com 48 px: em exercício por tempo (prancha) os títulos
+   saíam da coluna. Título da meta com a mesma largura da meta da linha. */
+body.modo-simples .sets-grid:not(.rotulada) .set-head > span.sh-meta { flex: 0 0 48px; width: 48px; min-width: 48px; }
 /* 13) modo Intuitivo: "pesada", "média" e "leve" no campo de carga apareciam cortadas ("pesac") */
 body.modo-simples .set-row .set-in.set-kg:is([placeholder="pesada"], [placeholder="média"], [placeholder="leve"])::placeholder { font-size: 12px; letter-spacing: -.2px; }
 /* 14) modo Intuitivo: "Vídeo pro GH corrigir · treino da semana" passava da borda do card; agora quebra em duas linhas quando não cabe */
@@ -13771,7 +13796,8 @@ function saveSets(d, e, w, arr) {
     kg: (s && s.kg != null ? String(s.kg) : '').trim(),
     pl: (s && s.pl != null ? String(s.pl) : '').trim(),
     reps: (s && s.reps != null ? String(s.reps) : '').trim(),
-    rs: (s && s.rs != null ? String(s.rs) : '').trim()   // "sobrou": reps que sobraram (percepção de esforço)
+    rs: (s && s.rs != null ? String(s.rs) : '').trim(),   // "sobrou": reps que sobraram (percepção de esforço)
+    ds: (s && s.ds != null ? String(s.ds) : '').trim()   // v772 (GH 17/12): descanso que o aluno fez depois da série, em segundos
   }));
   const s1 = clean[0] || { kg: '', pl: '' };
   // v544: aparelho sem espaço (celular cheio, ou o da equipe, que abre muitos alunos) fazia a gravação falhar no meio: nada
@@ -13981,6 +14007,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   const _corteOn = _corteAtivo();   // v517: Esforço-alvo limitado (2 a 3) = sem corte, nada vira "não valeu"
   const _porTempo = _exPorTempo(_exG);   // v504: prancha, isometria, alongamento: so tempo, sem kg/placa/sobrou
   const _tUnid = _porTempo ? _tempoUnidade(_exG) : '';
+  const _dsPh = (_exG && /\d/.test(String(_exG.rest || ''))) ? String(parseIntervalSeconds(_exG.rest)) : 'seg';   // v772
   if (!sets || !sets.length) {
     const n = _serieCountPresc(_exG);
     sets = Array.from({ length: n }, () => ({ kg: '', pl: '', reps: '', rs: '' }));
@@ -14048,6 +14075,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
         <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${s.reps || ''}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${s.rs || ''}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rpe" type="number" aria-label="RPE, série ${si + 1}" inputmode="numeric" min="0" max="10" placeholder="${_tipoVale(_tipo) ? rpePh : '·'}" title="RPE: esforço de 0 a 10 (10 = não dava mais nenhuma). É o RIR visto do outro lado: RPE 9 = sobrou 1." value="${_rpeDe(s.rs)}" oninput="_rpeDigitado(this,${di},'${eiS}')" onblur="_rpeNormaliza(this)">
+        <input class="set-in set-ds" type="number" aria-label="Descanso, série ${si + 1}" inputmode="numeric" min="0" placeholder="${_dsPh}" title="Descanso que tu fez depois dessa série, em segundos" value="${s.ds || ''}" oninput="onSetField(${di},'${eiS}')">
         ${prevTxt}
         ${_co && _co.txt ? _coachIcHtml(_co) : ''}
         ${(si < _nPresc) ? '' : `<button type="button" class="set-del" onclick="removeSet(${di},'${eiS}',${si})" title="Tirar esta série extra" aria-label="Tirar a série extra ${si + 1}">&times;</button>`}
@@ -14060,7 +14088,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
       <div class="sg-sug-nota"${_sugL.some((x, si) => x && ((x.ph && !String((sets[si] || {}).kg || '').trim()) || (x.phPl && !String((sets[si] || {}).pl || '').trim()))) ? '' : ' hidden'}>Em dourado = sugestão</div>
       ${label ? `<div class="carga-label" style="font-size:10px;margin-bottom:2px;">${label}</div>` : ''}
       ${evo}${melhor}
-      <div class="set-head">${_rotulada ? `<span class="set-num sh-tipo" role="button" onclick="openSeriesExplica('')" title="Como fazer cada série">tipo<i>?</i></span>` : '<span class="set-num"></span>'}<span class="sh-meta">meta</span><span class="sh-kg" onclick="openGlossario('kg')" title="De cada lado ou o total?">${getUnit()}</span><span class="sh-pl" onclick="openPlacaInfo()" title="O que e placa?">placa</span><span class="sh-reps">${_porTempo ? _tUnid : 'reps'}</span><span class="sh-rs" onclick="openSobrouInfo()" title="Quantas repetições sobraram">sobrou</span><span class="sh-rpe" title="Esforço de 0 a 10">RPE</span><button type="button" class="rs-info-btn" onclick="openSobrouInfo()" aria-label="O que é o sobrou?">i</button><span class="sh-prev">${(prev && prev.length) ? 'última vez' : ''}</span></div>
+      <div class="set-head">${_rotulada ? `<span class="set-num sh-tipo" role="button" onclick="openSeriesExplica('')" title="Como fazer cada série">tipo<i>?</i></span>` : '<span class="set-num"></span>'}<span class="sh-meta">meta</span><span class="sh-kg" onclick="openGlossario('kg')" title="De cada lado ou o total?">${getUnit()}</span><span class="sh-pl" onclick="openPlacaInfo()" title="O que e placa?">placa</span><span class="sh-reps">${_porTempo ? _tUnid : 'reps'}</span><span class="sh-rs" onclick="openSobrouInfo()" title="Quantas repetições sobraram">sobrou</span><span class="sh-rpe" title="Esforço de 0 a 10">RPE</span><span class="sh-ds" title="Descanso que tu fez, em segundos">desc</span><button type="button" class="rs-info-btn" onclick="openSobrouInfo()" aria-label="O que é o sobrou?">i</button><span class="sh-prev">${(prev && prev.length) ? 'última vez' : ''}</span></div>
       ${rows}
       ${(noAdd || sets.length >= _nPresc + 2 || sets.length >= 12) ? '' : `<button type="button" class="set-add" onclick="addSet(${di},'${eiS}')" title="Abre uma série VÁLIDA a mais, além do que foi prescrito (por tua conta)">${_rotulada ? '+ válida extra' : '+ série extra'}</button>`}
     </div>`;
@@ -14092,7 +14120,8 @@ function _readSetsFromDom(di, ei) {
     kg: _kgDe(r, i),
     pl: ((r.querySelector('.set-pl') || {}).value || '').trim(),
     reps: ((r.querySelector('.set-reps') || {}).value || '').trim(),
-    rs: ((r.querySelector('.set-rs') || {}).value || '').trim()
+    rs: ((r.querySelector('.set-rs') || {}).value || '').trim(),
+    ds: ((r.querySelector('.set-ds') || {}).value || '').trim()   // v772
   }));
 }
 function _reRenderSetsGrid(di, ei) {
@@ -14309,7 +14338,7 @@ function _setSvKey(ei) { const m = String(ei).match(/^(\d+)[ab]$/); return m ? m
 function _setsBase(di, ei) {
   let arr = null;
   try { arr = loadSets(di, ei, currentWeek); } catch (_) { arr = null; }
-  arr = Array.isArray(arr) ? arr.map(s => ({ kg: (s && s.kg) || '', pl: (s && s.pl) || '', reps: (s && s.reps) || '', rs: (s && s.rs) || '' })) : [];
+  arr = Array.isArray(arr) ? arr.map(s => ({ kg: (s && s.kg) || '', pl: (s && s.pl) || '', reps: (s && s.reps) || '', rs: (s && s.rs) || '', ds: (s && s.ds) || '' })) : [];
   const n = _serieCountPresc(_exObjAt(di, ei));
   while (arr.length < n) arr.push({ kg: '', pl: '', reps: '', rs: '' });
   return arr;
@@ -34502,7 +34531,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v771';
+var APP_SHELL_V = 'metodo-gh-v772';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
