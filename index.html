@@ -30393,6 +30393,8 @@ function cardioSessFecha() { _cs = null; try { teHide('cardioSessModal'); } catc
 // já registrou à mão o mesmo tipo de cardio não recebe cópia. Cardio de hoje marca o dia como o botão; dia passado da semana só
 // marca no aparelho (igual ao restore), o ranking segue contando o que foi marcado no dia.
 const SAUDE_PERM = ['READ_WORKOUTS', 'READ_HEART_RATE', 'READ_DISTANCE', 'READ_ACTIVE_CALORIES', 'READ_TOTAL_CALORIES'];
+// v773 (GH 18/12, decisão 2a): a Play recusou a 1.0.6 por acesso excessivo; no Android (1.0.7) só exercício e distância, sem FC e calorias
+const SAUDE_PERM_ANDROID = ['READ_WORKOUTS', 'READ_DISTANCE'];
 const SAUDE_TIPO = {
   running: 'rua', walking: 'rua', hiking: 'rua', cycling: 'rua', handCycling: 'rua', wheelchairRunPace: 'rua', wheelchairWalkPace: 'rua',
   RUNNING: 'rua', WALKING: 'rua', HIKING: 'rua', BIKING: 'rua', WHEELCHAIR: 'rua',
@@ -30444,7 +30446,7 @@ async function _saudePuxa(manual) {
     let desde = 0; try { desde = Number(localStorage.getItem('gh_saude_ate_' + SHEET_ID)) || 0; } catch (_) {}
     const piso = agora.getTime() - 7 * 864e5;                       // primeira vez: a última semana
     const ini = new Date(Math.max(piso - 7 * 864e5, desde ? desde - 2 * 864e5 : piso));   // 2 dias de folga: o Strava às vezes grava no Saúde mais tarde
-    const r = await P.queryWorkouts({ startDate: ini.toISOString(), endDate: agora.toISOString(), includeHeartRate: true, includeRoute: false, includeSteps: false });
+    const r = await P.queryWorkouts({ startDate: ini.toISOString(), endDate: agora.toISOString(), includeHeartRate: !_saudeAndroid(), includeRoute: false, includeSteps: false });
     const lista = (r && Array.isArray(r.workouts)) ? r.workouts : [];
     const a = _csLista(), ids = new Set(a.map(x => x.id)), hojeK = todayKey(), semIni = _csIso(_cardioWeekStart());
     const manuais = new Set(a.filter(x => !/^s/.test(String(x.id))).map(x => x.d + '|' + x.tipo));
@@ -30485,7 +30487,7 @@ async function saudeBotao() {
       else _ghToast('O Saúde não está disponível neste aparelho.');
       return;
     }
-    const pr = await P.requestHealthPermissions({ permissions: SAUDE_PERM });
+    const pr = await P.requestHealthPermissions({ permissions: _saudeAndroid() ? SAUDE_PERM_ANDROID : SAUDE_PERM });
     if (_saudeAndroid()) {
       const ok = pr && Array.isArray(pr.permissions) && pr.permissions.some(o => o && o.READ_WORKOUTS === true);
       if (!ok) { _ghToast('Libera "Exercícios" pro Método GH no Health Connect.'); try { await P.openHealthConnectSettings(); } catch (_) {} return; }
@@ -34531,7 +34533,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v772';
+var APP_SHELL_V = 'metodo-gh-v773';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
