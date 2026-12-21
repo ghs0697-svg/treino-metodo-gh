@@ -1048,9 +1048,9 @@
   .rk-breakdown { grid-column: 1 / -1; display: flex; gap: 14px; margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(212,175,106,0.22); }
   .rk-story { grid-column: 1 / -1; margin-top: 6px; padding-top: 7px; border-top: 1px dashed rgba(212,175,106,0.22); font-size: 11.5px; line-height: 1.5; color: #cfc6b4; }
   .rk-story.ok { color: #7bc67e; }
-  .rk-story-form { display: flex; gap: 7px; margin-top: 7px; }
-  .rk-story-form input { flex: 1; min-width: 0; background: #0e0d0c; border: 1px solid #2b2620; border-radius: 9px; color: #E0DCD3; font: inherit; font-size: 14px; height: 38px; padding: 0 11px; }
-  .rk-story-form button { height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--gold); background: rgba(212,175,106,.12); color: var(--gold); font-weight: 700; font-size: 13px; cursor: pointer; }
+  .rk-story-form, .dr-form { display: flex; gap: 7px; margin-top: 7px; }
+  .rk-story-form input, .dr-form input { flex: 1; min-width: 0; background: #0e0d0c; border: 1px solid #2b2620; border-radius: 9px; color: #E0DCD3; font: inherit; font-size: 14px; height: 38px; padding: 0 11px; }
+  .rk-story-form button, .dr-form button { height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--gold); background: rgba(212,175,106,.12); color: var(--gold); font-weight: 700; font-size: 13px; cursor: pointer; }
   .rk-story-nao { display: inline-block; background: none; border: 0; color: #8d8579; font: inherit; font-size: 11px; text-decoration: underline; padding: 4px 0; cursor: pointer; }
   .rk-bd { font-size: 10.5px; color: #b8b2a6; }
   .rk-bd b { color: var(--gold); font-weight: 800; }
@@ -1562,6 +1562,14 @@
   .ig-aviso-ic { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(212,175,106,.14); color: var(--gold); }
   .ig-aviso-ic svg { width: 22px; height: 22px; }
   .ig-aviso-bts { display: flex; gap: 14px; justify-content: center; margin-top: 4px; }
+  /* v774: retorno de dor (A dor melhorou? Melhorou / Ainda dói) */
+  .dr-chip { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--gold); background: rgba(212,175,106,.14); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dr-bts { display: flex; gap: 8px; margin-top: 12px; }
+  .dr-bt { flex: 1 1 0; min-height: 44px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .dr-ok { background: var(--gold); color: #111; border: 1px solid var(--gold); }
+  .dr-doi { background: none; color: var(--white); border: 1px solid rgba(212,175,106,.5); }
+  .dr-bt:disabled { opacity: .55; }
+  #dorRetForm { margin-top: 10px; }
   .proto-aviso-txt { flex: 1; min-width: 0; }
   .proto-aviso-title { color: var(--white); font-weight: 700; font-size: 13px; letter-spacing: 0.01em; }
   .proto-aviso-sub { color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 1px; }
@@ -5200,7 +5208,7 @@ html[data-theme="light"] .rk-name { color: var(--fg); }
 html[data-theme="light"] .rk-meta { color: var(--fg-2); }
 html[data-theme="light"] .rk-story { color: var(--fg); }
 html[data-theme="light"] .rk-story.ok { color: hsl(122, 40%, 36%); }
-html[data-theme="light"] .rk-story-form input { background: var(--glass-2); border-color: var(--glass-line); color: var(--fg); }
+html[data-theme="light"] .rk-story-form input, html[data-theme="light"] .dr-form input { background: var(--glass-2); border-color: var(--glass-line); color: var(--fg); }
 html[data-theme="light"] .rk-story-nao { color: var(--fg-2); }
 html[data-theme="light"] .rk-bd { color: var(--fg-2); }
 html[data-theme="light"] .rk-bd.soon { color: var(--fg-2); }
@@ -6997,6 +7005,21 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
 <div id="equipeVencidoBanner" style="display:none;background:#2a1f10;border-bottom:1px solid #6b5324;padding:9px 14px;color:#e8d9ac;font-size:12px;line-height:1.5;"></div>
 
 <!-- ══ AVISO DE REAJUSTE / AJUSTE NO PROTOCOLO (substitui o hook do WhatsApp) ══ -->
+<!-- v774 (Ajustes diários + GH 21/12, "3a"): 3 dias depois de um ajuste de DOR feito, pergunta uma vez se a dor melhorou -->
+<div id="dorRetAviso" class="loja-aviso" style="display:none;">
+  <div class="loja-aviso-top">
+    <span class="ig-aviso-ic dr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+    <div class="loja-aviso-txt">
+      <div class="loja-aviso-title" id="dorRetTit">A dor melhorou?</div>
+      <span class="dr-chip" id="dorRetEx" style="display:none;"></span>
+    </div>
+  </div>
+  <div class="dr-bts" id="dorRetBts">
+    <button type="button" class="dr-bt dr-ok" onclick="dorRetResponde('melhorou')">👍 Melhorou</button>
+    <button type="button" class="dr-bt dr-doi" onclick="dorRetAindaDoi()">Ainda dói</button>
+  </div>
+  <div class="dr-form" id="dorRetForm" style="display:none;"><input id="dorRetTxt" type="text" maxlength="200" placeholder="Quando dói? (opcional)" onkeydown="if(event.key==='Enter'){event.preventDefault();dorRetResponde('ainda_doi');}"><button type="button" onclick="dorRetResponde('ainda_doi')">Enviar</button></div>
+</div>
 <!-- v741 (GH 01/12, pedido da SS Instagram): o @ do Instagram de quem já é aluno, perguntado uma vez -->
 <div id="igAviso" class="loja-aviso" style="display:none;">
   <div class="loja-aviso-top">
@@ -7956,7 +7979,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
    (mesmos ids): ficam no #hjParque escondido e o renderHojeScreen põe eles no cartão. O painel do treinador fica como era. */
 var _HJ_MOVE = (function () { try { var p = new URLSearchParams(location.search); return !(p.has('editor') || p.has('admin') || p.get('edit') === '1'); } catch (_) { return false; } })();
 var _HJ_PROTO_IDS = ['lastModBadge', 'proxReajusteBadge', 'protoProgress', 'studentInfo', 'hdrChips', 'modoBar'];
-var _HJ_AVISO_IDS = ['igAviso', 'lojaAviso'];
+var _HJ_AVISO_IDS = ['dorRetAviso', 'igAviso', 'lojaAviso'];   // v774: retorno de dor em cima
 function _hjProtoParque() {
   if (!_HJ_MOVE) return;
   var p = document.getElementById('hjParque'); if (!p) return;
@@ -17169,6 +17192,76 @@ function igAvisoPula(naoUsa) {
   _igAvisoMarca_(naoUsa ? 'nao_usa' : 'pulou');
   if (naoUsa) _ghToast('Combinado, não pergunto mais.', 4000);
 }
+// ══ v774 (pedido da Ajustes diários, GH 21/12 "3a"): RETORNO DE DOR. 3 a 10 dias depois de um pedido de DOR fechado como feito,
+// a tela Hoje pergunta uma vez "A dor no <onde> melhorou?" com Melhorou / Ainda dói. Quem decide se pergunta é o servidor
+// (ajustes_aluno devolve "retorno"); a resposta vai pelo POST retorno_dor, que grava só a col N (Retorno) daquela linha da
+// AJUSTES_PEDIDOS e, no "Ainda dói", abre a linha "DOR · retorno · <exercício>" pro robô da Ajustes. Só a tela pergunta:
+// o bot do chat não faz essa pergunta (combinado com a Agentes). Consulta no máximo de 6 em 6 horas por aparelho.
+let _dorRet = null;
+function _dorRetChave(s) { return 'gh_dorret_' + s + '_' + (typeof SHEET_ID !== 'undefined' ? SHEET_ID : 'x'); }
+function _dorRetPode_() {
+  try {
+    const bp = new URLSearchParams(location.search);
+    return !!(typeof SHEET_ID !== 'undefined' && SHEET_ID && typeof LOG_ENDPOINT !== 'undefined' && !bp.has('editor') && !bp.has('admin') && bp.get('edit') !== '1');
+  } catch (_) { return false; }
+}
+function _dorRetRespondido(reqId) { try { return !!localStorage.getItem('gh_dorret_resp_' + reqId); } catch (_) { return false; } }
+function _dorRetDesenha() {
+  const el = document.getElementById('dorRetAviso'); if (!el) return;
+  const r = _dorRet;
+  if (!_dorRetPode_() || !r || !r.reqId || _dorRetRespondido(r.reqId)) { el.style.display = 'none'; return; }
+  document.getElementById('dorRetTit').textContent = r.onde_txt ? ('A dor ' + r.onde_txt + ' melhorou?') : 'A dor melhorou?';
+  const ex = document.getElementById('dorRetEx');
+  if (r.exercicio) { ex.textContent = r.exercicio; ex.style.display = ''; } else ex.style.display = 'none';
+  el.style.display = 'block';
+}
+function _dorRetAplica(j) {
+  if (!j || !j.ok) return;
+  _dorRet = (j.retorno && j.retorno.reqId) ? j.retorno : null;
+  try { localStorage.setItem(_dorRetChave('v'), JSON.stringify({ em: Date.now(), r: _dorRet })); } catch (_) {}
+  if (Array.isArray(j.dores)) { try { localStorage.setItem(_dorRetChave('dores'), JSON.stringify(j.dores.slice(0, 3))); } catch (_) {} }
+  _dorRetDesenha();
+}
+// Estado das dores pro chat do app (campo dorRetorno do /app/chat, Sala #7865): o assistente só lê, quem pergunta é a tela.
+function _dorRetEstado() {
+  try { const d = JSON.parse(localStorage.getItem(_dorRetChave('dores')) || 'null'); return Array.isArray(d) ? d.slice(0, 3) : []; } catch (_) { return []; }
+}
+function _dorRetEnvia(p) {
+  return fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+    body: JSON.stringify(Object.assign({ type: 'retorno_dor', sheetId: SHEET_ID }, p)) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+}
+function _dorRetAbre() {
+  if (!_dorRetPode_()) return;
+  try { const c = JSON.parse(localStorage.getItem(_dorRetChave('v')) || 'null'); if (c && c.r) { _dorRet = c.r; _dorRetDesenha(); } } catch (_) {}
+  // resposta que ficou sem internet: manda de novo antes de perguntar o servidor
+  let pend = null; try { pend = JSON.parse(localStorage.getItem(_dorRetChave('pend')) || 'null'); } catch (_) {}
+  const passo = pend ? _dorRetEnvia(pend).then(j => { if (j) { try { localStorage.removeItem(_dorRetChave('pend')); } catch (_) {} } }) : Promise.resolve();
+  let em = 0; try { const c = JSON.parse(localStorage.getItem(_dorRetChave('v')) || 'null'); em = (c && c.em) || 0; } catch (_) {}
+  if (Date.now() - em < 6 * 3600e3) return;
+  // a mesma leitura da faixa "Teus pedidos" do chat (uma só: abrir o chat logo depois não lê de novo)
+  passo.then(() => { if (typeof _chatPedidosCarrega === 'function') _chatPedidosCarrega(true); }).catch(() => {});
+}
+function dorRetAindaDoi() {
+  const f = document.getElementById('dorRetForm'), b = document.getElementById('dorRetBts');
+  if (f) f.style.display = ''; if (b) b.style.display = 'none';
+  try { const i = document.getElementById('dorRetTxt'); if (i) i.focus(); } catch (_) {}
+}
+async function dorRetResponde(resp) {
+  const r = _dorRet; if (!r || !r.reqId || !_dorRetPode_()) return;
+  const p = { reqId: r.reqId, resposta: resp === 'melhorou' ? 'melhorou' : 'ainda_doi' };
+  if (p.resposta === 'ainda_doi') { const i = document.getElementById('dorRetTxt'); const t = String((i && i.value) || '').trim().slice(0, 200); if (t) p.texto = t; }
+  document.querySelectorAll('#dorRetAviso button').forEach(x => { x.disabled = true; });
+  const j = await _dorRetEnvia(p);
+  try { localStorage.setItem('gh_dorret_resp_' + r.reqId, p.resposta + '|' + Date.now()); } catch (_) {}
+  if (!j) { try { localStorage.setItem(_dorRetChave('pend'), JSON.stringify(p)); } catch (_) {} }   // sem internet: manda de novo na próxima abertura; recusa do servidor não volta
+  document.querySelectorAll('#dorRetAviso button').forEach(x => { x.disabled = false; });
+  const el = document.getElementById('dorRetAviso'); if (el) el.style.display = 'none';
+  _dorRet = null; try { localStorage.setItem(_dorRetChave('v'), JSON.stringify({ em: Date.now(), r: null })); } catch (_) {}
+  try { const ds = _dorRetEstado(), x = ds.find(d => d && d.resposta === 'esperando' && (d.exercicio || '') === (r.exercicio || '') && (d.onde || '') === (r.onde || ''));
+    if (x) { x.resposta = p.resposta; localStorage.setItem(_dorRetChave('dores'), JSON.stringify(ds)); } } catch (_) {}
+  _ghToast(p.resposta === 'melhorou' ? 'Boa! 💪' : 'Anotado. Já vou olhar teu treino de novo.', 3500);
+}
 
 function fechaLojaAviso(ja) {
   try { localStorage.setItem('gh_loja_aviso', JSON.stringify({ ja: !!ja, at: Date.now() })); } catch (_) {}
@@ -21292,6 +21385,7 @@ async function loadFromSheets(injectedText) {
     _ok_('aviso', () => { if (typeof _renderProtoAviso === 'function') _renderProtoAviso(); }); // mostra aviso salvo na hora (antes do fetch)
     _ok_('lojaAviso', () => { if (typeof _renderLojaAviso === 'function') _renderLojaAviso(); });   // v679
     _ok_('igAviso', () => { if (typeof _renderIgAviso === 'function') _renderIgAviso(); });   // v741
+    _ok_('dorRet', () => { if (typeof _dorRetAbre === 'function') _dorRetAbre(); });   // v774
     _ok_('lastmod', () => loadAndShowLastModified());
     _ok_('unidade', () => updateUnitToggleLabel());
     renderExercises();   // render IMEDIATO dos exercicios (do local) — NAO espera rede. Senao um flush numa rede ruim segurava os cards do dia em branco.
@@ -24848,7 +24942,7 @@ function _chatPedidosCarrega(forca) {
     _chatPed.indo = true; _chatPed.em = Date.now();
     fetch(LOG_ENDPOINT + '?action=ajustes_aluno&sheetId=' + encodeURIComponent(SHEET_ID) + '&_=' + Date.now(), { cache: 'no-store' })
       .then(r => r.json())
-      .then(j => { if (j && j.ok && Array.isArray(j.pedidos)) _chatPed.lista = j.pedidos.slice(0, 5); })
+      .then(j => { if (j && j.ok && Array.isArray(j.pedidos)) _chatPed.lista = j.pedidos.slice(0, 5); try { if (typeof _dorRetAplica === 'function') _dorRetAplica(j); } catch (_) {} })
       .catch(() => {})
       .then(() => { _chatPed.indo = false; _chatPedidosDesenha(); });
   } catch (_) { _chatPed.indo = false; }
@@ -25387,7 +25481,8 @@ async function sendChat() {
             mensagem: text,
             modo: 'ajuste', // aluno escolheu "pedir ajuste": backend classifica CONSERVADOR (só 'resposta' se for pergunta pura) e devolve 'resposta' pra mostrar se for dúvida; na dúvida mantém pro_gh.
             historico: _chatHistory.slice(-11, -1),
-            proxReajuste: _proxReajusteBR || ''
+            proxReajuste: _proxReajusteBR || '',
+            dorRetorno: (typeof _dorRetEstado === 'function') ? _dorRetEstado() : []   // v774: estado das dores (só leitura pro assistente)
           }),
           signal: ctrl.signal
         });
@@ -25437,7 +25532,8 @@ async function sendChat() {
         mensagem: text,
         modo: 'duvida', // aluno em "tirar dúvida": backend deve RESPONDER (não só classificar) e SEGUIR devolvendo tipo como palpite (pro_gh vira nudge no app, sem auto-registrar). NÃO suprimir pro_gh.
         historico: _chatHistory.slice(-11, -1), // até 10 trocas anteriores (sem a atual)
-        proxReajuste: _proxReajusteBR || '' // data da próxima anamnese de reajuste, pro bot usar se o aluno perguntar
+        proxReajuste: _proxReajusteBR || '', // data da próxima anamnese de reajuste, pro bot usar se o aluno perguntar
+        dorRetorno: (typeof _dorRetEstado === 'function') ? _dorRetEstado() : []   // v774: estado das dores dos últimos 30 dias; o assistente nunca pergunta, só sabe
       })
     });
     const j = await r.json().catch(() => ({}));
@@ -34533,7 +34629,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v773';
+var APP_SHELL_V = 'metodo-gh-v774';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
