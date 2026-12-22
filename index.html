@@ -11778,7 +11778,9 @@ function _volGluteoGrande(itens) {
   });
   return band || dir >= 8;
 }
-function _volMinDe(g, meta) { const m = _VOL_MIN[g] || 0; return m ? Math.min(m, meta || 0) : 0; }
+// v777: no protocolo de mulher o peito não tem mínimo. A regra do GH pra peito feminino é teto (no máximo 2 exercícios),
+// não piso, e os moldes dele chegam a não ter peito nenhum.
+function _volMinDe(g, meta, fem) { if (fem && g === 'peito') return 0; const m = _VOL_MIN[g] || 0; return m ? Math.min(m, meta || 0) : 0; }
 // Séries válidas que o aluno FEZ nesta semana, por grupo: linha válida (val ou bo) com repetição anotada e que valeu
 // pela régua (sobrou dentro do limite). Só lê a grade salva, nunca escreve.
 function _volFeitoSemana(fino) {
@@ -17556,12 +17558,13 @@ function notifyDayCompletion(di, shared, diaFixo) {
 // ══ MODO POUCO TEMPO (GH 2026-07-29) — corta o treino do dia, NUNCA inventa ══
 // O aluno escolhe 30/45 min e o app mantém os exercícios NA ORDEM do protocolo (que já é
 // ordem de prioridade do GH) até caber no tempo; o resto fica esmaecido "se sobrar tempo".
-// Descanso no modo curto: máx 30s isolados / máx 50s compostos (números do GH). Aquecimento
+// Descanso no modo curto: nunca abaixo de 60 s (GH 22/12/2026, v777; antes era 30 s isolado e 50 s composto). Quem tem
+// mais de 60 s prescrito cai pra 60; quem tem menos fica como está. O tempo fecha cortando exercício, não descanso. Aquecimento
 // nunca cai, bi-set nunca é separado (é 1 card), piso de 4 exercícios. Dia curto PONTUA
 // normal (decisão GH). Ativação registrada na mestre (aba MODO_CURTO), atrelada ao aluno.
 const _SHORT_ISO = /rosca|tr[ií]ceps|crucifixo|voador|crossover|eleva[çc][ãa]o|cadeira|mesa flexora|panturr|encolhimento|abdominal|prancha|coice|pulldown|extensora|flexora|adutor|abdutor|face ?pull|pullover|serrote|remada alta/i;
 function _shortIsIsolado(nome) { return _SHORT_ISO.test(String(nome || '')); }
-function _shortRestCap(nome) { return _shortIsIsolado(nome) ? 30 : 50; }
+function _shortRestCap(nome) { return 60; }
 function _shortKey() { return `gh_short_${STUDENT_ID}_${todayKey()}`; }
 function _shortMin() { try { return parseInt(localStorage.getItem(_shortKey()) || '0', 10) || 0; } catch (_) { return 0; } }
 // ── v776 (GH 21/12: "qnd o modo de treino passa pro modo rápido tem que ser abordado o treino nesse sentido, n apenas em
@@ -17619,12 +17622,12 @@ function _shortPlano(di) {
     if (x.aq) { entra(x, true); return; }                          // aquecimento sempre fica
     if (!x.princ) return;
     if (ehPri(x.princ)) { entra(x, true); return; }
-    if (!x.post && _SHORT_GRANDES.indexOf(x.princ) >= 0 && !visto.has(x.princ)) { visto.add(x.princ); entra(x, true); }
+    if (!x.post && _SHORT_GRANDES.indexOf(x.princ) >= 0 && !(fino && x.princ === 'peito') && !visto.has(x.princ)) { visto.add(x.princ); entra(x, true); }
   });
   // 2) cota do dia do mínimo semanal, por músculo (em meias séries, arredonda pra cima)
   const dia = {}; info.forEach(x => { if (x && !x.aq) x.ms.forEach((v, g) => { dia[g] = (dia[g] || 0) + v; }); });
   const cota = {};
-  Object.keys(dia).forEach(g => { const mn = _volMinDe(g, sem[g] || 0); if (mn > 0 && sem[g] > 0) cota[g] = Math.min(dia[g], Math.ceil(mn * dia[g] / sem[g] * 2) / 2); });
+  Object.keys(dia).forEach(g => { const mn = _volMinDe(g, sem[g] || 0, fino); if (mn > 0 && sem[g] > 0) cota[g] = Math.min(dia[g], Math.ceil(mn * dia[g] / sem[g] * 2) / 2); });
   const ordemG = _VOL_ORDEM2.filter(g => cota[g] > 0);
   ordemG.forEach(g => { info.forEach(x => { if (!x || x.aq || keep.has(x.ei) || x.princ !== g) return; if ((acum[g] || 0) < cota[g]) entra(x, true); }); });
   ordemG.forEach(g => { info.forEach(x => { if (!x || x.aq || keep.has(x.ei) || !(x.ms.get(g) > 0)) return; if ((acum[g] || 0) < cota[g]) entra(x, true); }); });
@@ -17665,7 +17668,7 @@ function openShortMode() {
   m.id = 'shortModeMenu'; m.className = 'rs-menu on';
   const cur = _shortMin();
   m.innerHTML = `<div class="rs-menu-sheet">
-    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;">Sem tempo hoje? O app corta exercício inteiro e mantém o <b style="color:#f1ede4;">mínimo de cada músculo</b>, o que segura o que tu já ganhou. O resto fica pra quando sobrar tempo. Descanso encurta junto (30s isolados · 50s compostos). O dia conta normal no teu ranking.</div>
+    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;">Sem tempo hoje? O app corta exercício inteiro e mantém o <b style="color:#f1ede4;">mínimo de cada músculo</b>, o que segura o que tu já ganhou. O resto fica pra quando sobrar tempo. Descanso longo encurta pra 60s, nunca menos. O dia conta normal no teu ranking.</div>
     <button onclick="setShortMode(30)">${cur === 30 ? '✓ ' : ''}Treino de 30 minutos</button>
     <button onclick="setShortMode(45)">${cur === 45 ? '✓ ' : ''}Treino de 45 minutos</button>
     ${cur ? '<button onclick="setShortMode(0)">Voltar pro treino completo</button>' : ''}
@@ -17955,10 +17958,10 @@ function volSemanaAbre() {
   const bloco = (typeof _activeBlocoName === 'function' && _activeBlocoName()) || '';
   const fig = front => `<svg viewBox="0 0 106 232" role="img" aria-label="Músculos da semana (${front ? 'frente' : 'costas'})">${_mmFigura(53, front, C)}</svg>`;
   const pc = x => Math.max(0, Math.min(100, Math.round(x / max * 100)));
-  const temMin = gs.some(g => _volMinDe(g, v.t[g]) > 0);
+  const temMin = gs.some(g => _volMinDe(g, v.t[g], fino) > 0);
   // v776: a barra vai até a META (pra evoluir), o risco marca o MÍNIMO (pra manter) e o miolo cheio é o FEITO na semana
   const linha = g => {
-    const meta = v.t[g], mn = _volMinDe(g, meta), f = Math.min(feito[g] || 0, meta), ok = mn > 0 && f >= mn;
+    const meta = v.t[g], mn = _volMinDe(g, meta, fino), f = Math.min(feito[g] || 0, meta), ok = mn > 0 && f >= mn;
     return `<div class="vs-l${ok ? ' vs-ok' : ''}${f >= meta ? ' vs-cheio' : ''}" data-g="${g}" data-min="${mn}" data-feito="${_volFmt(f)}"><span class="vs-n">${_VOL_ROT[g]}</span><span class="vs-bar" role="img" aria-label="${_VOL_ROT[g]}: feito ${_volFmt(f)}, ${mn ? 'mínimo ' + _volFmt(mn) + ', ' : ''}meta ${_volFmt(meta)}"><i class="vs-meta" style="width:${pc(meta)}%"></i><i class="vs-feito" style="width:${pc(f)}%"></i>${mn ? `<u style="left:${pc(mn)}%"></u>` : ''}</span><em class="vs-mn">${mn ? _volFmt(mn) : ''}</em><b>${_volFmt(meta)}</b></div>`;
   };
   o.innerHTML = `<div class="vs-cx" role="dialog" aria-label="Séries por músculo na semana">
@@ -18332,7 +18335,7 @@ function _focusRestLbl() {
   } catch (_) {}
 }
 function startTimer(name, seconds) {
-  // modo pouco tempo: descanso encurtado (30s isolados / 50s compostos — números do GH)
+  // modo pouco tempo: descanso com teto de 60 s (v777), nunca abaixo disso
   if (typeof _shortMin === 'function' && _shortMin() && seconds > 0) seconds = Math.min(seconds, _shortRestCap(name));
   _timerLeft = seconds;
   _timerTotal = seconds;
@@ -34852,7 +34855,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v776';
+var APP_SHELL_V = 'metodo-gh-v777';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
