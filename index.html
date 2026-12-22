@@ -6883,6 +6883,61 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   .diet-meal-card.dm-fora .dm-nome, .diet-meal-card:has(.diet-meal-check.done) .dm-nome { position: relative; padding-right: 26px; cursor: pointer; }
   .diet-meal-card.dm-fora .dm-nome::after, .diet-meal-card:has(.diet-meal-check.done) .dm-nome::after { content: ''; position: absolute; right: 5px; top: 4px; width: 7px; height: 7px; border-right: 2px solid var(--fg-3); border-bottom: 2px solid var(--fg-3); transform: rotate(45deg); transition: transform .2s ease, top .2s ease; opacity: .85; }
   .diet-meal-card.dm-fora.ver .dm-nome::after, .diet-meal-card.ver:has(.diet-meal-check.done) .dm-nome::after { transform: rotate(-135deg); top: 8px; }
+
+  /* ══ v775 (GH 21/12, prints do topo do treino e do cartão aberto: "tá muito feio essa apresentação", "o visual tá muito poluído").
+     Só a casca: nenhum campo, botão ou aviso saiu. O que muda é quanta coisa grita ao mesmo tempo.
+     Topo: o nome do treino em letra normal e grande (dois grupos principais), o resto numa linha fina, "Treino de hoje" numa linha só.
+     Cartão: campo sem borda colorida (vazio = fundo apagado, preenchido = fundo claro), um destaque só por linha, botões numa barra só. ══ */
+  :root { --s75-vazio: rgba(255, 255, 255, .05); --s75-cheio: rgba(255, 255, 255, .13); --s75-linha: rgba(255, 255, 255, .14); --s75-ruim: #F0817B; --s75-ruim-bg: rgba(240, 129, 123, .14); }
+  :root[data-theme="light"] { --s75-vazio: rgba(20, 18, 12, .045); --s75-cheio: rgba(255, 255, 255, .92); --s75-linha: rgba(20, 18, 12, .09); --s75-ruim: #B5362F; --s75-ruim-bg: rgba(200, 65, 60, .10); }
+  /* topo do treino */
+  /* "Treino de hoje" cabe numa linha ao lado dos três botões em 360 px; em tela menor ou letra aumentada ele quebra como antes, sem empurrar nada */
+  .day-hero .dh-kick-row { gap: 8px; flex-wrap: wrap; row-gap: 6px; }
+  .day-hero .dh-acoes { flex-wrap: wrap; max-width: 100%; justify-content: flex-start; }
+  .day-hero .dh-kicker { letter-spacing: .08em; font-size: 10px; }
+  .day-hero .dh-acoes { gap: 4px; }
+  html .day-hero .dh-chip { border-width: 1px; padding: 5px 7px; gap: 3px; font-weight: 700; letter-spacing: 0; }
+  @media (min-width: 400px) { .day-hero .dh-kicker { letter-spacing: .13em; font-size: 10.5px; } .day-hero .dh-acoes { gap: 5px; } html .day-hero .dh-chip { padding: 5px 8px; gap: 4px; } }
+  html .day-hero .dh-title { font-size: 23px; line-height: 1.14; letter-spacing: -.015em; font-weight: 700; margin-top: 9px; text-wrap: balance; }
+  .dh-title .dh-t1, .dh-title .dh-t2 { display: block; }
+  .dh-title i { font-style: normal; }
+  .dh-title .dh-t1 i { font-weight: 500; color: var(--fg-3); }
+  .dh-title .dh-t2 { margin-top: 5px; font-family: var(--font, inherit); font-size: 13px; line-height: 1.35; font-weight: 600; letter-spacing: 0; color: var(--fg-2); }
+  .dh-title .dh-t2 i { color: var(--fg-3); font-weight: 400; }
+  html .day-hero .dh-sub { margin-top: 6px; font-size: 12px; }
+  html .day-hero .dh-head .pg-streak, html .day-hero .dh-head .pg-week { margin-left: 0; }
+  html .day-hero .dh-head .pg-streak, html .day-hero .dh-head .pg-week:not(.hit) { background: var(--s75-vazio); background-image: none; box-shadow: none; border: 0; }
+  /* cartão aberto: campos */
+  html .sets-grid .set-row .set-in { background: var(--s75-vazio); border-color: transparent; box-shadow: none; }
+  html .sets-grid .set-row .set-in:not(:placeholder-shown) { background: var(--s75-cheio); border-color: var(--s75-linha); font-weight: 700; }
+  html .sets-grid .set-row .set-in.ph-sug { border-color: transparent; }
+  html .sets-grid .set-row .set-in:focus { border-color: var(--gold); background: var(--s75-cheio); box-shadow: 0 0 0 3px var(--gold-soft); }
+  html .sets-grid .set-row .set-in.set-kg.kg-baixo { background: var(--s75-cheio) !important; border-color: var(--s75-linha) !important; color: var(--s75-ruim); }
+  html .sets-grid .set-row .set-in.set-kg.kg-baixo:focus { border-color: var(--gold) !important; }
+  html .sets-grid .set-row .set-in::placeholder { opacity: .62; }
+  /* tipo da série: só a válida tem cor */
+  html .sets-grid .set-row.t-aq:not(.feita) button.set-num, html .sets-grid .set-row.t-aj:not(.feita) button.set-num,
+  html .sets-grid .set-row.nv:not(.feita) button.set-num { color: var(--fg-2); border-color: transparent; background: var(--s75-vazio); }
+  /* a mesma etiqueta na tabela de prescrição (tela estreita) e na folha que explica os tipos, pra cor não mudar de um lugar pro outro */
+  html .ts-pill.t-aq, html .gl-cor.t-aq, html .ept-t.t-aq, html .ts-pill.t-aj, html .gl-cor.t-aj, html .ept-t.t-aj { color: var(--fg-2); border-color: transparent; background: var(--s75-vazio); }
+  /* avisos da linha: mesma forma, sem bola cheia */
+  html .sets-grid .set-coach-ic { border-color: transparent; background: var(--gold-soft); }
+  html .sets-grid .set-coach-ic.erro, html .sets-grid .set-coach-ic.grave { border-color: transparent !important; background: var(--s75-ruim-bg) !important; color: var(--s75-ruim) !important; }
+  /* cabeçalho da grade e linha de descanso e ritmo: sem pontilhado */
+  html .exercise-card .sets-grid .set-head > span { color: var(--fg-3); text-decoration: none !important; }
+  html .sets-grid .set-head .sh-tipo i { opacity: .75; }
+  html .exercise-card .ex-presc .gl { border-bottom: 0; }
+  /* "+ válida extra" sem moldura tracejada */
+  html .exercise-card .sets-grid .set-add { border-color: transparent; background: transparent; padding-left: 4px; color: var(--fg-2); }
+  /* botões do cartão: uma barra só, sem caixa e sombra em cada um */
+  body:not(.modo-simples) .exercise-card:not(.recolhido) .sets-footer > .ex-actions { gap: 2px; padding: 3px; border-radius: 16px; background: var(--s75-vazio); }
+  html body:not(.modo-simples) .ex-actions .ex-action-btn:not(.on):not(.sub-on) { background: transparent; background-image: none; box-shadow: none; border-color: transparent; }
+  html body:not(.modo-simples) .ex-actions .ex-action-btn { min-height: 52px; padding: 8px 2px 7px; gap: 5px; border-radius: 13px; }
+  html body:not(.modo-simples) .ex-actions .ex-action-btn:not(.on):not(.sub-on) svg { color: var(--fg-2); }
+  html body:not(.modo-simples) .ex-actions .ex-action-btn svg { width: 20px; height: 20px; }
+  html body:not(.modo-simples) .ex-actions .ex-action-btn:not(.on):not(.sub-on) .ex-action-lbl { color: var(--fg-3); font-weight: 600; }
+  /* seta de recolher sem caixa */
+  html .exercise-card .exercise-main .ex-fold { background: transparent; background-image: none; box-shadow: none; border-color: transparent; }
 </style>
 <script>
 // ══ v593 (auditoria 26/10): dois guardas que NÃO dependem do script principal (ES5 puro, primeiro script da página) ══
@@ -17792,7 +17847,7 @@ function renderMuscleMap() {
       else { const g = classifyMuscle(n); if (g !== 'aquecimento' && g !== 'outros') setLit(g, 'p'); }
     });
   });
-  if (!lit.size) { box.style.display = 'none'; return; }
+  if (!lit.size) { box.style.display = 'none'; const t0 = document.getElementById('dhTitle'); if (t0) t0.textContent = 'Dia ' + _diaRotulo(currentDay).n; return; }   // v775: sem músculo conhecido o nome não fica com o do dia anterior
   const C = g => lit.get(g) === 'p' ? '#D4AF6A' : (lit.get(g) === 's' ? '#7d6a44' : '#403a2c');
   const fig = (ox, front) => _mmFigura(ox, front, C);   // v732: a figura mora em _mmFigura (o mapa da semana usa a mesma)
   const ordem = ['peito','costas','lombar','quadriceps','posterior','gluteo','ombro','biceps','triceps','antebraco','panturrilha','abdomen'];
@@ -17800,8 +17855,31 @@ function renderMuscleMap() {
   // Título do hero do dia: grupos primários ("COSTAS + BÍCEPS"); fallback "DIA N"
   const _dhT = document.getElementById('dhTitle'), _dhS = document.getElementById('dhSub');
   if (_dhT) {
-    const prim = ordem.filter(g => lit.get(g) === 'p').map(g => CHIP_LBL[g] || g);
-    _dhT.textContent = prim.length ? prim.join(' + ') : ('DIA ' + _diaRotulo(currentDay).n);
+    // v775 (GH 21/12, "tá muito feio essa apresentação"): em vez de "COSTAS + LOMBAR + OMBRO + BÍCEPS + ANTEBRAÇO" em caixa alta,
+    // os dois grupos com mais séries no dia viram o nome do treino e o resto fica numa linha fina embaixo.
+    const prim = ordem.filter(g => lit.get(g) === 'p');
+    if (!prim.length) _dhT.textContent = 'Dia ' + _diaRotulo(currentDay).n;
+    else {
+      let vol = {};
+      try {
+        // só o músculo principal de cada exercício conta aqui (o que ajuda não dá nome ao treino)
+        const soma = (nome, series, reps, warmup) => { if (warmup || !nome) return; const n = _volSeriesValidas(series, reps); if (!n) return;
+          _volMusculos(nome).forEach((p, g) => { if (p === 1) vol[g] = (vol[g] || 0) + n; }); };
+        WORKOUT[currentDay].exercises.forEach((ex, ei) => {
+          if (!ex) return;
+          if (ex.biset) { [ex.a, ex.b].forEach(x => { if (x) soma(x.name, x.series, x.reps, x.warmup); }); return; }
+          let nome = ex.name; try { nome = _exAtivo(currentDay, ei).name || ex.name; } catch (_) {}
+          soma(nome, ex.series, ex.reps, ex.warmup);
+        });
+      } catch (_) {}
+      const peso = ['peito', 'costas', 'quadriceps', 'posterior', 'gluteo', 'ombro', 'biceps', 'triceps', 'panturrilha', 'abdomen', 'lombar', 'antebraco'];   // empate: o grupo grande vem antes
+      const rank = prim.slice().sort((a, b) => ((vol[b] || 0) - (vol[a] || 0)) || (peso.indexOf(a) - peso.indexOf(b)));
+      const rot = g => '<span>' + String((typeof _VOL_ROT !== 'undefined' && _VOL_ROT[g]) || CHIP_LBL[g] || g).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+      const resto = rank.slice(2);
+      const topo = rank.slice(0, 2).sort((a, b) => peso.indexOf(a) - peso.indexOf(b));   // "Costas e Bíceps", nunca "Bíceps e Costas"
+      _dhT.innerHTML = '<span class="dh-t1">' + topo.map(rot).join('<i>' + ((typeof _lang === 'function' && _lang() === 'en') ? ' and ' : ' e ') + '</i>') + '</span>'
+        + (resto.length ? '<span class="dh-t2">' + resto.map(rot).join('<i> · </i>') + '</span>' : '');
+    }
   }
   const _drH = _diaRotulo(currentDay);
   if (_dhS) _dhS.textContent = 'Dia ' + _drH.n + (_drH.total ? ' de ' + _drH.total : '') + ' · Semana ' + (typeof currentWeek !== 'undefined' ? currentWeek : 1);
@@ -34629,7 +34707,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v774';
+var APP_SHELL_V = 'metodo-gh-v775';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
