@@ -1977,6 +1977,25 @@
   .vs-n { color: var(--fg, #ddd); }
   .vs-bar { height: 8px; border-radius: 6px; background: rgba(212,175,106,.12); overflow: hidden; }
   .vs-bar i { display: block; height: 100%; background: var(--gold); border-radius: 6px; }
+  /* v776: meta (trilho claro), feito (miolo cheio) e o risco do mínimo */
+  .vs-l, .vs-h { grid-template-columns: 92px 1fr 30px 34px; }
+  .vs-h { display: grid; align-items: end; gap: 8px; font-size: 10.5px; color: var(--fg-3, #8a857b); letter-spacing: .04em; margin-bottom: -2px; }
+  .vs-h em, .vs-h strong { text-align: right; font-style: normal; font-weight: 600; }
+  .vs-bar { position: relative; overflow: visible; background: transparent; }
+  .vs-bar i.vs-meta { position: absolute; left: 0; top: 0; background: rgba(212,175,106,.22); }
+  .vs-bar i.vs-feito { position: absolute; left: 0; top: 0; background: var(--gold); min-width: 0; }
+  .vs-bar u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--fg, #eee); text-decoration: none; }
+  .vs-mn { text-align: right; font-style: normal; font-variant-numeric: tabular-nums; color: var(--fg-2, #bbb); }
+  .vs-ok .vs-mn { color: #4fb37a; font-weight: 700; }
+  .vs-ok .vs-mn::before { content: "✓"; font-size: 10px; margin-right: 2px; }
+  .vs-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 11.5px; color: var(--fg-2, #bbb); margin: 4px 0 10px; }
+  .vs-leg span { display: inline-flex; align-items: center; gap: 5px; }
+  .vs-leg i { display: inline-block; width: 16px; height: 8px; border-radius: 4px; }
+  .vs-leg .lg-f { background: var(--gold); }
+  .vs-leg .lg-t { background: rgba(212,175,106,.22); }
+  .vs-leg .lg-m { width: 2px; height: 14px; border-radius: 2px; background: var(--fg, #eee); margin: 0 7px; }
+  :root[data-theme="light"] .vs-bar i.vs-meta, :root[data-theme="light"] .vs-leg .lg-t { background: rgba(176,137,62,.22); }
+  :root[data-theme="light"] .vs-ok .vs-mn { color: #23804f; }
   .vs-l b { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
   :root[data-theme="light"] .vs-cx { background: #FBFAF7; color: var(--fg); box-shadow: 0 -16px 50px rgba(40,30,10,.18); }
   .vs-vazio, .vs-nota { color: var(--muted, #999); font-size: 12px; margin-top: 12px; line-height: 1.45; }
@@ -11724,17 +11743,72 @@ function _volMusculos(nome) {
   return out;
 }
 // itens: [{ nome, series, reps, warmup }] → { t: { grupo: séries }, semClass: nº de exercícios sem músculo conhecido }
-function _volSemana(itens) {
+function _volSemana(itens, fino) {
   const t = {}; let semClass = 0;
   (itens || []).forEach(it => {
     if (!it || it.warmup || !String(it.nome || '').trim()) return;
     const n = _volSeriesValidas(it.series, it.reps); if (!n) return;
     const ms = _volMusculos(it.nome); if (!ms.size) { semClass++; return; }
-    ms.forEach((peso, g) => { t[g] = (t[g] || 0) + n * peso; });
+    ms.forEach((peso, g) => { const k = _volGrupoFino(it.nome, g, fino); t[k] = (t[k] || 0) + n * peso; });
   });
   return { t, semClass };
 }
 function _volFmt(v) { return (Math.round(v * 2) / 2).toString().replace('.', ','); }
+// ── v776 (GH 21/12: "a meta é pra evoluir, mas tem um mínimo pra manter"): mínimo semanal de séries válidas por grupo.
+// Mesma conta da meta (principal 1, o que ajuda 0,5). Número combinado com Entregas e Reajustes, base na Análise Meller.
+// O mínimo nunca passa da meta do aluno (4 válidas prescritas = mínimo 4). Grupo fora da tabela não tem mínimo.
+const _VOL_MIN = { peito: 6, costas: 6, ombro: 6, quadriceps: 6, posterior: 6, gluteo: 2, gluteo_med: 6, gluteo_max: 6, biceps: 4, triceps: 4, panturrilha: 2, abdomen: 2 };
+// Glúteo: no homem é acessório (mínimo 2). Na mulher o protocolo trata o médio (abdução) e o máximo (extensão de quadril)
+// como dois grupos grandes, mínimo 6 cada (mesma separação do fiscal T102). O app do aluno não sabe o sexo, então lê do
+// próprio treino: 8 ou mais válidas diretas de glúteo na semana, ou mini band, é protocolo de mulher.
+const _VOL_ORDEM2 = ['peito', 'costas', 'ombro', 'biceps', 'triceps', 'antebraco', 'quadriceps', 'posterior', 'gluteo', 'gluteo_med', 'gluteo_max', 'panturrilha', 'abdomen', 'lombar'];
+const _VOL_ROT2 = Object.assign({}, _VOL_ROT, { gluteo_med: 'Glúteo médio', gluteo_max: 'Glúteo máximo' });
+function _volGluMedio(nome) {
+  const mv = (typeof MUSCULOS_ALVO !== 'undefined') ? MUSCULOS_ALVO[_normEx(nome)] : null;
+  if (mv && (mv.p || []).some(l => /m[ée]dio/i.test(l))) return true;
+  return /abdu[cç]|abdutor|ostra/i.test(String(nome || ''));
+}
+function _volGrupoFino(nome, g, fino) { return (fino && g === 'gluteo') ? (_volGluMedio(nome) ? 'gluteo_med' : 'gluteo_max') : g; }
+function _volGluteoGrande(itens) {
+  let dir = 0, band = false;
+  (itens || []).forEach(it => {
+    if (!it) return; if (/mini\s*band/i.test(String(it.nome || ''))) band = true;
+    if (it.warmup) return; const n = _volSeriesValidas(it.series, it.reps);
+    if (n && _volMusculos(it.nome).get('gluteo') === 1) dir += n;
+  });
+  return band || dir >= 8;
+}
+function _volMinDe(g, meta) { const m = _VOL_MIN[g] || 0; return m ? Math.min(m, meta || 0) : 0; }
+// Séries válidas que o aluno FEZ nesta semana, por grupo: linha válida (val ou bo) com repetição anotada e que valeu
+// pela régua (sobrou dentro do limite). Só lê a grade salva, nunca escreve.
+function _volFeitoSemana(fino) {
+  const t = {};
+  try {
+    (typeof WORKOUT !== 'undefined' ? WORKOUT : []).forEach((w, di) => {
+      if (typeof _isVisibleDay === 'function' && !_isVisibleDay(w)) return;
+      (w.exercises || []).forEach((ex, ei) => {
+        if (!ex || ex.warmup) return;
+        const partes = ex.biset ? [[ei + 'a', ex.a], [ei + 'b', ex.b]] : [[ei, ex]];
+        partes.forEach(par => {
+          const e = par[0], base = par[1]; if (!base || base.warmup) return;
+          let rows = null; try { rows = loadSets(di, e, currentWeek); } catch (_) {}
+          if (!rows || !rows.length) return;
+          const tp = _serieTipos(base); let n = 0;
+          rows.forEach((r, si) => {
+            const tipo = (tp[si] && tp[si].tipo) || 'val'; if (!_tipoVale(tipo)) return;
+            const reps = _progNum((r || {}).reps); if (!reps) return;
+            try { if (_nvLinha(base, si, r, tipo)) return; } catch (_) {}
+            n++;
+          });
+          if (!n) return;
+          let nome = base.name; if (!ex.biset) { try { nome = _exAtivo(di, ei).name || base.name; } catch (_) {} }
+          _volMusculos(nome).forEach((peso, g) => { const k = _volGrupoFino(nome, g, fino); t[k] = (t[k] || 0) + n * peso; });
+        });
+      });
+    });
+  } catch (_) {}
+  return t;
+}
 
 // ── Substituto pré-definido de exercício (mapa global GRUPOS_SUBSTITUTOS, substitutos.js) ──
 // O aluno pode trocar um exercício por outro do MESMO GRUPO (mão dupla: todos de um grupo se
@@ -17490,23 +17564,81 @@ function _shortIsIsolado(nome) { return _SHORT_ISO.test(String(nome || '')); }
 function _shortRestCap(nome) { return _shortIsIsolado(nome) ? 30 : 50; }
 function _shortKey() { return `gh_short_${STUDENT_ID}_${todayKey()}`; }
 function _shortMin() { try { return parseInt(localStorage.getItem(_shortKey()) || '0', 10) || 0; } catch (_) { return 0; } }
-function _shortKeepSet(di) {
+// ── v776 (GH 21/12: "qnd o modo de treino passa pro modo rápido tem que ser abordado o treino nesse sentido, n apenas em
+// questão de descanso entre séries, pq a meta é pra evoluir, mas tem um mínimo pra manter"). O corte agora é pelo VOLUME:
+// sai exercício inteiro e o que fica fecha a cota do dia do mínimo semanal de cada músculo (mínimo × parte do grupo que cai
+// neste dia, arredondada pra cima: usar o modo curto a semana toda ainda fecha o mínimo). Combinado com Entregas e Reajustes:
+// nunca sai aquecimento, o primeiro exercício de cada grupo grande do dia nem exercício do grupo prioritário (linha info,
+// "prioridade X", mesmo texto que o fiscal lê). O que sobra entra enquanto couber no tempo, e quem sai primeiro é lombar e
+// antebraço, depois panturrilha, posterior de ombro, abdômen, bíceps e tríceps.
+const _SHORT_CORTE = ['lombar', 'antebraco', 'panturrilha', 'ombro_post', 'abdomen', 'biceps', 'triceps'];
+const _SHORT_GRANDES = ['peito', 'costas', 'ombro', 'quadriceps', 'posterior', 'gluteo_med', 'gluteo_max'];
+function _shortOmbroPost(nome) { return /crucifixo\s+invers|voador\s+invers|peck\s*deck\s+invers|posterior\s+de\s+ombro|delt[oó]ide\s+posterior|face\s*pull/i.test(String(nome || '')); }
+function _shortPrioridade() {
+  const pri = new Set();
+  try {
+    const txt = String((document.getElementById('infoObj') || {}).textContent || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const alvo = [];
+    txt.replace(/(?:prioridade|atrasad[oa])\s+(?:em\s+|no\s+|na\s+|de\s+)?([a-z ]+)/g, (m0, g1) => { alvo.push(g1); return m0; });
+    const t = alvo.join(' ');
+    if (/peito/.test(t)) pri.add('peito'); if (/costa/.test(t)) pri.add('costas'); if (/quadr|perna|coxa/.test(t)) pri.add('quadriceps');
+    if (/poster/.test(t)) pri.add('posterior'); if (/gluteo/.test(t)) pri.add('gluteo'); if (/ombro|delt/.test(t)) pri.add('ombro');
+    if (/biceps|braco/.test(t)) pri.add('biceps'); if (/triceps|braco/.test(t)) pri.add('triceps');
+  } catch (_) {}
+  return pri;
+}
+function _shortPlano(di) {
   const min = _shortMin();
   if (!min || !WORKOUT[di]) return null;
-  const budget = min * 60;
-  const keep = new Set();
-  let sum = 0, mantidos = 0;
-  WORKOUT[di].exercises.forEach((ex, ei) => {
-    if (ex.warmup) { keep.add(ei); sum += 120; return; }           // aquecimento sempre fica
+  const budget = min * 60, exs = WORKOUT[di].exercises || [];
+  let itens = [], fino = false, sem = {};
+  try { itens = _volItensAluno(); fino = _volGluteoGrande(itens); sem = _volSemana(itens, fino).t; } catch (_) {}
+  const info = exs.map((ex, ei) => {
+    if (!ex) return null;
+    if (ex.warmup) return { ei, aq: true, t: 120 };
     const sets = _serieCountPresc(ex);   // mesmo parser da grade (soma "1X / 1X / ..." certo)
     const restFull = (typeof parseIntervalSeconds === 'function' ? parseIntervalSeconds(ex.rest || '') : 0) || 60;
     const rest = Math.min(restFull, _shortRestCap(ex.name));
     const exec = ex.biset ? 90 : 45;                               // bi-set = par inteiro (1 card, nunca separa)
-    const t = sets * (exec + rest);
-    if (sum + t <= budget || mantidos < 4) { keep.add(ei); sum += t; mantidos++; }   // piso 4
+    let nome = ex.name; if (!ex.biset) { try { nome = _exAtivo(di, ei).name || ex.name; } catch (_) {} }
+    const partes = ex.biset ? [ex.a, ex.b].filter(Boolean).map(x => ({ nome: x.name, series: x.series, reps: x.reps })) : [{ nome, series: ex.series, reps: ex.reps }];
+    const ms = new Map(); let princ = '', post = false;
+    partes.forEach(pt => {
+      let n = 0; try { n = _volSeriesValidas(pt.series, pt.reps); } catch (_) {}
+      if (_shortOmbroPost(pt.nome)) post = true;
+      _volMusculos(pt.nome).forEach((peso, g) => { const k = _volGrupoFino(pt.nome, g, fino); ms.set(k, (ms.get(k) || 0) + n * peso); if (peso === 1 && !princ) princ = k; });
+    });
+    return { ei, aq: false, t: sets * (exec + rest), ms, princ, post };
   });
-  return keep;
+  const keep = new Set(), ess = new Set(), acum = {};
+  const entra = (x, essencial) => { if (keep.has(x.ei)) return; keep.add(x.ei); if (essencial) ess.add(x.ei); if (x.ms) x.ms.forEach((v, g) => { acum[g] = (acum[g] || 0) + v; }); };
+  // 1) o que nunca sai
+  const pri = _shortPrioridade(), ehPri = g => pri.has(g) || (pri.has('gluteo') && /^gluteo/.test(g)), visto = new Set();
+  info.forEach(x => {
+    if (!x) return;
+    if (x.aq) { entra(x, true); return; }                          // aquecimento sempre fica
+    if (!x.princ) return;
+    if (ehPri(x.princ)) { entra(x, true); return; }
+    if (!x.post && _SHORT_GRANDES.indexOf(x.princ) >= 0 && !visto.has(x.princ)) { visto.add(x.princ); entra(x, true); }
+  });
+  // 2) cota do dia do mínimo semanal, por músculo (em meias séries, arredonda pra cima)
+  const dia = {}; info.forEach(x => { if (x && !x.aq) x.ms.forEach((v, g) => { dia[g] = (dia[g] || 0) + v; }); });
+  const cota = {};
+  Object.keys(dia).forEach(g => { const mn = _volMinDe(g, sem[g] || 0); if (mn > 0 && sem[g] > 0) cota[g] = Math.min(dia[g], Math.ceil(mn * dia[g] / sem[g] * 2) / 2); });
+  const ordemG = _VOL_ORDEM2.filter(g => cota[g] > 0);
+  ordemG.forEach(g => { info.forEach(x => { if (!x || x.aq || keep.has(x.ei) || x.princ !== g) return; if ((acum[g] || 0) < cota[g]) entra(x, true); }); });
+  ordemG.forEach(g => { info.forEach(x => { if (!x || x.aq || keep.has(x.ei) || !(x.ms.get(g) > 0)) return; if ((acum[g] || 0) < cota[g]) entra(x, true); }); });
+  // 3) o resto entra enquanto couber no tempo; a ordem de quem fica de fora é a ordem de corte do GH
+  let sum = 0; info.forEach(x => { if (x && keep.has(x.ei)) sum += x.t; });
+  const posto = x => { const i = x.post ? _SHORT_CORTE.indexOf('ombro_post') : _SHORT_CORTE.indexOf(x.princ); return i < 0 ? 0 : _SHORT_CORTE.length - i; };
+  const resto = info.filter(x => x && !x.aq && !keep.has(x.ei)).sort((a, b) => (posto(a) - posto(b)) || (a.ei - b.ei));
+  resto.forEach(x => { if (sum + x.t <= budget) { entra(x, false); sum += x.t; } });
+  // piso de 4 exercícios, como sempre foi
+  let mantidos = 0; info.forEach(x => { if (x && !x.aq && keep.has(x.ei)) mantidos++; });
+  resto.forEach(x => { if (mantidos < 4 && !keep.has(x.ei)) { entra(x, false); sum += x.t; mantidos++; } });
+  return { keep, ess, seg: sum, min, cota, acum, fila: resto.map(x => x.ei), info };
 }
+function _shortKeepSet(di) { const p = _shortPlano(di); return p ? p.keep : null; }
 function _shortSkip(di, ei) { const k = _shortKeepSet(di); return !!(k && !k.has(ei)); }
 function _shortBtnSync() {
   const b = document.getElementById('shortModeBtn');
@@ -17533,7 +17665,7 @@ function openShortMode() {
   m.id = 'shortModeMenu'; m.className = 'rs-menu on';
   const cur = _shortMin();
   m.innerHTML = `<div class="rs-menu-sheet">
-    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;">Sem tempo hoje? O app mantém o <b style="color:#f1ede4;">essencial do teu treino na ordem de prioridade</b> e deixa o resto pra quando sobrar tempo. Descanso encurta junto (30s isolados · 50s compostos). O dia conta normal no teu ranking.</div>
+    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;">Sem tempo hoje? O app corta exercício inteiro e mantém o <b style="color:#f1ede4;">mínimo de cada músculo</b>, o que segura o que tu já ganhou. O resto fica pra quando sobrar tempo. Descanso encurta junto (30s isolados · 50s compostos). O dia conta normal no teu ranking.</div>
     <button onclick="setShortMode(30)">${cur === 30 ? '✓ ' : ''}Treino de 30 minutos</button>
     <button onclick="setShortMode(45)">${cur === 45 ? '✓ ' : ''}Treino de 45 minutos</button>
     ${cur ? '<button onclick="setShortMode(0)">Voltar pro treino completo</button>' : ''}
@@ -17560,7 +17692,10 @@ function setShortMode(min) {
   } catch (_) {}
   renderExercises();
   updateDayProgress();
-  if (min > 0) _ghToast(`⏱ Modo ${min}min ligado só por hoje: essencial primeiro, descanso encurtado. Amanhã volta o treino completo.`);
+  if (min > 0) {
+    let det = ''; try { const pl = _shortPlano(currentDay), ex = (WORKOUT[currentDay] || {}).exercises || []; const tot = ex.filter(x => x && !x.warmup).length, fica = ex.filter((x, i) => x && !x.warmup && pl.keep.has(i)).length; if (tot) det = ` ${fica} de ${tot} exercícios, uns ${Math.max(5, Math.round(pl.seg / 300) * 5)} min.`; } catch (_) {}
+    _ghToast(`⏱ Modo ${min}min ligado só por hoje:${det} O mínimo de cada músculo fica garantido. Amanhã volta o treino completo.`);
+  }
 }
 // v551: número do dia DENTRO do bloco. Em protocolo com Treino A e Treino B, o "Dia 1" do B aparecia como "Dia 7 de 10" no
 // topo, "Dia 7" no modo treino e no cronômetro, e ia como "Dia 7" no relato de dor pra equipe.
@@ -17811,17 +17946,27 @@ function _volItensAluno() {
   return it;
 }
 function volSemanaAbre() {
-  const v = _volSemana(_volItensAluno()), gs = _VOL_ORDEM.filter(g => v.t[g] > 0), max = Math.max(1, ...gs.map(g => v.t[g]));
+  const itens = _volItensAluno(), fino = _volGluteoGrande(itens), v0 = _volSemana(itens), v = fino ? _volSemana(itens, true) : v0;
+  const gs = _VOL_ORDEM2.filter(g => v.t[g] > 0), max = Math.max(1, ...gs.map(g => v.t[g]));
+  const feito = _volFeitoSemana(fino), _VOL_ROT = _VOL_ROT2;
   let o = document.getElementById('volSemOv');
   if (!o) { o = document.createElement('div'); o.id = 'volSemOv'; o.className = 'vs-ov'; o.addEventListener('click', ev => { if (ev.target === o) volSemanaFecha(); }); document.body.appendChild(o); }
-  const C = g => { const x = v.t[g] || 0; return x >= 10 ? '#D4AF6A' : (x >= 5 ? '#b08f55' : (x > 0 ? '#7d6a44' : '#403a2c')); };
+  const C = g => { const x = v0.t[g] || 0; return x >= 10 ? '#D4AF6A' : (x >= 5 ? '#b08f55' : (x > 0 ? '#7d6a44' : '#403a2c')); };
   const bloco = (typeof _activeBlocoName === 'function' && _activeBlocoName()) || '';
   const fig = front => `<svg viewBox="0 0 106 232" role="img" aria-label="Músculos da semana (${front ? 'frente' : 'costas'})">${_mmFigura(53, front, C)}</svg>`;
+  const pc = x => Math.max(0, Math.min(100, Math.round(x / max * 100)));
+  const temMin = gs.some(g => _volMinDe(g, v.t[g]) > 0);
+  // v776: a barra vai até a META (pra evoluir), o risco marca o MÍNIMO (pra manter) e o miolo cheio é o FEITO na semana
+  const linha = g => {
+    const meta = v.t[g], mn = _volMinDe(g, meta), f = Math.min(feito[g] || 0, meta), ok = mn > 0 && f >= mn;
+    return `<div class="vs-l${ok ? ' vs-ok' : ''}${f >= meta ? ' vs-cheio' : ''}" data-g="${g}" data-min="${mn}" data-feito="${_volFmt(f)}"><span class="vs-n">${_VOL_ROT[g]}</span><span class="vs-bar" role="img" aria-label="${_VOL_ROT[g]}: feito ${_volFmt(f)}, ${mn ? 'mínimo ' + _volFmt(mn) + ', ' : ''}meta ${_volFmt(meta)}"><i class="vs-meta" style="width:${pc(meta)}%"></i><i class="vs-feito" style="width:${pc(f)}%"></i>${mn ? `<u style="left:${pc(mn)}%"></u>` : ''}</span><em class="vs-mn">${mn ? _volFmt(mn) : ''}</em><b>${_volFmt(meta)}</b></div>`;
+  };
   o.innerHTML = `<div class="vs-cx" role="dialog" aria-label="Séries por músculo na semana">
     <div class="vs-top"><div><div class="vs-tit">Séries por músculo na semana</div><div class="vs-sub">${bloco ? 'Treino ' + String(bloco).replace(/&/g, '&amp;').replace(/</g, '&lt;') + ' · ' : ''}só séries válidas</div></div><button type="button" class="vs-x" onclick="volSemanaFecha()" aria-label="Fechar">✕</button></div>
     <div class="vs-figs">${fig(true)}${fig(false)}</div>
-    <div class="vs-lista">${gs.map(g => `<div class="vs-l"><span class="vs-n">${_VOL_ROT[g]}</span><span class="vs-bar"><i style="width:${Math.round(v.t[g] / max * 100)}%"></i></span><b>${_volFmt(v.t[g])}</b></div>`).join('') || '<div class="vs-vazio">Sem séries contadas neste treino.</div>'}</div>
-    <div class="vs-nota">O músculo principal de cada exercício conta a série inteira, o que ajuda conta meia. Aquecimento e ajuste não entram.</div>
+    ${gs.length ? `<div class="vs-leg"><span><i class="lg-f"></i>feito</span>${temMin ? '<span><i class="lg-m"></i>mínimo pra manter</span>' : ''}<span><i class="lg-t"></i>meta pra evoluir</span></div>` : ''}
+    <div class="vs-lista">${gs.length ? `<div class="vs-h"><span></span><span></span><em>${temMin ? 'mín' : ''}</em><strong>meta</strong></div>` : ''}${gs.map(linha).join('') || '<div class="vs-vazio">Sem séries contadas neste treino.</div>'}</div>
+    <div class="vs-nota">${temMin ? 'Semana corrida? Fecha pelo menos o mínimo de cada músculo e tu segura o que já construiu. ' : ''}O músculo principal de cada exercício conta a série inteira, o que ajuda conta meia. Aquecimento e ajuste não entram.</div>
   </div>`;
   o.hidden = false;
 }
@@ -34707,7 +34852,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v775';
+var APP_SHELL_V = 'metodo-gh-v776';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
