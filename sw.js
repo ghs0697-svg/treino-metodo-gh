@@ -1,4 +1,4 @@
-const CACHE_NAME = 'metodo-gh-v781';
+const CACHE_NAME = 'metodo-gh-v782';
 const ASSETS = [
   './',
   './index.html',

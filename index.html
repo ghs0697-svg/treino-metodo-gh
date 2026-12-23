@@ -4029,6 +4029,21 @@
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), var(--hairline);
   }
   .te-modal-box h3 { color: var(--gold); margin: 0 0 12px; font-size: 17px; letter-spacing: 0.01em; }
+  /* v782: trava de aparelho */
+  #dispBloq { position: fixed; inset: 0; z-index: 2147483000; background: #0b0b0b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px 24px calc(28px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  #dispBloq .db-ic { width: 84px; height: 84px; border-radius: 50%; background: rgba(212,175,106,.12); color: #D4AF6A; display: flex; align-items: center; justify-content: center; }
+  #dispBloq .db-ic svg { width: 40px; height: 40px; }
+  #dispBloq h2 { margin: 0; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.25; max-width: 300px; }
+  #dispBloq .db-chip { display: inline-flex; align-items: center; gap: 7px; background: #1a1a1a; border: 1px solid #2c2c2c; color: #ddd; border-radius: 999px; padding: 8px 14px; font-size: 13px; max-width: 300px; }
+  #dispBloq .db-chip svg { width: 15px; height: 15px; flex: none; color: #D4AF6A; }
+  #dispBloq .db-zap { display: inline-flex; align-items: center; gap: 9px; background: #25D366; color: #08240f; font-weight: 800; font-size: 15px; border-radius: 14px; padding: 14px 22px; text-decoration: none; margin-top: 6px; }
+  #dispBloq .db-zap svg { width: 19px; height: 19px; }
+  html.disp-bloq body > *:not(#dispBloq) { display: none !important; }
+  .de-lin { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #242424; font-size: 13px; color: #ddd; }
+  .de-lin span:first-child { color: #8a8a8a; flex: none; }
+  .de-lin span:last-child { text-align: right; }
+  .de-bt { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: 1px solid #5a2a2a; background: #2a1414; color: #ff9d9d; font-weight: 800; font-size: 14px; }
+  .de-bt.certeza { background: #b3261e; color: #fff; border-color: #b3261e; }
 
   /* ── Fotos do reajuste: grid 2x2 de slots ── */
   .fotos-grid {
@@ -9702,6 +9717,14 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 
 <!-- ══ DOR: triagem guiada (vira pedido estruturado na fila da equipe) ══ -->
 <!-- ══ CADERNO DE BORDO (GH 29/08): parâmetros permanentes do aluno, escritos por ele ou pela equipe ══ -->
+<div class="te-modal-overlay" id="dispEquipeModal" onclick="if(event.target.id==='dispEquipeModal')teHide('dispEquipeModal')">
+  <div class="te-modal-box" style="max-width:400px;">
+    <h3 style="margin:0 0 10px;">📱 Aparelho do aluno</h3>
+    <div id="dispEquipeCorpo" style="min-height:60px;color:#aaa;font-size:13px;">Carregando...</div>
+    <button type="button" class="de-bt" id="dispEquipeBt" style="display:none" onclick="dispEquipeTroca()">Liberar troca de aparelho</button>
+    <p id="dispEquipeAviso" style="display:none;color:#ff9d9d;font-size:11.5px;margin:8px 0 0;line-height:1.5;">O aparelho de hoje nunca mais abre o app deste aluno. O próximo que abrir vira o aparelho dele.</p>
+  </div>
+</div>
 <div class="te-modal-overlay" id="cadernoModal" onclick="if(event.target.id==='cadernoModal'&&!_temRascunho_('cadernoTexto'))teHide('cadernoModal')">
   <div class="te-modal-box" style="max-width:460px;max-height:calc(88vh / var(--fz, 1));overflow-y:auto;">
     <h3 style="margin:0 0 6px;">📓 Anotações do teu acompanhamento</h3>
@@ -9914,6 +9937,9 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="mais-grid">
     <button type="button" class="mais-opt mais-tile" onclick="closeMaisSheet(); openChatModal()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><span id="maisChatLabel">Tirar dúvida ou pedir ajuste</span><small class="mt-s">Pelo chat do app</small><span class="sup-dot" id="supDotMais"></span>
+    </button>
+    <button type="button" class="mais-opt mais-tile" id="maisDispEquipe" style="display:none" onclick="closeMaisSheet(); dispEquipeAbre()">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg></span><span>Aparelho</span><small class="mt-s">Só a equipe vê</small>
     </button>
     <button type="button" class="mais-opt mais-tile" onclick="closeMaisSheet(); openCaderno()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span>Anotações</span><small class="mt-s">Do teu acompanhamento</small>
@@ -32914,6 +32940,7 @@ function _showNav() {
   if (typeof _indicBannerTalvez === 'function') { _indicBannerTalvez(false); setTimeout(function () { _indicBannerTalvez(true); }, 2600); }
 }
 function openMaisSheet() {
+  try { const _de = document.getElementById('maisDispEquipe'); if (_de) _de.style.display = (localStorage.getItem('gh_trainer_token') && SHEET_ID && SHEET_ID !== 'demo') ? '' : 'none'; } catch (_) {}
   var ov = document.getElementById('maisSheetOverlay');
   if (ov) ov.classList.add('show');
   var bm = document.getElementById('bnMais');
@@ -34716,6 +34743,124 @@ function _sendAppPing() {
 // v758 · APARELHO DO ALUNO (GH 10/12/2026, pedido pra CRM: celular caro = aluno mais apto ao preço reajustado na renovação).
 // 1 vez por dia: de onde abre (App Store, Play Store, ícone na tela inicial ou navegador), sistema, código do modelo no Android e
 // tela no iPhone (a Apple não entrega o modelo). A API classifica e grava 1 linha por aluno na aba APARELHOS da mestre.
+// ── TRAVA DE APARELHO (v782, GH 23/12/2026): o app do aluno abre só no aparelho dele. Quem decide é o servidor (rota
+// "dispositivo"); aqui só manda quem está abrindo e mostra o bloqueio. Sem rede ou com erro, nada muda (nunca barra por falha).
+// Fora da conferência: sem aluno, demo, cortesia, editor/admin e navegador de teste automático.
+function _dispFora_() {
+  try {
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID || SHEET_ID === 'demo' || typeof LOG_ENDPOINT === 'undefined') return true;
+    const q = new URLSearchParams(location.search);
+    if (q.has('editor') || q.has('admin') || q.get('edit') === '1') return true;
+    if (navigator.webdriver && !window._ghDispTeste) return true;
+    if (typeof _ehCortesia_ === 'function' && _ehCortesia_(SHEET_ID)) return true;
+  } catch (_) {}
+  return false;
+}
+const _dispHex_ = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+async function _dispId_() {
+  const ok = v => /^[a-f0-9]{32}$/.test(v || '');
+  let id = ''; try { id = localStorage.getItem('gh_disp_id') || ''; } catch (_) {}
+  if (!ok(id)) { try { const m = document.cookie.match(/(?:^|; )gh_disp=([a-f0-9]{32})/); id = m ? m[1] : ''; } catch (_) {} }
+  if (!ok(id)) {   // app da loja: sai do código do próprio aparelho (não muda ao reinstalar)
+    try {
+      const C = window.Capacitor, Dv = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Device;
+      if (Dv && typeof Dv.getId === 'function' && window.crypto && crypto.subtle) {
+        const g = await Dv.getId(), t = String((g && (g.identifier || g.uuid)) || '');
+        if (t.length >= 8) id = _dispHex_(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mgh-disp:' + t))).slice(0, 16));
+      }
+    } catch (_) {}
+  }
+  if (!ok(id)) { try { const b = new Uint8Array(16); crypto.getRandomValues(b); id = _dispHex_(b); } catch (_) { return ''; } }
+  try { localStorage.setItem('gh_disp_id', id); } catch (_) {}
+  try { document.cookie = 'gh_disp=' + id + '; max-age=63072000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (_) {}
+  return id;
+}
+async function _dispDados_() {
+  const ua = navigator.userAgent || '', C = window.Capacitor;
+  let nat = false, plat = ''; try { nat = !!(C && C.isNativePlatform && C.isNativePlatform()); plat = nat && C.getPlatform ? C.getPlatform() : ''; } catch (_) {}
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const so = (plat === 'ios' || /iPhone|iPod/.test(ua) || ipad) ? 'ios' : ((plat === 'android' || /Android/i.test(ua)) ? 'android' : 'outro');
+  let inst = false; try { inst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone; } catch (_) {}
+  let modelo = '';
+  if (so === 'android') {
+    const m = ua.match(/Android\s[\d.]+;\s*([^;)]+?)(?:\sBuild\/|\))/); if (m) modelo = m[1].trim();
+    try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) { const hv = await navigator.userAgentData.getHighEntropyValues(['model']); if (hv && hv.model) modelo = hv.model; } } catch (_) {}
+  } else if (so === 'ios') {
+    try { const Dv = nat && C.Plugins && C.Plugins.Device; if (Dv && typeof Dv.getInfo === 'function') { const inf = await Dv.getInfo(); if (inf && /^iPhone\d+,\d+$/.test(inf.model || '')) modelo = inf.model; } } catch (_) {}
+  }
+  return { so: so, ipad: ipad, modelo: String(modelo).slice(0, 40), origem: nat ? (so === 'ios' ? 'appstore' : 'playstore') : (inst ? 'icone' : 'navegador'),
+    w: (screen && screen.width) || 0, h: (screen && screen.height) || 0, dpr: window.devicePixelRatio || 1 };
+}
+function _dispTela_(b) {
+  let el = document.getElementById('dispBloq');
+  if (!b) { if (el) el.remove(); document.documentElement.classList.remove('disp-bloq'); return; }
+  const en = (typeof _lang === 'function' && _lang() === 'en');
+  if (!el) { el = document.createElement('div'); el.id = 'dispBloq'; el.setAttribute('role', 'alertdialog'); document.body.appendChild(el); }
+  const zap = 'https://wa.me/555520131470?text=' + encodeURIComponent(en ? 'Hi! I need to use the app on another device.' : 'Oi! Preciso liberar o app em outro aparelho.');
+  el.innerHTML = '<div class="db-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
+    '<h2>' + (en ? 'This app only opens on your registered device' : 'O app abre só no teu aparelho cadastrado') + '</h2>' +
+    (b.a ? '<div class="db-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg><span>' + _h(b.a) + '</span></div>' : '') +
+    '<a class="db-zap" href="' + zap + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' + (en ? 'Talk to support' : 'Falar com o suporte') + '</a>';
+  document.documentElement.classList.add('disp-bloq');
+}
+async function _dispConfere_(forca) {
+  if (_dispFora_() || window._ghDispIndo) return;
+  const kB = 'gh_disp_bloq_' + SHEET_ID, kO = 'gh_disp_ok_' + SHEET_ID;
+  let tok = ''; try { tok = localStorage.getItem('gh_trainer_token') || ''; } catch (_) {}
+  let barrado = false;
+  try { const b = localStorage.getItem(kB); if (b && !tok) { barrado = true; _dispTela_(JSON.parse(b)); } } catch (_) {}
+  // liberado há menos de 6 horas: não pergunta de novo (barrado pergunta toda vez, pra soltar assim que o suporte liberar)
+  try { if (!barrado && !forca && Date.now() - (+localStorage.getItem(kO) || 0) < 6 * 3600e3) return; } catch (_) {}
+  window._ghDispIndo = true;
+  try {
+    const d = await _dispDados_(); d.type = 'dispositivo'; d.sheetId = SHEET_ID; d.id = await _dispId_(); if (tok) d.token = tok;
+    if (!d.id) return;
+    const resp = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(d) });
+    const j = await resp.json();
+    if (j && j.bloqueado === true) { const b = { m: String(j.motivo || ''), a: String(j.aparelho || '').slice(0, 80) }; try { localStorage.setItem(kB, JSON.stringify(b)); localStorage.removeItem(kO); } catch (_) {} _dispTela_(b); }
+    else if (j && j.ok === true) { try { localStorage.removeItem(kB); localStorage.setItem(kO, String(Date.now())); } catch (_) {} _dispTela_(null); }
+  } catch (_) {} finally { window._ghDispIndo = false; }
+}
+// equipe: vê o aparelho cadastrado e libera a troca (o de hoje nunca mais entra). Só com a senha do painel.
+let _dispEqCerteza = 0;
+async function _dispEquipePede_(acao) {
+  const tok = localStorage.getItem('gh_trainer_token') || '';
+  const resp = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ type: 'dispositivo_equipe', sheetId: SHEET_ID, token: tok, acao: acao }) });
+  return resp.json();
+}
+function _dispEqData_(ms) { if (!ms) return ''; const d = new Date(ms), f = n => String(n).padStart(2, '0'); return f(d.getDate()) + '/' + f(d.getMonth() + 1) + ' ' + f(d.getHours()) + ':' + f(d.getMinutes()); }
+function _dispEquipePinta_(j) {
+  const c = document.getElementById('dispEquipeCorpo'), bt = document.getElementById('dispEquipeBt'), av = document.getElementById('dispEquipeAviso');
+  if (!c) return;
+  if (!j || j.ok !== true) { c.textContent = (j && j.error === 'unauthorized') ? 'Senha do painel recusada. Entra de novo no painel.' : 'Não consegui ler agora. Tenta de novo.'; bt.style.display = 'none'; av.style.display = 'none'; return; }
+  const lin = (a, b) => '<div class="de-lin"><span>' + a + '</span><span>' + b + '</span></div>';
+  const mot = { outro_aparelho: 'outro aparelho', limite: 'limite de navegadores', trocado: 'aparelho antigo' };
+  let h = lin('Trava', j.livre ? '🔓 livre nesta planilha' : (j.modo === 'trava' ? '🔒 ligada' : (j.modo === 'observa' ? '👁 só observando' : 'desligada')));
+  h += lin('Aparelho', j.aparelho ? _h(j.aparelho) + (j.definido ? '' : ' (provável)') : 'ainda não abriu');
+  if (j.definido && j.desde) h += lin('Desde', _dispEqData_(j.desde));
+  if (j.definido) h += lin('Navegadores nele', j.contextos + ' de ' + j.teto);
+  if (j.trocas) h += lin('Trocas feitas', j.trocas + (j.trocaEm ? ' (última ' + _dispEqData_(j.trocaEm) + ')' : ''));
+  (j.outros || []).forEach(o => { h += lin('Também abriu de', _h(o.nome || '?') + ' · ' + o.dias + (o.dias === 1 ? ' dia' : ' dias')); });
+  (j.barrados || []).forEach(b => { h += lin('Barrado ' + _dispEqData_(b.q), _h(b.nome || '?') + ' · ' + (mot[b.motivo] || _h(b.motivo))); });
+  if (j.trocou) h += '<div style="margin-top:12px;color:#7ddc9a;font-size:13px;font-weight:700;">✓ Troca liberada. O próximo aparelho que abrir fica cadastrado.</div>';
+  c.innerHTML = h;
+  _dispEqCerteza = 0; bt.textContent = 'Liberar troca de aparelho'; bt.classList.remove('certeza'); bt.disabled = false;
+  bt.style.display = j.trocou ? 'none' : ''; av.style.display = 'none';
+}
+async function dispEquipeAbre() {
+  const c = document.getElementById('dispEquipeCorpo'); if (c) c.textContent = 'Carregando...';
+  const bt = document.getElementById('dispEquipeBt'); if (bt) bt.style.display = 'none';
+  teShow('dispEquipeModal');
+  let j = null; try { j = await _dispEquipePede_('ver'); } catch (_) {}
+  _dispEquipePinta_(j);
+}
+async function dispEquipeTroca() {
+  const bt = document.getElementById('dispEquipeBt'), av = document.getElementById('dispEquipeAviso');
+  if (!_dispEqCerteza) { _dispEqCerteza = 1; bt.textContent = 'Confirmar: o aparelho de hoje perde o acesso'; bt.classList.add('certeza'); av.style.display = ''; return; }
+  bt.disabled = true; bt.textContent = 'Liberando...';
+  let j = null; try { j = await _dispEquipePede_('trocar'); } catch (_) {}
+  _dispEquipePinta_(j);
+}
 async function _aparelhoEnvia() {
   try {
     if (typeof SHEET_ID === 'undefined' || !SHEET_ID || SHEET_ID === 'demo' || typeof LOG_ENDPOINT === 'undefined') return;
@@ -34805,6 +34950,8 @@ function dismissAvisoGlobal() {
 }
 if (SHEET_ID && TAB_NAME) {
   setTimeout(_aparelhoEnvia, 4000);   // v758: aparelho do aluno, 1 vez por dia
+  _dispConfere_();                    // v782: trava de aparelho (bloqueio já conhecido pinta na hora, a conferência vai em segundo plano)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') _dispConfere_(); });
   setTimeout(_saudeAuto, 7000);       // v771: Strava e relógio pelo Saúde, só pra quem ligou
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(_saudeAuto, 1500); });
   setTimeout(_sendAppPing, 1500); // marca a abertura (independe de carregar treino/dieta). v495: depois do boot, senao a versao (GH_APP_V, definida mais abaixo) ia vazia
@@ -34947,6 +35094,14 @@ function contaTela(tela) {
         _clCampo('clSenha', 'Crie uma senha (6 ou mais caracteres)', 'password', 'autocomplete="new-password"') +
         '<button class="cl-btn" id="clBtn" onclick="contaPedeCodigo(\'criar\')">Continuar</button>' +
         '<button class="cl-link" onclick="contaTela(\'primeiro\')">Voltar</button>';
+  } else if (tela === 'primeiro_codigo') {
+    // v782 (GH 23/12): o primeiro acesso confirma o e-mail. O servidor manda o código depois de conferir e-mail + CPF ou WhatsApp
+    sub.textContent = 'Confirma teu e-mail';
+    h = '<div class="cl-txt">Mandei um código de 6 números pro <b>' + _clEsc((_cl.primeiro || {}).email || '') + '</b>. Se não chegar em 2 minutos, olha no spam.</div>' +
+        _clCampo('clCodigo', 'Código', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="6"') +
+        '<button class="cl-btn" id="clBtn" onclick="contaPrimeiroCodigo()">Confirmar</button>' +
+        '<button class="cl-link" onclick="contaPrimeiroCodigo(true)">Mandar outro código</button>' +
+        '<button class="cl-link cl-fraco" onclick="contaTela(\'primeiro\')">Voltar</button>';
   } else if (tela === 'criar_codigo' || tela === 'senha_codigo') {
     sub.textContent = 'Confirma teu e-mail';
     h = '<div class="cl-txt">Mandei um código de 6 números pro <b>' + _clEsc(_cl.dados.clEmail) + '</b>. Se não chegar em 2 minutos, olha no spam.</div>' +
@@ -35053,14 +35208,29 @@ async function contaPrimeiro() {
   if (!_clCpfOk(cpf) && String(cpf).replace(/\D/g, '').replace(/^0+/, '').length < 10) { err.textContent = _clErro('cpf_tel'); return; }   // v705: CPF ou WhatsApp
   if (senha.length < 6) { err.textContent = _clErro('senha'); return; }
   _clOcupado(true);
-  var r = await _clPost({ type: 'conta_primeiro', email: email, cpf: cpf, senha: senha });
+  var r = await _clPost({ type: 'conta_primeiro', email: email, cpf: cpf, senha: senha, v2: 1 });
   _clOcupado(false);
+  if (r && r.erro === 'precisa_codigo') { _cl.primeiro = { email: email, cpf: cpf, senha: senha }; contaTela('primeiro_codigo'); return; }
   if (!r || !r.ok) {
     err.textContent = _clErro(r && r.erro);
     if (r && r.erro === 'sem_forms' && sf) sf.style.display = '';
     return;
   }
   _clEntrou(r, email);
+}
+async function contaPrimeiroCodigo(reenvio) {
+  var p = _cl.primeiro, err = document.getElementById('clErr');
+  if (!p) { contaTela('primeiro'); return; }
+  var cod = reenvio ? '' : _clVal('clCodigo').replace(/\D/g, '');
+  if (!reenvio && cod.length !== 6) { err.textContent = _clErro('codigo_errado'); return; }
+  _clOcupado(true);
+  var d = { type: 'conta_primeiro', email: p.email, cpf: p.cpf, senha: p.senha, v2: 1 }; if (cod) d.codigo = cod;
+  var r = await _clPost(d);
+  _clOcupado(false);
+  if (reenvio) { document.getElementById('clErr').textContent = (r && r.erro === 'precisa_codigo') ? 'Mandei um código novo.' : _clErro(r && r.erro); return; }
+  if (!r || !r.ok) { document.getElementById('clErr').textContent = _clErro(r && r.erro); return; }
+  _cl.primeiro = null;
+  _clEntrou(r, p.email);
 }
 async function contaEntrar() {
   var email = _clVal('clEmail').toLowerCase(), senha = _clVal('clSenha');
@@ -35214,7 +35384,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v781';
+var APP_SHELL_V = 'metodo-gh-v782';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
