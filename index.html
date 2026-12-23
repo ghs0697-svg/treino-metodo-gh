@@ -9997,7 +9997,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span id="langToggleLabel">Language: English</span>
     </button>
     <button type="button" class="mais-opt" onclick="toggleCeleb()">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></span><span id="celebToggleLabel">Comemorações: ligadas (desligar)</span>
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></span><span id="celebToggleLabel">Cartão de treino concluído: ligado (desligar)</span>
     </button>
     <div class="mais-sep">SE ALGO NÃO FUNCIONAR</div>
     <div class="mais-grid mini">
@@ -11562,8 +11562,8 @@ function _celebBtnRefresh() {
   if (!el) return;
   const en = _lang() === 'en';
   el.textContent = _celebOff()
-    ? (en ? 'Celebrations: off (turn on)' : 'Comemorações: desligadas (religar)')
-    : (en ? 'Celebrations: on (turn off)' : 'Comemorações: ligadas (desligar)');
+    ? (en ? 'Workout done card: off (turn on)' : 'Cartão de treino concluído: desligado (religar)')
+    : (en ? 'Workout done card: on (turn off)' : 'Cartão de treino concluído: ligado (desligar)');
 }
 // Chave própria do banco (não usa o _normEx global: se alguém redeclarar aquela função
 // noutro ponto do arquivo, o banco continua funcionando). Índice montado em runtime, com a
@@ -17109,14 +17109,9 @@ function checkPR(di, ei, newKg, w) {
     const antes = hojeJa ? (cur.ant || 0) : stored;      // o recorde que valia antes de hoje
     const ex = _exObjAt(di, ei);
     if (antes > 0 && ex && !ex.warmup) {
-      // Real PR (já tinha registro anterior). Um card por exercício por dia: 85, 90 e 95 no mesmo treino não abrem 3 cards.
-      if (!hojeJa && !_celebOff()) showAchievementCard('pr', {
-        exerciseName: _exAtivoNome_(di, ei) || ex.name,
-        oldKg: antes,
-        newKg: newKg,
-        prDi: di,   // pro "Digitei errado, desfazer" saber qual chave restaurar
-        prEi: ei
-      });
+      // v779 (GH 23/12/2026: "não precisa ficar dando esses avisos quando o aluno preenche uma carga nova"): o recorde sobe em
+      // silêncio. Antes abria um cartão de tela cheia por exercício por dia, no meio da série. Ele aparece onde o aluno procura:
+      // Recordes pessoais, Tua jornada e o fechamento da semana.
       _prLogAdd(di, ei, newKg);   // fechamento da semana conta os recordes daqui (mesmo com card desligado)
     }
     try { localStorage.setItem(k, JSON.stringify({ kg: newKg, ant: antes, d: di, e: String(ei), w: w, dia: hoje })); } catch (_) {}
@@ -19866,7 +19861,9 @@ function _coachPinta(di, ei, arr) {
       const t = document.createElement('template'); t.innerHTML = _coachIcHtml(o).trim(); const b = t.content.firstChild;
       const del = r.querySelector('.set-del'); if (del) r.insertBefore(b, del); else r.appendChild(b);
       if (b.getAttribute('data-txt') !== antes) {
-        abrir = b;   // recado novo: mostra sozinho uns segundos
+        // v779 (GH 23/12): só abre sozinho o que cansa ou machuca (passou das repetições no aquecimento ou na preparação, e o
+        // limite de quem tem limitação). Carga menor, leve, abaixo da faixa e "não contou" ficam no sinal da linha: o toque abre.
+        if (o.pir || (o.v && o.v.k === 'lim')) abrir = b;
         if (o.pir) { r.classList.remove('pir-treme'); void r.offsetWidth; r.classList.add('pir-treme'); try { if (navigator.vibrate) navigator.vibrate([90, 50, 90, 50, 180]); } catch (_) {} }   // v770: alerta forte
       }
     }
@@ -20183,15 +20180,18 @@ function _esfMsg(di, key, val) {
   return '';
 }
 // pinta a resposta em todo lugar em que a pergunta deste exercício está na tela (card da lista e modo foco)
-function _esfAplicaUi(di, key, val) {
+function _esfAplicaUi(di, key, val, sozinho) {
   const opt = _ESF_OPTS.find(([v]) => v === val);
   document.querySelectorAll('.focus-esforco[data-di="' + di + '"][data-key="' + key + '"]').forEach(host => {
     host.querySelectorAll('.esf-chip').forEach(b => b.classList.toggle('sel', (b.getAttribute('data-v') || '') === val));
     try {
-      const msg = _esfMsg(di, key, val);
       let el = host.querySelector('.prog-now');
-      if (!el) { el = document.createElement('div'); el.className = 'prog-now'; host.appendChild(el); }
-      el.innerHTML = msg;
+      if (sozinho) { if (el) el.remove(); }   // v779: a resposta que veio do sobrou digitado não vira frase; quem toca na resposta segue vendo
+      else {
+        const msg = _esfMsg(di, key, val);
+        if (!el) { el = document.createElement('div'); el.className = 'prog-now'; host.appendChild(el); }
+        el.innerHTML = msg;
+      }
     } catch (_) {}
     if (host.classList.contains('esf-compact')) {
       const s = host.querySelector('.esf-sum-tx');
@@ -20258,7 +20258,7 @@ function _sobrouSincronizaEsf(di, ei, arr) {
   }
   if (loadEsf(di, key, currentWeek) === val) return;
   saveEsf(di, key, currentWeek, val, loadApf(di, key, currentWeek));
-  _esfAplicaUi(di, key, val);
+  _esfAplicaUi(di, key, val, true);
 }
 function onEsforcoAp(di, key, btn) {
   btn.classList.toggle('sel');
@@ -23086,7 +23086,8 @@ function fechaTreinoSalvar() {
   try { renderWtCard(); } catch (_) {}
   const aviso = fin ? (fechou ? ('Treino ' + _ftQuando(f.dia) + ' fechado. Já entrou no teu Progresso.') : 'Marcações salvas. O treino ainda não fechou: confere os exercícios do dia.')
     : (anotou ? 'Anotado no teu diário.' : (f.cardio === true ? 'Cardio de hoje marcado.' : ''));
-  if (aviso) _ghToast(aviso);
+  const _temCartao = fin && fechou && !_celebOff() && (!f.dia || f.dia === todayKey());   // v779: o cartão de treino concluído já diz que fechou
+  if (aviso && !_temCartao) _ghToast(aviso);
 }
 
 // ── DIÁRIO DE TREINO: uma anotação por dia e treino. Fica no aparelho na hora e sobe com fila de reenvio (sem sinal, ou com o
@@ -28491,9 +28492,7 @@ function _selosChecaNovo() {
     if (!novos.length) return;
     novos.forEach(s => { avisado[s.def.id] = s.nivel; });
     _slGrava(Object.assign({}, g, { avisado }));   // cada nível é avisado uma vez só; a marca "novo" do card fica até o aluno ver
-    if (typeof _celebOff === 'function' && _celebOff()) return;   // quem desligou a comemoração vê só no card (o "novo" fica lá)
-    const s = novos[0];
-    _ghToast('Selo <b>' + s.def.nome.replace(/</g, '&lt;') + '</b>: nível ' + s.nivel + ' alcançado' + (novos.length > 1 ? ' (e mais ' + (novos.length - 1) + ')' : '') + '. Está em Progresso.', 5200);
+    // v779 (GH 23/12): sem faixa na tela. O nível novo fica marcado com "novo" no card dos selos, em Progresso.
   } catch (_) {}
 }
 
@@ -34975,7 +34974,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v778';
+var APP_SHELL_V = 'metodo-gh-v779';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
