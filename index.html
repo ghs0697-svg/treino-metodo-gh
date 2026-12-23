@@ -34821,6 +34821,22 @@ async function _dispConfere_(forca) {
     else if (j && j.ok === true) { try { localStorage.removeItem(kB); localStorage.setItem(kO, String(Date.now())); } catch (_) {} _dispTela_(null); }
   } catch (_) {} finally { window._ghDispIndo = false; }
 }
+// ── PRINT SEGURO NO IPHONE (v783, GH 23/12/2026): o app da loja do iPhone (1.0.8 build 12 em diante) sabe deixar o print e a
+// gravação de tela pretos, mas nasce desligado. Quem liga é o servidor (rota "tela"): a página pergunta e guarda a resposta em
+// gh_tela_segura (0 desliga, 1 liga pra aluno, 2 liga pra qualquer um), e o casco lê esse valor. Sem rede ou com erro, fica como
+// está. Só roda dentro do app da loja no iPhone; no navegador, no Android e no ícone da tela nada é perguntado.
+async function _telaSeguraConfere_(forca) {
+  try {
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform() || !C.getPlatform || C.getPlatform() !== 'ios') return;
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID || SHEET_ID === 'demo' || typeof LOG_ENDPOINT === 'undefined' || window._ghTelaIndo) return;
+    if (!forca && Date.now() - (+localStorage.getItem('gh_tela_seg_t') || 0) < 10 * 60e3) return;   // no máximo 1 pergunta a cada 10 minutos
+    window._ghTelaIndo = true;
+    const resp = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ type: 'tela', sheetId: SHEET_ID }) });
+    const j = await resp.json();
+    if (j && j.ok === true && (j.tela === 0 || j.tela === 1 || j.tela === 2)) { localStorage.setItem('gh_tela_segura', String(j.tela)); localStorage.setItem('gh_tela_seg_t', String(Date.now())); }
+  } catch (_) {} finally { window._ghTelaIndo = false; }
+}
 // equipe: vê o aparelho cadastrado e libera a troca (o de hoje nunca mais entra). Só com a senha do painel.
 let _dispEqCerteza = 0;
 async function _dispEquipePede_(acao) {
@@ -34952,6 +34968,8 @@ if (SHEET_ID && TAB_NAME) {
   setTimeout(_aparelhoEnvia, 4000);   // v758: aparelho do aluno, 1 vez por dia
   _dispConfere_();                    // v782: trava de aparelho (bloqueio já conhecido pinta na hora, a conferência vai em segundo plano)
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') _dispConfere_(); });
+  setTimeout(_telaSeguraConfere_, 2500);   // v783: print seguro do iPhone (só no app da loja do iPhone; o servidor decide)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') _telaSeguraConfere_(); });
   setTimeout(_saudeAuto, 7000);       // v771: Strava e relógio pelo Saúde, só pra quem ligou
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(_saudeAuto, 1500); });
   setTimeout(_sendAppPing, 1500); // marca a abertura (independe de carregar treino/dieta). v495: depois do boot, senao a versao (GH_APP_V, definida mais abaixo) ia vazia
@@ -35384,7 +35402,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v782';
+var APP_SHELL_V = 'metodo-gh-v783';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
