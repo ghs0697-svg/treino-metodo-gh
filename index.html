@@ -12265,7 +12265,7 @@ function openAcademias(modo) {
   const s = _acadLe_(), G = _acadG_();
   let m = document.getElementById('acadMenu'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'acadMenu'; m.className = 'rs-menu on';
-  const linhas = s.lista.map(a => '<div class="acad-li' + (a.id === G ? ' on' : '') + '"><button type="button" class="acad-op" onclick="acadAtiva(\'' + a.id + '\')">' + (a.id === G ? '✓ ' : '') + _h(a.nome) + (a.livre ? ' <span class="acad-tag">sem máquinas</span>' : '') + '</button><button type="button" class="acad-ed" onclick="openAcademias(\'ed:' + a.id + '\')" aria-label="Editar ' + _h(a.nome) + '">✏️</button></div>').join('');
+  const linhas = s.lista.map(a => '<div class="acad-li' + (a.id === G ? ' on' : '') + '"><button type="button" class="acad-op" onclick="acadAtiva(\'' + _hj(a.id) + '\')">' + (a.id === G ? '✓ ' : '') + _h(a.nome) + (a.livre ? ' <span class="acad-tag">sem máquinas</span>' : '') + '</button><button type="button" class="acad-ed" onclick="openAcademias(\'ed:' + a.id + '\')" aria-label="Editar ' + _h(a.nome) + '">✏️</button></div>').join('');
   let corpo;
   if (modo === 'nova' || (modo && modo.indexOf('ed:') === 0)) {
     const ed = modo === 'nova' ? null : s.lista.find(a => a.id === modo.slice(3));
@@ -12735,7 +12735,7 @@ function _prescLinha(ex, isWarmup) {
     const _rotP = _serieTemRotulo(ex);
     if (_rotP) return _prescTabelaHtml(ex, _tp, isWarmup);   // v506: bloco "Prescrição" espelhando a grade
     {
-      if (ex.series) { const _ns = String(ex.series).replace(/\s*[xX]\s*$/, ''); p.push(_seriesTxtSoma(ex) || (_ns + (/^\s*0?1\s*$/.test(_ns) ? ' série' : ' séries'))); }   // v553: "1 série"
+      if (ex.series) { const _ns = String(ex.series).replace(/\s*[xX]\s*$/, ''); p.push(_seriesTxtSoma(ex) || (_dx(_ns) + (/^\s*0?1\s*$/.test(_ns) ? ' série' : ' séries'))); }   // v553: "1 série"
       if (ex.reps) p.push((/seg|min|\bs\b/i.test(String(ex.reps)) || !/\d\s*$/.test(String(ex.reps))) ? _dx(ex.reps) : (_dx(ex.reps) + ' reps'));   // "20 seg" nao vira "20 seg reps"; v555: só ganha "reps" o texto que TERMINA em número ("até a falha" e "10 / até a falha" ficam como estão)
     }
     // v499: com chips, o intervalo vai sem o "·" (a borda do chip já separa) e não quebra no meio da frase
@@ -13409,7 +13409,7 @@ function openSubPicker(di, ei) {
   const list = document.getElementById('subPickerList');
   const orig = document.getElementById('subPickerOrig');
   if (!ov || !list || !orig) return;
-  const escAttr = s => String(s).replace(/'/g, "\\'");
+  const escAttr = s => _hj(s);   // v780
   const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const livres = alts.filter(a => !a.noDia && !a.atual).length;
   const ocupadas = alts.filter(a => a.noDia).length;
@@ -13978,6 +13978,30 @@ function _serieCountPresc(ex) {
   return 3;
 }
 // Lê a grade salva. null = nada salvo (o render seeda N linhas vazias do prescrito).
+// v780 (segurança): a grade de séries guarda só números (peso, placas, repetições, sobrou, descanso). O que volta do servidor
+// pode ter sido gravado por qualquer um que tenha o código do aluno, então entra sem os sinais que viram marcação na tela.
+// Número de verdade nunca tem esses sinais: nenhuma carga real muda.
+function _setCampoLimpo_(v) { return (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/[<>"'`&\\\u0000-\u001f][\s\S]*$/, '').slice(0, 24) : ''; }
+function _setsLimpa_(a) {
+  if (!Array.isArray(a)) return null;
+  return a.slice(0, 40).map(function (x) {
+    if (!x || typeof x !== 'object') return x == null ? null : {};
+    var o = {}; Object.keys(x).slice(0, 12).forEach(function (k) { if (/^[a-zA-Z_]{1,12}$/.test(k)) o[k] = _setCampoLimpo_(x[k]); }); return o;
+  });
+}
+function _setsLimpaTxt_(raw) { try { var a = _setsLimpa_(typeof raw === 'string' ? JSON.parse(raw) : raw); return a ? JSON.stringify(a) : null; } catch (_) { return null; } }
+// Aparelho que já guardou uma grade suja (de antes deste conserto) é limpo uma vez por abertura. Só regrava a que tem sinal de marcação.
+function _setsVarre_() {
+  try {
+    var ks = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('gh_sets_') === 0) ks.push(k); }
+    ks.forEach(function (k) {
+      var raw = localStorage.getItem(k); if (!raw || !/[<>`&]|\\["'u]|'/.test(raw)) return;
+      var lim = _setsLimpaTxt_(raw); if (lim && lim !== raw) localStorage.setItem(k, lim);
+    });
+  } catch (_) {}
+}
+try { _setsVarre_(); } catch (_) {}
 function loadSets(d, e, w) {
   if (_cargaBlocoAntigo(d, e, w)) return null;                 // ciclo anterior → grade limpa (seeda do prescrito)
   // v513: exercício rotulado (formato de 21/09) com grade SEM carimbo: a grade é de antes do formato (o app carimba toda
@@ -14249,9 +14273,9 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   const rows = sets.map((s, si) => {
     const p = prev && prev[si];
     const prevTxt = _porTempo
-      ? ((p && p.reps) ? `<span class="set-prev" title="Última vez, toca pra repetir nesta série" onclick="exRepeteLinha(${di},'${eiS}',${si})"><span class="sp-lb">ant: </span>${p.reps}${_tUnid}</span>` : '<span class="set-prev"></span>')   // v504
+      ? ((p && p.reps) ? `<span class="set-prev" title="Última vez, toca pra repetir nesta série" onclick="exRepeteLinha(${di},'${eiS}',${si})"><span class="sp-lb">ant: </span>${_h(p.reps)}${_tUnid}</span>` : '<span class="set-prev"></span>')   // v504
       : ((p && (p.kg || p.pl || p.reps))
-      ? `<span class="set-prev" title="Última vez, toca pra repetir nesta série" onclick="exRepeteLinha(${di},'${eiS}',${si})"><span class="sp-lb">ant: </span>${p.kg ? String(kgToDisplay(p.kg)).replace('.', ',') + getUnit() : (p.pl ? p.pl + 'pl' : '')}${p.reps ? ((p.kg || p.pl) ? ' ' : '') + '&times;' + p.reps : ''}</span>`
+      ? `<span class="set-prev" title="Última vez, toca pra repetir nesta série" onclick="exRepeteLinha(${di},'${eiS}',${si})"><span class="sp-lb">ant: </span>${p.kg ? _h(String(kgToDisplay(p.kg)).replace('.', ',')) + getUnit() : (p.pl ? _h(p.pl) + 'pl' : '')}${p.reps ? ((p.kg || p.pl) ? ' ' : '') + '&times;' + _h(p.reps) : ''}</span>`
       : '<span class="set-prev"></span>');
     const feita = okSet.has(si);
     const _tipo = _rotulada ? _rowTipo(di, eiS, si) : 'val';   // v496
@@ -14263,7 +14287,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     const _phReps = _repsPh(_exG, si);   // v545: a faixa de reps DESTA linha (o v531 tinha deixado o campo só com "reps")
     const _phKg = (_rotulada && _tipo !== 'val') ? (SERIE_TIPO_CARGA[_tipo] || getUnit()) : getUnit();
     const _phTempo = _porTempo ? (_tempoCurto((_rotulada && _segR != null) ? _repsSegmento(_exG, _segR) : _exG.reps) || _tUnid) : '';   // v504
-    const _antKg = (p && p.kg) ? kgToDisplay(p.kg) : '', _antPl = (p && p.pl) ? String(p.pl) : '', _antReps = (p && p.reps) ? String(p.reps) : '';   // v531: última vez dentro do campo
+    const _antKg = (p && p.kg) ? _h(kgToDisplay(p.kg)) : '', _antPl = (p && p.pl) ? _h(p.pl) : '', _antReps = (p && p.reps) ? _h(p.reps) : '';   // v531: última vez dentro do campo
     // v768 (GH 14/12: "o pessoal fica fazendo essa série piramidal clássica ... preciso acabar com isso"): no aquecimento e na
     // preparação a meta é uma ORDEM ("só 6") e o campo de repetições vazio mostra o 6, não as 12 da última vez (o número da
     // última vez ensinava a repetir a pirâmide). A última vez continua na coluna da direita.
@@ -14272,12 +14296,12 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     return `<div class="set-row ${feita ? 'feita' : ''} ${_rotulada ? 't-' + _tipo : ''} ${_nv ? 'nv' : ''} ${si >= _nPresc ? 'extra' : ''}" data-si="${si}" data-tipo="${_tipo}">
         <button type="button" class="set-num ${_rotulada ? 't-' + _tipo : ''}" onclick="toggleSetFeita(${di},'${eiS}',${si})" title="${_rotulada ? 'Série de ' + SERIE_TIPO_NOME[_tipo] + '. ' : ''}Marcar série como feita" aria-label="Marcar série ${si + 1} como feita">${feita ? '✓' : (_nv ? 'não valeu' : (_rotulada ? _rot : si + 1))}</button>
         <span class="set-meta"${_rotulada ? ` onclick="openSeriesExplica('${_tipo}')"` : ''}>${_metaTxt}</span>
-        <input class="set-in set-kg${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) ? ' ph-sug' : ((_antKg || (_sesL[si] && _sesL[si].ph)) ? ' ph-ant' : '')}${_co && _co.kgBaixo ? ' kg-baixo' : ''}" type="number" aria-label="Peso, série ${si + 1}" inputmode="decimal" placeholder="${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) || _antKg || (_sesL[si] && _sesL[si].ph) || _phKg}" data-ph0="${(_pl && _pl.ph) || _antKg || _phKg}" data-ant="${(!(_pl && _pl.ph) && _antKg) ? '1' : ''}" data-plan="${(_pl && _pl.ph) ? '1' : ''}" value="${kgToDisplay(s.kg)}" oninput="onSetField(${di},'${eiS}')">
-        <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${(_sugL[si] && _sugL[si].phPl) || _antPl || (_sesL[si] && _sesL[si].phPl) || 'pl'}" data-ph0="${_antPl || 'pl'}" data-ant="${_antPl ? '1' : ''}" value="${s.pl || ''}" oninput="onSetField(${di},'${eiS}')">
-        <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${s.reps || ''}" oninput="onSetField(${di},'${eiS}')">
-        <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${s.rs || ''}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-kg${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) ? ' ph-sug' : ((_antKg || (_sesL[si] && _sesL[si].ph)) ? ' ph-ant' : '')}${_co && _co.kgBaixo ? ' kg-baixo' : ''}" type="number" aria-label="Peso, série ${si + 1}" inputmode="decimal" placeholder="${_h((_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) || '') || _antKg || _h((_sesL[si] && _sesL[si].ph) || '') || _phKg}" data-ph0="${_h((_pl && _pl.ph) || '') || _antKg || _phKg}" data-ant="${(!(_pl && _pl.ph) && _antKg) ? '1' : ''}" data-plan="${(_pl && _pl.ph) ? '1' : ''}" value="${_h(kgToDisplay(s.kg))}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${_h((_sugL[si] && _sugL[si].phPl) || '') || _antPl || _h((_sesL[si] && _sesL[si].phPl) || '') || 'pl'}" data-ph0="${_antPl || 'pl'}" data-ant="${_antPl ? '1' : ''}" value="${_h(s.pl || '')}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${_h(s.reps || '')}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${_h(s.rs || '')}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rpe" type="number" aria-label="RPE, série ${si + 1}" inputmode="numeric" min="0" max="10" placeholder="${_tipoVale(_tipo) ? rpePh : '·'}" title="RPE: esforço de 0 a 10 (10 = não dava mais nenhuma). É o RIR visto do outro lado: RPE 9 = sobrou 1." value="${_rpeDe(s.rs)}" oninput="_rpeDigitado(this,${di},'${eiS}')" onblur="_rpeNormaliza(this)">
-        <input class="set-in set-ds" type="number" aria-label="Descanso, série ${si + 1}" inputmode="numeric" min="0" placeholder="${_dsPh}" title="Descanso que tu fez depois dessa série, em segundos" value="${s.ds || ''}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-ds" type="number" aria-label="Descanso, série ${si + 1}" inputmode="numeric" min="0" placeholder="${_dsPh}" title="Descanso que tu fez depois dessa série, em segundos" value="${_h(s.ds || '')}" oninput="onSetField(${di},'${eiS}')">
         ${prevTxt}
         ${_co && _co.txt ? _coachIcHtml(_co) : ''}
         ${(si < _nPresc) ? '' : `<button type="button" class="set-del" onclick="removeSet(${di},'${eiS}',${si})" title="Tirar esta série extra" aria-label="Tirar a série extra ${si + 1}">&times;</button>`}
@@ -15393,8 +15417,9 @@ function _restoreCargasRealign(cargas, ifEmpty) {
     const kS = setsKey(di, ei, c.w) + suffix;
     let wrote = false;
     // Grade de séries (novo): JSON completo do servidor. Espelha a mesma dedup/ifEmpty da carga.
-    if (c.sets != null && c.sets !== '' && !seen.has(kS) && (!ifEmpty || !localStorage.getItem(kS))) {
-      localStorage.setItem(kS, String(c.sets));
+    const _setsOk = (c.sets != null && c.sets !== '') ? _setsLimpaTxt_(c.sets) : null;   // v780
+    if (_setsOk && !seen.has(kS) && (!ifEmpty || !localStorage.getItem(kS))) {
+      localStorage.setItem(kS, _setsOk);
       if (!sub && c.exercicio) localStorage.setItem(exnKey(di, ei, c.w), String(c.exercicio));
       seen.add(kS); wrote = true;
     }
@@ -21031,7 +21056,7 @@ function _evoHistDe(nome) {
 async function openEvoModal(nome) {
   const sel = document.getElementById('evoSelect');
   const nomes = Object.keys(_evoLocal).sort((a, b) => a.localeCompare(b));
-  sel.innerHTML = nomes.map(n => `<option value="${n.replace(/"/g, '&quot;')}"${n === nome ? ' selected' : ''}>${n}</option>`).join('');
+  sel.innerHTML = nomes.map(n => `<option value="${_h(n)}"${n === nome ? ' selected' : ''}>${_h(n)}</option>`).join('');
   document.getElementById('evoModal').classList.add('show');
   evoRender(nome);
   await _evoFetchHist();
@@ -21116,7 +21141,7 @@ function renderEstagnacao() {
     const s = _estagInfo(di, ei);
     if (!s) return;
     const nome = (typeof _exAtivo === 'function' ? _exAtivo(di, ei).name : ex.name) || '';
-    items.push(`<div class="estag-item" onclick="openEstag()"><b>${nome}</b> · ${s.semanas} semanas sem a carga subir</div>`);
+    items.push(`<div class="estag-item" onclick="openEstag()"><b>${_h(nome)}</b> · ${s.semanas} semanas sem a carga subir</div>`);
   }));
   card.style.display = items.length ? '' : 'none';
   box.innerHTML = items.join('');
@@ -21156,12 +21181,12 @@ function renderRecordes() {
   const fmt = kg => kgToDisplay(kg) + unit;
   const prGeral = items.reduce((a, b) => b.max.kg >= a.max.kg ? b : a);
   const evol = items.filter(i => i.ganho > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
-  const attr = n => String(n || '').replace(/"/g, '&quot;');
-  let html = `<div class="rec-row rec-pr" data-evo="${attr(prGeral.nome)}"><span class="rec-label">Maior carga registrada</span><span class="rec-val">${fmt(prGeral.max.kg)} · ${prGeral.nome}</span></div>`;
+  const attr = n => _h(n || '');
+  let html = `<div class="rec-row rec-pr" data-evo="${attr(prGeral.nome)}"><span class="rec-label">Maior carga registrada</span><span class="rec-val">${fmt(prGeral.max.kg)} · ${_h(prGeral.nome)}</span></div>`;
   if (evol.length) {
     html += `<div class="rec-sub">Maiores evoluções do bloco</div>`;
     evol.forEach(i => {
-      html += `<div class="rec-row" data-evo="${attr(i.nome)}"><span class="rec-label">${i.nome}</span><span class="rec-val">${fmt(i.first.kg)} → ${fmt(i.last.kg)} <b>+${i.pct.toFixed(0)}%</b></span></div>`;
+      html += `<div class="rec-row" data-evo="${attr(i.nome)}"><span class="rec-label">${_h(i.nome)}</span><span class="rec-val">${fmt(i.first.kg)} → ${fmt(i.last.kg)} <b>+${i.pct.toFixed(0)}%</b></span></div>`;
     });
   } else {
     html += `<div class="rec-sub" style="margin-top:8px;">Segue anotando as cargas: quando subirem, as evoluções aparecem aqui.</div>`;
@@ -21767,7 +21792,7 @@ function renderTreinoBlocoTabs() {
   if (BLOCOS.length < 2) { el.style.display = "none"; el.innerHTML = ""; return; }
   el.style.display = "flex";
   el.innerHTML = BLOCOS.map((nome, i) =>
-    `<button class="treino-bloco-tab ${i === currentBlocoIdx ? 'active' : ''}" onclick="selectTreinoBloco(${i})">${nome}</button>`
+    `<button class="treino-bloco-tab ${i === currentBlocoIdx ? 'active' : ''}" onclick="selectTreinoBloco(${i})">${_h(nome)}</button>`
   ).join("");
 }
 
@@ -21837,9 +21862,9 @@ function _exAbertoDoDia_(di) {
 function _exRecolhido_(di, ei, isWarmup) { try { if (isWarmup) return false; return _exAbertoDoDia_(di) !== String(ei); } catch (_) { return false; } }
 function _exCargaTxt_(s) {
   if (!s) return '';
-  const kg = s.kg ? String(kgToDisplay(s.kg)).replace('.', ',') + ' ' + getUnit() : (s.pl ? s.pl + ' pl' : '');
+  const kg = s.kg ? _h(String(kgToDisplay(s.kg)).replace('.', ',')) + ' ' + getUnit() : (s.pl ? _h(s.pl) + ' pl' : '');   // v780
   if (!kg) return '';
-  return kg + (s.reps ? ' × ' + s.reps : '');
+  return kg + (s.reps ? ' × ' + _h(s.reps) : '');
 }
 function _exResumoHtml_(di, ei, ex, exDone) {
   try {
@@ -23388,7 +23413,7 @@ function _attachYTListener() {
   _ytListenerAttached = true;
   window.addEventListener('message', (e) => {
     if (!e.data || typeof e.data !== 'string') return;
-    if (e.origin.indexOf('youtube') === -1) return;
+    if (e.origin !== 'https://www.youtube.com' && e.origin !== 'https://www.youtube-nocookie.com') return;   // v780: origem exata
     try {
       const msg = JSON.parse(e.data);
       if (msg.id && msg.id !== 'videoFrame') return;   // so o player do exercicio (o id volta do "listening")
@@ -31769,7 +31794,7 @@ async function mealPhotoShare() {
 }
 
 // v549: texto da planilha vai pro HTML da tela; "<" seguido de letra viraria marcação e engoliria o resto ("sal <meia colher")
-function _dx(s) { return String(s == null ? '' : s).replace(/<(?=[a-zA-Z\/!?])/g, '&lt;'); }
+function _dx(s) { return String(s == null ? '' : s).replace(/<(?=[a-zA-Z\/!?])/g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }   // v780: aspas também
 // v549: o ciclo escolhido (Alto / Baixo) vale pro dia inteiro. Antes todo render voltava pro 1º, e a meta do dia mudava
 // conforme a aba aberta: em dia de carbo baixo (5 refeições) quem marcava na aba "Alto" (6) ficava em 5/6 e o dia não fechava.
 function _dietCicloKey() { return 'gh_dietciclo_' + STUDENT_ID + '_' + todayKey(); }
@@ -32745,10 +32770,11 @@ function ensureGhflixFrame(abrirVideo) {
 // 3 dias de tolerância depois do vencimento. Não bloqueia treinador (?edit=1).
 // Fail open: qualquer dúvida (sem dado, offline, erro) NÃO bloqueia — nunca trava quem paga.
 // Alunos BÔNUS / PARCEIROS do time: ativos pra sempre, NUNCA bloqueia, mesmo
-// com o mestre marcando Vencido. Pra adicionar outro, é só colar o sheetId aqui.
-const CORTESIA_SHEETS = [
-  '1fDDaIYzMkhOMMIDrZEETmH14O6TjVqZ1sAHnaMSBlzU' // Jefferson Pereira dos Santos Castelo Branco (parceiro)
-];
+// com o mestre marcando Vencido. Pra adicionar outro: ver a nota logo abaixo (entra a impressão digital, não o código).
+function _cyrb53_(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+// v780: aqui vai a impressão digital do código da planilha (_cyrb53_ do código), nunca o código nem o nome do aluno.
+const CORTESIA_SHEETS = ['1lt4etnt14b'];
+function _ehCortesia_(id) { try { return !!id && CORTESIA_SHEETS.indexOf(_cyrb53_(String(id))) !== -1; } catch (_) { return false; } }
 // ── Banner de renovação (pré-vencimento + carência) — avisa antes de bloquear ──
 // Não bloqueia o app; é um aviso dismissível (reaparece no próximo open). O bloqueio
 // duro continua sendo o planBlockOverlay (vencido + passou a carência de 3 dias).
@@ -33265,7 +33291,7 @@ function planBlockGate(pre) {   // v512: pre = pedaço do boot; sem ele busca so
   try {
     if (typeof SHEET_ID === 'undefined' || !SHEET_ID) return;
     if (new URLSearchParams(location.search).get('edit') === '1') return;
-    if (CORTESIA_SHEETS.indexOf(SHEET_ID) !== -1) return; // cortesia: nunca bloqueia nem avisa
+    if (_ehCortesia_(SHEET_ID)) return; // cortesia: nunca bloqueia nem avisa
     if (typeof LOG_ENDPOINT === 'undefined') return;
     var GRACE = 3;     // dias de carência depois do vencimento
     // 25 e nao 15 (analise de agosto/2026): quem nao renovou ja estava mudo ha 23 dias
@@ -34974,7 +35000,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v779';
+var APP_SHELL_V = 'metodo-gh-v780';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -35162,8 +35188,7 @@ if ('serviceWorker' in navigator) {
 // ══════════════════════════════════════════════════════════════
 
 const TRAINER_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycby0Kej7V7Gi2gIDKorBookSLofBMHOF50UFWq4Q1fTmstCD8ed8O9XLyCaZo8QIeUPfeQ/exec';
-// Senha do treinador: NÃO fica no código (era 'timegh' público, vazava a lista
-// de alunos). O GH digita uma vez por dispositivo; fica salva no localStorage.
+// Senha do painel: quem confere é o servidor. O GH digita uma vez por dispositivo; fica salva no localStorage.
 function _trainerToken_(forcarPergunta) {
   let t = localStorage.getItem('gh_trainer_token') || '';
   if (!t || forcarPergunta) {
@@ -35517,13 +35542,13 @@ function _novCurtidasLocal() { try { var a = JSON.parse(localStorage.getItem('gh
 function _novBotaoHtml(x) {
   if (!x.botao) return '';
   var link = String(x.link || '');
-  if (/^app:/i.test(link)) return '<button type="button" class="nov-btn" onclick="novidadeAtalho(\'' + _indicEsc(link.slice(4).toLowerCase()) + '\')">' + _indicEsc(x.botao) + '</button>';
-  if (/^https?:\/\//i.test(link)) return '<a class="nov-btn" href="' + _indicEsc(link) + '" target="_blank" rel="noopener" onclick="_novRegistra(\'' + _indicEsc(x.id) + '\',\'botao\')">' + _indicEsc(x.botao) + '</a>';
+  if (/^app:/i.test(link)) return '<button type="button" class="nov-btn" onclick="novidadeAtalho(\'' + _hj(link.slice(4).toLowerCase()) + '\')">' + _indicEsc(x.botao) + '</button>';
+  if (/^https?:\/\//i.test(link)) return '<a class="nov-btn" href="' + _indicEsc(link) + '" target="_blank" rel="noopener" onclick="_novRegistra(\'' + _hj(x.id) + '\',\'botao\')">' + _indicEsc(x.botao) + '</a>';
   return '';
 }
 function _novLikeHtml(x) {
   var on = _novCurtidasLocal().indexOf(x.id) >= 0;
-  return '<div class="nov-foot"><button type="button" class="nov-like' + (on ? ' on' : '') + '" id="novLike_' + _indicEsc(x.id) + '" onclick="novidadeCurtir(\'' + _indicEsc(x.id) + '\')">'
+  return '<div class="nov-foot"><button type="button" class="nov-like' + (on ? ' on' : '') + '" id="novLike_' + _indicEsc(x.id) + '" onclick="novidadeCurtir(\'' + _hj(x.id) + '\')">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
     + '<span id="novLikeN_' + _indicEsc(x.id) + '">' + (Number(x.curtidas) || 0) + '</span></button></div>';
 }
@@ -35560,7 +35585,7 @@ function _novRender() {
       + '<div class="nov-body"><div class="nov-t">' + _indicEsc(titulo) + '</div>'
       + (quando ? '<div class="nov-quando">' + quando + '</div>' : '')
       + (texto ? '<div class="nov-txt' + (longo ? ' clamp' : '') + (cita ? ' cita' : '') + '" id="novTxt_' + _indicEsc(x.id) + '">' + _indicEsc(texto) + '</div>' : '')
-      + (longo ? '<button type="button" class="nov-mais" onclick="novidadeVerMais(\'' + _indicEsc(x.id) + '\', this)">Ver mais</button>' : '')
+      + (longo ? '<button type="button" class="nov-mais" onclick="novidadeVerMais(\'' + _hj(x.id) + '\', this)">Ver mais</button>' : '')
       + _novBotaoHtml(x) + _novLikeHtml(x) + '</div></div>';
   });
   if (!ctaFeito) h += _novCtaHtml();
@@ -35969,6 +35994,7 @@ function _recadoLame() {
     if (window.lamejs) return res(window.lamejs);
     const s = document.createElement('script');
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+    s.integrity = 'sha512-xT0S/xXvkrfkRXGBPlzZPCAncnMK5c1N7slRkToUbv8Z901aUEuKO84tLy8dWU+3ew4InFEN7TebPaVMy2npZw=='; s.crossOrigin = 'anonymous';   // v780
     s.onload = () => window.lamejs ? res(window.lamejs) : rej(new Error('lamejs vazio'));
     s.onerror = () => rej(new Error('lamejs nao carregou'));
     document.head.appendChild(s);
@@ -42718,8 +42744,8 @@ async function renderEsforcoPanel() {
       const s = byKey[`${di}|${ei}`];
       const m = _esfMarker(s);
       const ultimo = (s && s.recent && s.recent.length) ? (_ESF_LABEL[s.recent[s.recent.length - 1].esforco] || '...') : '...';
-      const apTags = ((s && s.aparelho) ? Object.entries(s.aparelho).map(([k, v]) => `<span class="esf-aptag">${_ESF_APLABEL[k] || k} ×${v}</span>`).join('') : '')
-        + ((s && s.spot) ? `<span class="esf-aptag">🤝 Spot em ${s.spot} semana${s.spot === 1 ? '' : 's'}</span>` : '');   // v713
+      const apTags = ((s && s.aparelho) ? Object.entries(s.aparelho).map(([k, v]) => `<span class="esf-aptag">${_ESF_APLABEL[k] || escTrainer(k)} ×${escTrainer(v)}</span>`).join('') : '')
+        + ((s && s.spot) ? `<span class="esf-aptag">🤝 Spot em ${escTrainer(s.spot)} semana${s.spot === 1 ? '' : 's'}</span>` : '');   // v713
       return `<div class="esf-row">
         <div class="esf-exname">${escTrainer(ex.name || '·')}</div>
         <div class="esf-meta">${(s && s.n) ? `último: <b>${ultimo}</b> · ${s.n}×` : 'sem marcação'} ${apTags}</div>
@@ -45582,8 +45608,8 @@ function _rsDesenha_() {
   if (!total) { cx.innerHTML = '<div class="rs-vazio">Nenhuma refeição salva ainda.<br>Abre uma refeição que tu gosta e toca na ☆ do cabeçalho dela.</div>'; return; }
   if (!ids.length) { cx.innerHTML = '<div class="rs-vazio">Nenhuma refeição com esse nome ou alimento.</div>'; return; }
   cx.innerHTML = ids.map(id => { const it = o[id], r = _rsResumo_(it), hora = String(it.rows[0][3] || '').trim();
-    return '<div class="rs-it"><button type="button" class="rs-usa" onclick="rsEscolhe(\'' + escTrainer(id) + '\')"><b>' + escTrainer(it.n) + '</b><span>' + escTrainer([hora, r.kc, r.cont].filter(Boolean).join(' · ')) + '</span><i>' + escTrainer(r.nomes) + '</i></button>' +
-      '<button type="button" class="rs-x' + (_rsApagar === id ? ' certeza' : '') + '" onclick="rsApaga(\'' + escTrainer(id) + '\')" aria-label="Apagar das salvas">' + (_rsApagar === id ? 'Apagar?' : '✕') + '</button></div>'; }).join('');
+    return '<div class="rs-it"><button type="button" class="rs-usa" onclick="rsEscolhe(\'' + _jsArgAttr(id) + '\')"><b>' + escTrainer(it.n) + '</b><span>' + escTrainer([hora, r.kc, r.cont].filter(Boolean).join(' · ')) + '</span><i>' + escTrainer(r.nomes) + '</i></button>' +
+      '<button type="button" class="rs-x' + (_rsApagar === id ? ' certeza' : '') + '" onclick="rsApaga(\'' + _jsArgAttr(id) + '\')" aria-label="Apagar das salvas">' + (_rsApagar === id ? 'Apagar?' : '✕') + '</button></div>'; }).join('');
 }
 function dietaRefSalvaAbre() {
   let e = document.getElementById('rsPainel');

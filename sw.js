@@ -1,4 +1,4 @@
-const CACHE_NAME = 'metodo-gh-v779';
+const CACHE_NAME = 'metodo-gh-v780';
 const ASSETS = [
   './',
   './index.html',
@@ -216,7 +216,12 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || './';
+  // v780: o endereço vem dentro do aviso. Só vale o próprio app ou página do metodogh.com.br; o resto abre o app.
+  let url = './';
+  try {
+    const u = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope);
+    if (u.origin === self.location.origin || (u.protocol === 'https:' && /(^|\.)metodogh\.com\.br$/.test(u.hostname))) url = u.href;
+  } catch (_) {}
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
       for (const client of clientList) {
