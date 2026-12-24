@@ -2657,8 +2657,30 @@
   .hj .pg-card.oc-card { padding: 4px 14px; margin-bottom: 10px; }
   .oc-sec { display: flex; align-items: baseline; gap: 8px; margin: 18px 2px 8px; }
   .oc-sec small { font-size: 12px; color: var(--fg-3, #87837a); }
-  .oc-acoes { display: flex; gap: 8px; margin: 2px 0 10px; }
-  .oc-acoes .te-btn { flex: 1; min-height: 44px; padding-left: 0; padding-right: 0; }
+  .oc-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+  .oc-acoes .te-btn { flex: 1 1 40%; min-height: 44px; padding-left: 0; padding-right: 0; }
+  /* v785: treino curto (folha que monta o mínimo da semana em 1, 2 ou 3 treinos) */
+  .sc-ops { display: flex; gap: 8px; margin: 14px 0 12px; }
+  .sc-op { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid rgba(128,128,128,.38); background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .sc-op.on { background: var(--gold-bg, var(--gold)); color: #141310; border-color: var(--gold); }
+  .sc-mus { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .sc-m { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(128,128,128,.3); color: var(--muted, #999); white-space: nowrap; }
+  .sc-m b { color: inherit; font-weight: 800; }
+  .sc-m.ok { border-color: var(--gold); color: var(--gold); }
+  .sc-t { border: 1px solid rgba(128,128,128,.25); border-radius: 14px; padding: 10px 12px 4px; margin: 0 0 10px; }
+  .sc-th { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .sc-th b { font-size: 15px; color: var(--gold); }
+  .sc-th span { font-size: 12px; color: var(--muted, #999); }
+  .sc-r { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 0; background: none; border: 0; border-top: 1px solid rgba(128,128,128,.16); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sc-th + .sc-r { border-top: 0; margin-top: 4px; }
+  .sc-r i { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(128,128,128,.45); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; }
+  .sc-r.ok i { background: var(--gold); border-color: var(--gold); color: #141310; }
+  .sc-r span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .sc-r em { flex: none; font-style: normal; font-size: 11.5px; color: var(--muted, #999); }
+  .te-btn.sc-off { width: 100%; margin-top: 12px; min-height: 46px; }
+  .sc-lim { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--gold); }
+  .sc-ver { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; color: var(--gold); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sc-ver[hidden] { display: none; }
   a.oc-sup { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; box-sizing: border-box; margin: 14px 0 6px; border-radius: 14px; font-size: 14.5px; font-weight: 700; text-decoration: none; color: #25D366; border: 1px solid rgba(37, 211, 102, .45); }
   .hj-recado.hj-oc-ln em { flex: none; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #15100a; background: var(--gold-bg, var(--gold)); border-radius: 999px; padding: 3px 9px; }
   body.view-hoje:not(.hj-p-extras) #parcStripT, body.view-hoje:not(.hj-p-extras) #guiasT, body.view-hoje:not(.hj-p-extras) .app-footer { display: none !important; }
@@ -8210,6 +8232,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <div class="muscle-map" id="muscleMap" style="display:none;"></div>
   <div class="day-progress" id="dayProgress" style="display:none;">
     <div class="pg-text"><span id="pgLabel">Hoje: 0/0 exercícios</span></div>
+    <button type="button" class="sc-ver" id="scVer" hidden onclick="scAbre()">🗓 Treino curto: ver o plano ›</button>
     <div class="pg-bar"><div class="pg-fill" id="pgFill" style="width:0%"></div></div>
     <div class="pg-fechar" id="pgFechar" style="display:none;"><span>Terminou o treino de hoje?</span><button type="button" class="wt-fechar" onclick="fechaTreinoAbrir(currentDay,'finalizar')">Fechar o treino</button></div>
   </div>
@@ -9897,6 +9920,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="tm-lista">
       <div class="tm-item"><button type="button" class="tm-op" id="shortModeBtn" onclick="teHide('modosModal');openShortMode()">⏱ Pouco tempo</button><small>O essencial do treino no tempo que tu tem hoje.</small></div>
       <div class="tm-item"><button type="button" class="tm-op" id="viagemBtn" onclick="toggleViagem()">✈️ Viagem/Livre</button><small>Longe da tua academia: troca máquina pela versão livre.</small></div>
+      <div class="tm-item" id="scItem" style="display:none;"><button type="button" class="tm-op" id="scBtn" onclick="teHide('modosModal');scAbre()">🗓 Treino curto</button><small>Vai treinar só 1, 2 ou 3 dias na semana: o mínimo de cada músculo.</small></div>
       <div class="tm-item" id="vidOffItem"><button type="button" class="tm-op" id="vidOffBtn" onclick="baixarVideosDoDia()" style="display:none;">⬇ Vídeos offline</button><small>Baixa os vídeos deste treino pra ver sem internet.</small></div>
     </div>
     <button type="button" class="te-btn ghost" style="width:100%;margin-top:12px;" onclick="teHide('modosModal')">Fechar</button>
@@ -17792,7 +17816,7 @@ function _shortPlano(di) {
   resto.forEach(x => { if (mantidos < 4 && !keep.has(x.ei)) { entra(x, false); sum += x.t; mantidos++; } });
   return { keep, ess, seg: sum, min, cota, acum, fila: resto.map(x => x.ei), info };
 }
-function _shortKeepSet(di) { const p = _shortPlano(di); return p ? p.keep : null; }
+function _shortKeepSet(di) { const p = _shortPlano(di); if (p) return p.keep; try { return _scKeepSet_(di); } catch (_) { return null; } }   // v785: sem Pouco tempo hoje, vale o treino curto
 function _shortSkip(di, ei) { const k = _shortKeepSet(di); return !!(k && !k.has(ei)); }
 function _shortBtnSync() {
   const b = document.getElementById('shortModeBtn');
@@ -17803,12 +17827,160 @@ function _shortBtnSync() {
   b.style.color = min ? 'var(--gold)' : '';
   _modosChipRefresh();
 }
-function openModos() { try { _vidBtnRefresh(); } catch (_) {} teShow('modosModal'); }
+// ══ TREINO CURTO (v785, GH 24/12/2026: "eu preciso que esses alunos tenham um treino mínimo montado" e
+//    "o aluno que tem que trazer quantos dias ele vai conseguir ir na academia") ══
+// Pra semana em que o aluno só consegue ir 1, 2 ou 3 dias (festas, academia fechada, viagem). O app NÃO inventa exercício,
+// não troca exercício e não mexe em série: escolhe, do protocolo do próprio aluno, os exercícios que fecham o MÍNIMO semanal
+// de cada músculo (mesma conta e mesma régua da folha Séries por músculo e do Pouco tempo) e reparte em 1, 2 ou 3 treinos de
+// corpo todo. Com 1 dia é um treino só com o mínimo inteiro (2 a 2h30 é o esperado: não corta volume pra caber no tempo).
+// Cada exercício continua no dia e no lugar dele: a carga grava onde sempre gravou. O que fica fora aparece esmaecido
+// ("se sobrar tempo") e o dia fecha pelo que ficou, pelo mesmo mecanismo do Pouco tempo (_shortKeepSet). A escolha vale só
+// na semana (segunda a domingo) em que foi feita; o servidor diz até quando o modo existe (campo curta do GET ocasiao).
+const _SC_ORDEM = ['quadriceps', 'posterior', 'gluteo_med', 'gluteo_max', 'costas', 'peito', 'ombro', 'gluteo', 'biceps', 'triceps', 'panturrilha', 'abdomen'];
+var _scMemo = null;
+// composto pesado que carrega a coluna (Entregas 24/12): dois desses nunca no mesmo treino, se der pra repartir
+function _scColuna_(nome) { const t = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return /agachamento (livre|com barra)|levantamento terra|\bterra\b|stiff|remada curvada/.test(t) && !/smith|maquina|hack|articulad/.test(t); }
+function _scAte_() { try { return (typeof _ocD !== 'undefined' && _ocD && typeof _ocD.curta === 'string') ? _ocD.curta : ''; } catch (_) { return ''; } }
+function _scDias_() {
+  const ds = [];
+  try { (typeof WORKOUT !== 'undefined' ? WORKOUT : []).forEach((w, di) => { if (!w || (typeof _isVisibleDay === 'function' && !_isVisibleDay(w))) return; if ((w.exercises || []).some(ex => ex && !ex.warmup)) ds.push(di); }); } catch (_) {}
+  return ds;
+}
+function _scOpcoes_() { const n = _scDias_().length; return [1, 2, 3].filter(k => k < n); }
+function _scLigado_() { try { const a = _scAte_(); return /^\d{4}-\d\d-\d\d$/.test(a) && _ocAgora_().iso <= a && !!SHEET_ID && _scOpcoes_().length > 0; } catch (_) { return false; } }
+function _scKey_() { return 'gh_scurta_' + STUDENT_ID; }
+function _scBloco_() { try { return String((typeof _activeBlocoName === 'function' && _activeBlocoName()) || ''); } catch (_) { return ''; } }
+// a segunda-feira da semana de hoje (data do aparelho): a escolha é por semana, na seguinte o modo zera
+function _scSemana_() { try { const p = _ocAgora_().iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } catch (_) { return ''; } }
+function _scN_() {
+  try {
+    if (!_scLigado_()) return 0;
+    const o = JSON.parse(localStorage.getItem(_scKey_()) || 'null');
+    if (!o || o.s !== _scSemana_() || Number(o.w) !== Number(currentWeek) || String(o.b || '') !== _scBloco_()) return 0;
+    return _scOpcoes_().indexOf(Number(o.n)) >= 0 ? Number(o.n) : 0;
+  } catch (_) { return 0; }
+}
+function _scTempo_(seg) { const min = Math.max(10, Math.round(seg / 300) * 5); if (min < 90) return 'uns ' + min + ' min'; const m = min % 60; return 'umas ' + Math.floor(min / 60) + 'h' + (m ? ('0' + m).slice(-2) : ''); }
+function _scPlano_(n) {
+  n = Number(n) || 0; const dias = _scDias_(); if (n < 1 || dias.length <= n) return null;
+  let via = 0; try { via = _viagemOn() ? 1 : 0; } catch (_) {}
+  const ch = [n, currentWeek, via, dias.join(','), _scBloco_()].join('|');
+  if (_scMemo && _scMemo.ch === ch && Date.now() - _scMemo.t < 1500) return _scMemo.p;
+  let itens = [], fino = false, sem = {};
+  try { itens = _volItensAluno(); fino = _volGluteoGrande(itens); sem = _volSemana(itens, fino).t; } catch (_) {}
+  const todos = [], aquece = new Map();
+  dias.forEach(di => {
+    const pos = {}; aquece.set(di, []);
+    (WORKOUT[di].exercises || []).forEach((ex, ei) => {
+      if (!ex) return;
+      if (ex.warmup) { aquece.get(di).push(ei); return; }
+      let nome = ex.name; if (!ex.biset) { try { nome = _exAtivo(di, ei).name || ex.name; } catch (_) {} }
+      const partes = ex.biset ? [ex.a, ex.b].filter(Boolean).map(x => ({ nome: x.name, series: x.series, reps: x.reps, o: x })) : [{ nome, series: ex.series, reps: ex.reps, o: ex }];
+      const ms = new Map(); let princ = '', val = 0, lim = false;
+      partes.forEach(pt => {
+        let k = 0; try { k = _volSeriesValidas(pt.series, pt.reps); } catch (_) {}
+        if (k > val) val = k;
+        try { const L = _limEx(pt.o); if (L && L.ex) lim = true; } catch (_) {}   // limitação de dor na OBS: entra do jeito que está, com a OBS
+        _volMusculos(pt.nome).forEach((peso, g) => { const f = _volGrupoFino(pt.nome, g, fino); ms.set(f, (ms.get(f) || 0) + k * peso); if (peso === 1 && !princ) princ = f; });
+      });
+      if (!princ || !val) return;   // sem músculo conhecido ou sem série válida não entra na conta (fica "se sobrar tempo")
+      let sets = 0; try { sets = _serieCountPresc(ex); } catch (_) {} if (!sets) sets = val;
+      const rest = (typeof parseIntervalSeconds === 'function' ? parseIntervalSeconds(ex.rest || '') : 0) || 60;
+      pos[princ] = (pos[princ] || 0) + 1;
+      todos.push({ di, ei, nome: partes.map(pt => String(pt.nome || '')).join(' + '), ms, princ, val, lim, col: partes.some(pt => _scColuna_(pt.nome)), t: sets * ((ex.biset ? 90 : 45) + rest), ord: pos[princ] });
+    });
+  });
+  // ordem dos músculos: o de prioridade do aluno primeiro, depois os grandes, braço, panturrilha e abdômen
+  let pri = new Set(); try { pri = _shortPrioridade() || new Set(); } catch (_) {}
+  const ehPri = g => pri.has(g) || (pri.has('gluteo') && /^gluteo/.test(g));
+  const ordemG = _SC_ORDEM.filter(ehPri).concat(_SC_ORDEM.filter(g => !ehPri(g)));
+  // 1) escolha: por músculo, primeiro quem abre o grupo em cada dia, até fechar o mínimo; quem ajuda conta meia série
+  const mn = {}; ordemG.forEach(g => { const m = _volMinDe(g, sem[g] || 0, fino); if (m > 0) mn[g] = m; });
+  const esc = new Set(), acum = {};
+  const entra = x => { if (esc.has(x)) return; esc.add(x); x.ms.forEach((v, g) => { acum[g] = (acum[g] || 0) + v; }); };
+  const ord = (a, b) => (a.ord - b.ord) || (a.di - b.di) || (a.ei - b.ei);
+  ordemG.forEach(g => {
+    if (!mn[g]) return;
+    todos.filter(x => x.princ === g).sort(ord).forEach(x => { if ((acum[g] || 0) < mn[g]) entra(x); });
+    todos.filter(x => x.princ !== g && x.ms.get(g) > 0).sort(ord).forEach(x => { if ((acum[g] || 0) < mn[g]) entra(x); });
+  });
+  // 2) reparte em n treinos de corpo todo: cada exercício vai pro treino que tem menos daquele músculo (empate: o mais
+  //    curto); composto pesado de coluna procura um treino que ainda não tenha outro
+  const S = []; for (let i = 0; i < n; i++) S.push({ it: [], t: 0, g: {}, col: 0 });
+  const posG = g => { const i = ordemG.indexOf(g); return i < 0 ? 99 : i; };
+  todos.filter(x => esc.has(x)).sort((a, b) => (posG(a.princ) - posG(b.princ)) || ord(a, b)).forEach(x => {
+    let c = S; if (x.col) { const livres = S.filter(s => !s.col); if (livres.length) c = livres; }
+    let m = c[0]; c.forEach(s => { const a = s.g[x.princ] || 0, b = m.g[x.princ] || 0; if (a < b || (a === b && s.t < m.t)) m = s; });
+    m.it.push(x); m.t += x.t; m.g[x.princ] = (m.g[x.princ] || 0) + x.val; if (x.col) m.col++;
+  });
+  const keep = new Map(); dias.forEach(di => keep.set(di, new Set()));
+  esc.forEach(x => keep.get(x.di).add(x.ei));
+  keep.forEach((k, di) => { if (k.size) (aquece.get(di) || []).forEach(ei => k.add(ei)); });   // aquecimento do dia que ficou nunca sai
+  const pl = { n, S: S.filter(x => x.it.length), keep, acum, mn };
+  _scMemo = { ch, t: Date.now(), p: pl };
+  return pl;
+}
+function _scKeepSet_(di) { const n = _scN_(); if (!n) return null; const pl = _scPlano_(n); return (pl && pl.keep.has(di)) ? pl.keep.get(di) : null; }
+function _scFora_(di) { if (_shortMin()) return false; const k = _scKeepSet_(di); return !!(k && k.size === 0); }
+function _scSinal_() { try { return String(_scN_()); } catch (_) { return '0'; } }
+function _scVerRefresh_() { const b = document.getElementById('scVer'); if (b) b.hidden = !(_scN_() && !_shortMin()); }
+function _scBtnRefresh() {
+  try { _scVerRefresh_(); } catch (_) {}
+  const it = document.getElementById('scItem'), b = document.getElementById('scBtn'); if (!it || !b) return;
+  const n = _scN_();
+  it.style.display = _scLigado_() ? '' : 'none';
+  b.innerHTML = n ? '🗓 Treino curto: ' + n + (n === 1 ? ' dia' : ' dias') : '🗓 Treino curto';
+  b.classList.toggle('viagem-on', !!n);
+}
+function _scRepinta_() {
+  _scMemo = null;
+  try { _flushSetsPendentes_(false); } catch (_) {}
+  try { renderExercises(); } catch (_) {}
+  try { updateDayProgress(); } catch (_) {}
+  try { _modosChipRefresh(); } catch (_) {}
+}
+function scFecha() { const o = document.getElementById('scOv'); if (o) o.hidden = true; }
+function scAbre() {
+  if (!_scLigado_()) return;
+  const ops = _scOpcoes_(), n = _scN_(), pl = n ? _scPlano_(n) : null;
+  let o = document.getElementById('scOv');
+  if (!o) { o = document.createElement('div'); o.id = 'scOv'; o.className = 'vs-ov'; o.addEventListener('click', ev => { if (ev.target === o) scFecha(); }); document.body.appendChild(o); }
+  const rot = g => (typeof _VOL_ROT2 !== 'undefined' && _VOL_ROT2[g]) || g;
+  let corpo = '';
+  if (pl) {
+    corpo += '<div class="sc-mus">' + _VOL_ORDEM2.filter(g => pl.mn[g] > 0).map(g => '<span class="sc-m' + ((pl.acum[g] || 0) >= pl.mn[g] ? ' ok' : '') + '" data-g="' + g + '" data-min="' + pl.mn[g] + '" data-tem="' + (pl.acum[g] || 0) + '">' + _h(rot(g)) + ' <b>' + _volFmt(pl.acum[g] || 0) + '</b></span>').join('') + '</div>';
+    pl.S.forEach((x, i) => {
+      corpo += '<div class="sc-t" data-sc="' + i + '"><div class="sc-th"><b>' + (pl.S.length === 1 ? 'Treino único' : 'Treino ' + (i + 1)) + '</b><span>' + x.it.length + (x.it.length === 1 ? ' exercício' : ' exercícios') + ' · ' + _scTempo_(x.t) + '</span></div>';
+      corpo += x.it.map(y => {
+        const ok = isDone(y.di, y.ei);
+        return '<button type="button" class="sc-r' + (ok ? ' ok' : '') + '" data-di="' + y.di + '" data-ei="' + y.ei + '" onclick="scVai(' + y.di + ',' + y.ei + ')"><i aria-hidden="true">' + (ok ? '✓' : '') + '</i><span>' + _h(y.nome) + (y.lim ? '<small class="sc-lim">2 a 3 no tanque</small>' : '') + '</span><em>Dia ' + _diaRotulo(y.di).n + ' · ' + y.val + (y.val === 1 ? ' válida' : ' válidas') + '</em></button>';
+      }).join('') + '</div>';
+    });
+    corpo += '<div class="vs-nota">Toca no exercício pra abrir: a carga fica no lugar de sempre. O resto fica esmaecido, pra se sobrar tempo. Na semana que vem o treino volta ao normal.</div><button type="button" class="te-btn ghost sc-off" onclick="scEscolhe(0)">Voltar pro treino completo</button>';
+  } else corpo = '<div class="vs-nota">Quantos dias tu consegue treinar nesta semana? O app monta o treino com o teu protocolo e deixa só o que segura cada músculo.</div>';
+  o.innerHTML = '<div class="vs-cx sc-cx" role="dialog" aria-label="Treino curto"><div class="vs-top"><div><div class="vs-tit">Treino curto</div><div class="vs-sub">o mínimo de cada músculo em menos dias</div></div><button type="button" class="vs-x" onclick="scFecha()" aria-label="Fechar">✕</button></div>'
+    + '<div class="sc-ops">' + ops.map(k => '<button type="button" class="sc-op' + (k === n ? ' on' : '') + '" data-n="' + k + '" aria-pressed="' + (k === n) + '" onclick="scEscolhe(' + k + ')">' + k + (k === 1 ? ' dia' : ' dias') + '</button>').join('') + '</div>' + corpo + '</div>';
+  o.hidden = false;
+}
+function scEscolhe(k) {
+  k = Number(k) || 0;
+  try { if (k && _scLigado_() && _scOpcoes_().indexOf(k) >= 0) localStorage.setItem(_scKey_(), JSON.stringify({ n: k, s: _scSemana_(), w: currentWeek, b: _scBloco_(), t: Date.now() })); else { k = 0; localStorage.removeItem(_scKey_()); } } catch (_) {}
+  _scRepinta_();
+  if (k) scAbre(); else { scFecha(); try { _ghToast('🗓 Treino curto desligado: treino completo de volta, com os teus pesos no lugar.'); } catch (_) {} }
+}
+function scVai(di, ei) {
+  scFecha();
+  try { if (typeof switchView === 'function') switchView('treino'); } catch (_) {}
+  try { selectDay(di); } catch (_) {}
+  try { exAbre(di, ei); } catch (_) {}
+}
+function openModos() { try { _vidBtnRefresh(); } catch (_) {} try { _scBtnRefresh(); } catch (_) {} teShow('modosModal'); }
 function _modosChipRefresh() {
   const c = document.getElementById('modosChip'); if (!c) return;
   let min = 0, via = false; try { min = _shortMin(); } catch (_) {} try { via = _viagemOn(); } catch (_) {}
   const en = _lang() === 'en', on = [];
   if (min) on.push('⏱ ' + min + 'min'); if (via) on.push(en ? '✈️ Free' : '✈️ Livre');
+  try { const sc = _scN_(); if (sc) on.push('🗓 ' + sc + 'x'); _scBtnRefresh(); } catch (_) {}   // v785
   c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' + ' ' + (on.length ? on.join(' · ') : (en ? 'Modes' : 'Modos'));
   c.classList.toggle('set', on.length > 0);
 }
@@ -17898,11 +18070,13 @@ function _primeiroDiaIncompleto() {
   for (let di = 0; di < WORKOUT.length; di++) {
     if (typeof _isVisibleDay === 'function' && !_isVisibleDay(WORKOUT[di])) continue;
     if (primeiroVisivel < 0) primeiroVisivel = di;
+    try { if (_scFora_(di)) continue; } catch (_) {}   // v785: dia que ficou fora do treino curto não é "o próximo"
     if (!allDoneOfDay(di)) return di;
   }
   return primeiroVisivel >= 0 ? primeiroVisivel : 0;
 }
 function updateDayProgress() {
+  try { _scVerRefresh_(); } catch (_) {}   // v785
   const day = WORKOUT[currentDay];
   const bar = document.getElementById('dayProgress');
   if (!day || !bar) return;
@@ -17917,7 +18091,7 @@ function updateDayProgress() {
     else if (isSkipped(currentDay, ei)) pulados++;
   });
   const pct = total ? ((done + pulados)/total)*100 : 0;
-  document.getElementById('pgLabel').textContent = `Hoje: ${done}/${total} exercícios` + (pulados ? ` · ${pulados} pulado${pulados === 1 ? '' : 's'}` : '') + (keepDP ? ' · ⏱ modo ' + _shortMin() + 'min' : '');
+  document.getElementById('pgLabel').textContent = `Hoje: ${done}/${total} exercícios` + (pulados ? ` · ${pulados} pulado${pulados === 1 ? '' : 's'}` : '') + (keepDP ? (_shortMin() ? ' · ⏱ modo ' + _shortMin() + 'min' : ' · 🗓 treino curto') : '');
   _shortBtnSync();
   document.getElementById('pgFill').style.width = pct + '%';
   try { _ftBarra(); } catch (_) {}   // v575
@@ -22177,7 +22351,7 @@ function _renderExercisesMiolo_() {
         const bisetDone = isDone(di, ei);
         const bisetSkip = !bisetDone && isSkipped(di, ei);
         return `
-          <div class="exercise-card biset ${bisetDone ? 'done' : ''} ${bisetSkip ? 'skipped' : ''}">
+          <div class="exercise-card biset ${bisetDone ? 'done' : ''} ${bisetSkip ? 'skipped' : ''} ${_shortSkip(di, ei) ? 'short-skip' : ''}">
             <div style="padding:10px 12px 4px;display:flex;align-items:center;gap:10px;">
               <div class="ex-check ${bisetDone ? 'done' : ''} ${bisetSkip ? 'skip' : ''}" onclick="event.stopPropagation(); onCheckExercise(${di}, ${ei})" title="Marcar bi-set como feito"></div>
               <span class="biset-badge">&#9889; BI-SET</span>
@@ -33031,7 +33205,7 @@ function _ocPanHtml_() {
       (s.subs || []).forEach(function (u, j) { resto += '<div class="pg-card oc-card">' + _ocX_('a' + i + '_' + j, u.n || '', u.titulo || '', u.det || '', _ocBlocos_(u.blocos, '', 'a' + i + '_' + j)) + '</div>'; });
     } else {
       var ac = '';
-      if (s.papel === 'treino' && typeof WORKOUT !== 'undefined' && WORKOUT && WORKOUT.length) ac = '<div class="oc-acoes">' + (typeof volSemanaAbre === 'function' ? '<button type="button" class="te-btn ghost" onclick="volSemanaAbre()">Séries por músculo</button>' : '') + (typeof openShortMode === 'function' ? '<button type="button" class="te-btn ghost" onclick="openShortMode()">Pouco tempo</button>' : '') + '</div>';
+      if (s.papel === 'treino' && typeof WORKOUT !== 'undefined' && WORKOUT && WORKOUT.length) ac = '<div class="oc-acoes">' + (typeof volSemanaAbre === 'function' ? '<button type="button" class="te-btn ghost" onclick="volSemanaAbre()">Séries por músculo</button>' : '') + (typeof openShortMode === 'function' ? '<button type="button" class="te-btn ghost" onclick="openShortMode()">Pouco tempo</button>' : '') + ((typeof scAbre === 'function' && _scLigado_()) ? '<button type="button" class="te-btn ghost" onclick="scAbre()">Treino curto</button>' : '') + '</div>';
       resto += '<div class="pg-card oc-card">' + _ocX_('s' + i, s.n || '', s.titulo || '', s.chip || s.det || '', corpo + _ocSubs_('s' + i, s.subs) + ac) + '</div>';
     }
   });
@@ -33049,7 +33223,9 @@ function _ocLinhaHtml_(nv) {
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 }
 function _ocPoe_(d) {
-  var antes = _ocSinal_(); _ocD = (d && typeof d === 'object') ? d : null;
+  var antes = _ocSinal_(), scA = '0'; try { scA = _scSinal_(); } catch (_) {}
+  _ocD = (d && typeof d === 'object') ? d : null;
+  try { if (_scSinal_() !== scA) _scRepinta_(); } catch (_) {}   // v785: o treino curto depende do que o servidor respondeu
   if (_ocSinal_() !== antes) { try { if (document.body.classList.contains('view-hoje') && typeof renderHojeScreen === 'function') renderHojeScreen(true); } catch (_) {} }
 }
 // guarda de 10 minutos, como o aviso global: abrir o app várias vezes não vira várias chamadas. Erro de rede fica com o que já tinha.
@@ -33060,7 +33236,7 @@ async function _ocCarrega_() {
   try {
     var j = await (await fetch(LOG_ENDPOINT + '?action=ocasiao', { cache: 'no-store' })).json();
     if (!j || j.ok !== true || typeof j.on !== 'boolean') return;
-    var d = j.on ? j : { on: false };
+    var d = j.on ? j : { on: false, curta: (typeof j.curta === 'string' ? j.curta : undefined) };
     try { localStorage.setItem('gh_ocasiao_cache', JSON.stringify({ ts: Date.now(), d: d })); } catch (_) {}
     _ocPoe_(d);
   } catch (_) {}
@@ -35594,7 +35770,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v784';
+var APP_SHELL_V = 'metodo-gh-v785';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
