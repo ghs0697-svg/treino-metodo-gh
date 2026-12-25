@@ -2659,6 +2659,13 @@
   .oc-sec small { font-size: 12px; color: var(--fg-3, #87837a); }
   .oc-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
   .oc-acoes .te-btn { flex: 1 1 40%; min-height: 44px; padding-left: 0; padding-right: 0; }
+  /* v786: o mesmo conteúdo em tela cheia, aberto pela tela de espera da conta */
+  #ocEspera { position: fixed; inset: 0; z-index: 100000; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg, #0C0D11); color: var(--fg, #f5f1e8); }
+  #ocEspera[hidden] { display: none; }
+  #ocEspera .hj { max-width: 560px; margin: 0 auto; padding: 6px 16px calc(28px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+  .oce-top { position: sticky; top: 0; z-index: 2; background: var(--bg, #0C0D11); padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 4px; }
+  .oce-v { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 4px; font-size: 15px; font-weight: 700; color: var(--gold); cursor: pointer; }
+  .oce-v:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
   /* v785: treino curto (folha que monta o mínimo da semana em 1, 2 ou 3 treinos) */
   .sc-ops { display: flex; gap: 8px; margin: 14px 0 12px; }
   .sc-op { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid rgba(128,128,128,.38); background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -33111,10 +33118,10 @@ function hjAbre(k) {
 // Fora do período (data do aparelho) ou desligado, não aparece nada. Regra do app: pouco texto, tudo recolhido, abre no toque.
 var _ocD = _ocD || null, _ocAb = _ocAb || {}, _ocAbMexeu = !!_ocAbMexeu;
 function _ocAgora_() { var d = (typeof window._ghOcAgora === 'number') ? new Date(window._ghOcAgora) : new Date(); var z = function (n) { return (n < 10 ? '0' : '') + n; }; return { iso: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), h: d.getHours() }; }
-function _ocVale_() {
+function _ocVale_() { return typeof SHEET_ID !== 'undefined' && !!SHEET_ID && _ocNoAr_(); }
+function _ocNoAr_() {
   try {
     var d = _ocD; if (!d || d.on !== true || !d.id || !Array.isArray(d.secoes) || !d.secoes.length) return false;
-    if (typeof SHEET_ID === 'undefined' || !SHEET_ID) return false;
     var h = _ocAgora_().iso; return h >= String(d.de || '') && h <= String(d.ate || '');
   } catch (_) { return false; }
 }
@@ -33171,7 +33178,7 @@ function _ocX_(k, n, tit, sub, corpo, extra, marca) {
 }
 function ocAbre(k) {
   _ocAb[k] = !_ocAb[k]; _ocAbMexeu = true;
-  try { document.querySelectorAll('#hojeView [data-ock="' + k + '"]').forEach(function (c) { c.classList.toggle('ab', !!_ocAb[k]); var b = c.querySelector('.oc-x-h'); if (b) b.setAttribute('aria-expanded', String(!!_ocAb[k])); }); } catch (_) {}
+  try { document.querySelectorAll('#hojeView [data-ock="' + k + '"], #ocEspera [data-ock="' + k + '"]').forEach(function (c) { c.classList.toggle('ab', !!_ocAb[k]); var b = c.querySelector('.oc-x-h'); if (b) b.setAttribute('aria-expanded', String(!!_ocAb[k])); }); } catch (_) {}
 }
 function _ocSubs_(pre, subs) {
   return (subs || []).map(function (u, j) { return _ocX_(pre + 's' + j, '', u.titulo || '', u.det || '', _ocBlocos_(u.blocos, '', pre + 's' + j), 'oc-sb'); }).join('');
@@ -33206,7 +33213,7 @@ function _ocPanHtml_() {
     } else {
       var ac = '';
       if (s.papel === 'treino' && typeof WORKOUT !== 'undefined' && WORKOUT && WORKOUT.length) ac = '<div class="oc-acoes">' + (typeof volSemanaAbre === 'function' ? '<button type="button" class="te-btn ghost" onclick="volSemanaAbre()">Séries por músculo</button>' : '') + (typeof openShortMode === 'function' ? '<button type="button" class="te-btn ghost" onclick="openShortMode()">Pouco tempo</button>' : '') + ((typeof scAbre === 'function' && _scLigado_()) ? '<button type="button" class="te-btn ghost" onclick="scAbre()">Treino curto</button>' : '') + '</div>';
-      resto += '<div class="pg-card oc-card">' + _ocX_('s' + i, s.n || '', s.titulo || '', s.chip || s.det || '', corpo + _ocSubs_('s' + i, s.subs) + ac) + '</div>';
+      resto += '<div class="pg-card oc-card">' + _ocX_('s' + i, s.n || '', s.titulo || '', (s.papel === 'treino' && (typeof SHEET_ID === 'undefined' || !SHEET_ID)) ? 'vale quando o teu protocolo chegar' : (s.chip || s.det || ''), corpo + _ocSubs_('s' + i, s.subs) + ac) + '</div>';
     }
   });
   if (passos) h += '<div class="pg-card oc-tl">' + passos + '</div>';
@@ -33227,10 +33234,31 @@ function _ocPoe_(d) {
   _ocD = (d && typeof d === 'object') ? d : null;
   try { if (_scSinal_() !== scA) _scRepinta_(); } catch (_) {}   // v785: o treino curto depende do que o servidor respondeu
   if (_ocSinal_() !== antes) { try { if (document.body.classList.contains('view-hoje') && typeof renderHojeScreen === 'function') renderHojeScreen(true); } catch (_) {} }
+  try { _clOcPoe_(); } catch (_) {}
 }
+// ── v786 (GH 25/12): quem COMPROU e ainda não recebeu o protocolo abre o mesmo conteúdo pela tela de espera da conta ──
+// O servidor diz que comprou (r.comprou, lib/conta.js da API). Botão na espera, conteúdo em tela cheia, "Voltar" fecha.
+function _clOcPoe_() {
+  var c = document.getElementById('clCorpo'), b = document.getElementById('clOc');
+  if (!c || typeof _cl === 'undefined' || _cl.tela !== 'espera' || !_cl.resp || _cl.resp.comprou !== true || !_ocNoAr_()) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('button'); b.type = 'button'; b.id = 'clOc'; b.className = 'cl-btn2';
+  b.textContent = String(_ocD.icone || '✨').slice(0, 4) + ' ' + String(_ocD.linha || _ocD.titulo || _ocD.aba || '');
+  b.onclick = ocEsperaAbre;
+  var l = c.querySelector('.cl-link'); if (l) c.insertBefore(b, l); else c.appendChild(b);
+}
+function ocEsperaAbre() {
+  if (!_ocNoAr_()) { _clOcPoe_(); return; }
+  var o = document.getElementById('ocEspera');
+  if (!o) { o = document.createElement('div'); o.id = 'ocEspera'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Contenção de danos'); document.body.appendChild(o); }
+  o.innerHTML = '<div class="oce-top"><button type="button" class="oce-v" onclick="ocEsperaFecha()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar</button></div><div class="hj" data-pan="oca">' + _ocPanHtml_() + '</div>';
+  o.hidden = false; o.scrollTop = 0;
+  try { o.querySelector('.oce-v').focus({ preventScroll: true }); } catch (_) {}
+}
+function ocEsperaFecha() { var o = document.getElementById('ocEspera'); if (o) { o.hidden = true; o.innerHTML = ''; } }
 // guarda de 10 minutos, como o aviso global: abrir o app várias vezes não vira várias chamadas. Erro de rede fica com o que já tinha.
-async function _ocCarrega_() {
-  if (typeof SHEET_ID === 'undefined' || !SHEET_ID || typeof LOG_ENDPOINT === 'undefined') return;
+async function _ocCarrega_(espera) {   // espera = tela de espera da conta (comprou e ainda não tem planilha)
+  if (typeof LOG_ENDPOINT === 'undefined' || (!espera && (typeof SHEET_ID === 'undefined' || !SHEET_ID))) return;
   var c = null; try { c = JSON.parse(localStorage.getItem('gh_ocasiao_cache') || 'null'); } catch (_) {}
   if (c && c.d && typeof c.d === 'object') { _ocPoe_(c.d); if (Date.now() - (c.ts || 0) < 10 * 60 * 1000) return; }
   try {
@@ -35524,6 +35552,7 @@ function contaTela(tela) {
   }
   var _e = document.getElementById('clErr'); if (_e && c.contains(_e)) c.parentNode.insertBefore(_e, c.nextSibling);   // v629: o erro mora embaixo do botão
   c.innerHTML = h;
+  if (tela === 'espera') { try { _clOcPoe_(); if (_cl.resp && _cl.resp.comprou === true) _ocCarrega_(true); } catch (_) {} }   // v786
   try { var _b = document.getElementById('clBtn'); if (_e && _b) _b.insertAdjacentElement('afterend', _e); } catch (_) {}
   var prim = c.querySelector('input'); if (prim && !prim.value && window._clTocou) setTimeout(function () { try { prim.focus(); } catch (_) {} }, 120);   // v641: sem toque da pessoa o teclado não sobe sozinho
   c.querySelectorAll('input').forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = document.getElementById('clBtn'); if (b) b.click(); } }); });
@@ -35770,7 +35799,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v785';
+var APP_SHELL_V = 'metodo-gh-v786';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -36490,6 +36519,7 @@ function teShow(id) { document.getElementById(id).classList.add('show'); try { s
 // cima. Sem camada aberta não há entrada nossa, e o voltar sai do app como sempre. Tela de plano bloqueado e tour ficam de
 // fora de propósito.
 const _CAMADAS_VOLTAR = [
+  ['#ocEspera:not([hidden])', () => ocEsperaFecha()],   // v786
   ['#mealNaoMenu', el => el.remove()],
   ['#tdSheet.show', () => _tdFecha_()],   // v608
   ['#shortModeMenu', el => el.remove()],
