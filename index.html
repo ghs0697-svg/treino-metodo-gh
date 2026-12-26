@@ -3133,6 +3133,31 @@
   .tour-skip { background: none; border: none; color: #9a9389; font-size: 12px; font-weight: 600; padding: 8px 6px; }
   .tour-next { background: var(--gold-bg, var(--gold)); border: none; color: #0c0c0d; font-size: 12.5px; font-weight: 800; padding: 9px 18px; border-radius: 9px; }
 
+  /* ── v787 (GH 26/12): ranking e indicação, os 2 últimos cartões do tour ── */
+  .gt-box { max-width: 400px !important; padding: 20px 18px 16px !important; }
+  .gt-topo { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -8px 0 4px; }
+  .gt-passo { color: var(--fg-2); font-size: 12px; font-weight: 700; margin-right: auto; }
+  .gt-pula { background: none; border: none; color: var(--fg-2); font: 600 13px inherit; font-family: inherit; min-height: 44px; min-width: 44px; padding: 0 4px; cursor: pointer; }
+  .gt-c { display: none; }
+  .gt-c.on { display: block; }
+  .gt-ic { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; background: rgba(212, 175, 106, .16); color: var(--gold); }
+  .gt-k { text-align: center; color: var(--gold); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; }
+  .gt-box .gt-t { text-align: center; color: var(--fg); font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; margin: 5px 0 14px; outline: none; }
+  .gt-l { display: flex; flex-direction: column; gap: 8px; }
+  .gt-i { display: flex; align-items: center; gap: 12px; background: rgba(140, 130, 110, .12); border-radius: 12px; padding: 10px 12px; }
+  .gt-i > i { flex: 0 0 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(212, 175, 106, .18); color: var(--gold); font-style: normal; font-weight: 800; font-size: 15px; }
+  .gt-i b { display: block; color: var(--fg); font-size: 14.5px; line-height: 1.25; }
+  .gt-i span { display: block; color: var(--fg-2); font-size: 13px; line-height: 1.35; }
+  .gt-i > div { min-width: 0; }
+  .gt-n { color: var(--fg); font-size: 13.5px; line-height: 1.45; text-align: center; margin: 12px 0 0; }
+  .gt-nums { display: flex; align-items: stretch; gap: 8px; margin: 0 0 10px; }
+  .gt-nums > div { flex: 1; min-width: 0; text-align: center; background: rgba(212, 175, 106, .13); border-radius: 12px; padding: 11px 4px; }
+  .gt-nums b { display: block; color: var(--fg); font-size: 18px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  .gt-nums span { display: block; color: var(--fg-2); font-size: 11.5px; line-height: 1.3; margin-top: 3px; }
+  .gt-onde { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 12px auto 0; padding: 6px 12px; border: 1px solid rgba(212, 175, 106, .45); border-radius: 999px; color: var(--fg); font-size: 12.5px; font-weight: 700; }
+  .gt-ir { width: 100%; min-height: 48px; margin-top: 14px; border: none; border-radius: 12px; background: var(--gold-bg, var(--gold)); color: #0c0c0d; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .gt-link { width: 100%; min-height: 46px; margin-top: 8px; background: none; border: 1px solid rgba(212, 175, 106, .5); border-radius: 12px; color: var(--fg); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
   /* ── Protocolo styles (dentro da dieta) ── */
   .proto-card {
     background: var(--card);
@@ -9617,7 +9642,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 <div class="te-modal-overlay" id="indicacaoModal" onclick="if(event.target.id==='indicacaoModal')teHide('indicacaoModal')">
   <div class="te-modal-box" id="indicacaoBox" style="max-width:460px;max-height:calc(86vh / var(--fz, 1));overflow-y:auto;">
     <h3 style="margin:0 0 8px;">🎁 Indica um amigo e ganha</h3>
-    <p class="ind-chamada">Cada amigo que fecha paga metade da tua parcela do mês.</p>
+    <p class="ind-chamada">Um amigo por mês e a tua consultoria sai de graça.</p>
     <p style="color:#aaa;font-size:12px;margin:0 0 10px;line-height:1.55;">De 60 a 140 pontos por amigo, e <b style="color:#eee;">1 ponto vale R$ 1 no Pix ou 1 dia a mais na tua consultoria</b>. Não tem limite de indicações.</p>
     <div class="ind-conta">Em dias, 60 pontos são 2 meses a mais de consultoria.</div>
 
@@ -9630,17 +9655,12 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     </div>
     <div id="indicacaoAviso" style="display:none;color:#4CAF50;font-size:11.5px;text-align:center;margin-top:8px;font-weight:700;"></div>
 
-    <!-- v474 (GH 17/09 21h30 via CRM #2218, angulo dele: "com 60 pontos voce paga metade da parcela do mes da consultoria").
-         Texto da CRM na voz dele, verbatim. "Parcela do mes" = valor em 12x no cartao (fator 1,2338 da Greenn): anual
-         R$ 1.397 = 12x R$ 144 (com desconto 12x R$ 123), semestral 12x R$ 102, trimestral 12x R$ 61. 60 pontos = metade
-         da parcela do anual (a maioria); 60 dias = 2 parcelas (R$ 246 a 288). Copy generica de proposito: o app nao le
-         plano nem valor pago, e quem pagou a vista nao tem "parcela". -->
+    <!-- v787 (GH 26/12: "4b"): a tela nao cita preco de plano nem conta feita em cima dele (parcela, valor do dia). So pontos, Pix e dias. -->
     <div class="ind-copy" id="indicCopy">
       <div class="ind-copy-t">A conta é simples</div>
       <p>Cada amigo que fecha a consultoria pela tua indicação te dá de 60 a 140 pontos, e 1 ponto vale R$ 1 no Pix ou 1 dia a mais na tua consultoria.</p>
-      <p>Em Pix, <b>60 pontos são metade da parcela do mês</b>; 140 são a parcela inteira, e ainda sobra.</p>
-      <p>Em dias, <b>60 pontos são 2 meses a mais de consultoria</b>, quase R$ 300 em parcelas; 140 são quase 5 meses.</p>
-      <p><b>Um amigo por mês e a tua consultoria sai de graça</b>, com crédito sobrando.</p>
+      <p>Em Pix, <b>60 pontos são R$ 60</b>; 140 são R$ 140.</p>
+      <p>Em dias, <b>60 pontos são 2 meses a mais de consultoria</b>; 140 são quase 5 meses.</p>
     </div>
 
     <div class="ind-painel" id="indicPainel" style="display:none;"></div>
@@ -9649,14 +9669,11 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <table style="width:100%;border-collapse:collapse;font-size:12px;">
         <thead><tr style="color:var(--gold);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;"><th style="text-align:left;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12);">Plano do amigo</th><th style="text-align:center;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12);">Pontos</th><th style="text-align:center;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12);">Pix</th><th style="text-align:center;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12);">Consultoria</th></tr></thead>
         <tbody style="color:#ddd;">
-          <tr><td style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">Trimestral<br><span style="color:#888;font-size:10.5px;">R$ 597</span></td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700;">60</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">R$ 60</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--gold);font-weight:700;">+60 dias<br><span style="color:#8d8579;font-size:10.5px;font-weight:400;">vale até R$ 398</span></td></tr>
-          <tr><td style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">Semestral<br><span style="color:#888;font-size:10.5px;">R$ 997</span></td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700;">100</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">R$ 100</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--gold);font-weight:700;">+100 dias<br><span style="color:#8d8579;font-size:10.5px;font-weight:400;">2 ciclos, vale até R$ 663</span></td></tr>
-          <tr><td style="padding:8px 4px;">Anual<br><span style="color:#888;font-size:10.5px;">R$ 1.397</span></td><td style="text-align:center;padding:8px 4px;font-weight:700;">140</td><td style="text-align:center;padding:8px 4px;">R$ 140</td><td style="text-align:center;padding:8px 4px;color:var(--gold);font-weight:700;">+140 dias<br><span style="color:#8d8579;font-size:10.5px;font-weight:400;">vale até R$ 928</span></td></tr>
+          <tr><td style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">Trimestral</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700;">60</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">R$&nbsp;60</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--gold);font-weight:700;">+60 dias</td></tr>
+          <tr><td style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">Semestral</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700;">100</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);">R$&nbsp;100</td><td style="text-align:center;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--gold);font-weight:700;">+100 dias</td></tr>
+          <tr><td style="padding:8px 4px;">Anual</td><td style="text-align:center;padding:8px 4px;font-weight:700;">140</td><td style="text-align:center;padding:8px 4px;">R$&nbsp;140</td><td style="text-align:center;padding:8px 4px;color:var(--gold);font-weight:700;">+140 dias</td></tr>
         </tbody>
       </table>
-    </div>
-    <div style="background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.25);border-radius:10px;padding:10px 12px;margin:0 0 12px;color:#ddd;font-size:12px;line-height:1.55;">
-      <b style="color:var(--gold);">Quanto vale 1 dia de consultoria?</b> Na tabela, de R$ 3,83 (anual) a R$ 6,63 (trimestral). Ou seja: em consultoria, teus pontos valem de 4 a 6 vezes mais do que no Pix.
     </div>
     <div style="color:#bbb;font-size:12px;line-height:1.6;margin:0 0 10px;">
       <div style="margin-bottom:4px;"><b style="color:#eee;">1.</b> Manda teu link pro amigo.</div>
@@ -10233,6 +10250,40 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   </div>
 </div>
 
+<!-- ══ v787: RANKING E INDICAÇÃO (fim do tour do aluno novo; uma vez pra quem já usa) ══ -->
+<div class="te-modal-overlay" id="ganhosModal" role="dialog" aria-modal="true" aria-label="Ranking e indicação">
+  <div class="te-modal-box gt-box">
+    <div class="gt-topo"><span class="gt-passo" id="gtPasso"></span><button type="button" class="gt-pula" id="gtPula" onclick="gtFim()">Pular</button></div>
+    <div class="gt-c" data-c="0">
+      <div class="gt-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+      <div class="gt-k">RANKING DOS ALUNOS</div>
+      <div class="gt-t" tabindex="-1">O campeão do mês leva prêmio em suplemento</div>
+      <div class="gt-l">
+        <div class="gt-i"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></i><div><b>Treino</b><span>Marca cada dia que tu treinar</span></div></div>
+        <div class="gt-i"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 2c-2 2-3 4.5-3 8h3zM17 10v12"/></svg></i><div><b>Dieta</b><span>Marca cada refeição na hora que comer</span></div></div>
+        <div class="gt-i"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></i><div><b>Cardio</b><span>Marca até bater a meta da semana</span></div></div>
+      </div>
+      <p class="gt-n">Ganha quem mais cumpre o próprio plano no mês. Fez e não marcou, não conta.</p>
+      <div class="gt-onde">Fica em Mais, Ranking</div>
+    </div>
+    <div class="gt-c" data-c="1">
+      <div class="gt-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+      <div class="gt-k">INDICAÇÃO</div>
+      <div class="gt-t" tabindex="-1">Indica um amigo e ganha</div>
+      <div class="gt-nums"><div><b>60 a 140</b><span>pontos por amigo que fechar</span></div><div><b>1 ponto</b><span>R$ 1 no Pix ou 1 dia a mais de consultoria</span></div></div>
+      <div class="gt-l">
+        <div class="gt-i"><i>1</i><div><span>Manda o teu link pro amigo</span></div></div>
+        <div class="gt-i"><i>2</i><div><span>Ele faz o teste no site e fecha a consultoria</span></div></div>
+        <div class="gt-i"><i>3</i><div><span>Os pontos entram 7 dias depois, e tu escolhe Pix ou dias</span></div></div>
+      </div>
+      <p class="gt-n">Sem limite de amigos. O Pix libera na segunda indicação que fechar.</p>
+      <div class="gt-onde">Fica em Mais, Indicação</div>
+    </div>
+    <button type="button" class="gt-ir" id="gtIr" onclick="gtProx()">Próximo</button>
+    <button type="button" class="gt-link" id="gtLink" onclick="gtLink()">Pegar meu link</button>
+  </div>
+</div>
+
 <!-- Modal de instruções de instalação -->
 <div class="te-modal-overlay" id="installModalV2" onclick="closeInstallOnBg(event)">
   <div class="te-modal-box" style="max-width:420px;">
@@ -10261,6 +10312,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       Ranking por <strong>adesão</strong>: o <strong>%</strong> do teu plano que tu cumpriu no mês.
       Quem treina <strong>3x</strong> e quem treina <strong>6x</strong> competem de igual: vale o quanto tu seguiu o <em>teu</em> protocolo. Zera todo dia 1º.
     </p>
+    <p id="rkPremio" style="color:var(--gold);font-size:13px;font-weight:800;margin:0 0 8px;line-height:1.4;">O campeão do mês leva prêmio em suplemento</p>
     <div style="background:rgba(212,167,106,0.10);border-left:3px solid var(--gold);padding:8px 10px;margin:0 0 12px;border-radius:4px;font-size:11px;color:#d4a76a;line-height:1.5;">
       <strong>Como pontuar:</strong>
       <ul style="margin:5px 0 0;padding-left:17px;">
@@ -11491,6 +11543,12 @@ Object.assign(I18N_EN, {
   'Sem o aparelho, fila ou desconforto? Toca em ': 'No machine, a line or discomfort? Tap ', ' no card e escolhe outro do mesmo grupo, com vídeo. A carga do original fica guardada.': ' on the card and pick another from the same group, with video. The original load stays saved.',
   'Indicação: indica um amigo e ganha': 'Referral: refer a friend and earn', 'Indica um amigo e ganha': 'Refer a friend and earn', 'Ver como funciona': 'See how it works', 'Fica em Mais, Indicação': 'Lives in More, Referral',
   'Esse treino já foi concluído': 'This workout was already completed', 'Só desmarcar este exercício': 'Just uncheck this exercise', 'Recomeçar a semana': 'Restart the week',
+  // v787: ranking e indicação no tour
+  'RANKING DOS ALUNOS': 'STUDENT RANKING', 'O campeão do mês leva prêmio em suplemento': "The month's champion wins a supplement prize", 'Marca cada dia que tu treinar': 'Check off every day you train', 'Marca cada refeição na hora que comer': 'Check off each meal when you eat it',
+  'Marca até bater a meta da semana': 'Log it until you reach the weekly goal', 'Ganha quem mais cumpre o próprio plano no mês. Fez e não marcou, não conta.': "Whoever follows their own plan the most this month wins. If you don't check it off, it doesn't count.",
+  'Fica em Mais, Ranking': 'Find it in More, Ranking', 'INDICAÇÃO': 'REFERRAL', '60 a 140': '60 to 140', 'pontos por amigo que fechar': 'points per friend who joins', '1 ponto': '1 point', 'R$ 1 no Pix ou 1 dia a mais de consultoria': 'R$ 1 via Pix or 1 extra day of coaching',
+  'Manda o teu link pro amigo': 'Send your link to a friend', 'Ele faz o teste no site e fecha a consultoria': 'They take the quiz on the site and join', 'Os pontos entram 7 dias depois, e tu escolhe Pix ou dias': 'Points land 7 days later, and you pick Pix or days',
+  'Sem limite de amigos. O Pix libera na segunda indicação que fechar.': 'No limit on friends. Pix unlocks on the second referral that joins.', 'Pegar meu link': 'Get my link', 'Pular': 'Skip', 'Entendi': 'Got it', 'Bora treinar': "Let's train",
   'Tamanho da letra': 'Text size', 'corrigir': 'fix', 'Tuas indicações': 'Your referrals',
   'O que tu comeu no lugar, ou o que aconteceu? (opcional)': 'What did you eat instead, or what happened? (optional)', 'Toca no motivo pra salvar. O que tu escreveu vai junto.': 'Tap the reason to save. Your note goes with it.',
   'força pra válida': 'strength for the working set', 'Cuidado: o teu é deixar 2 a 3 sobrando nesse exercício.': 'Careful: on this exercise you leave 2 to 3 in the tank.', 'Última série: sobrou quantas?': 'Last set: how many left?', 'Última válida (antes da volta): sobrou quantas?': 'Last working set (before the back-off): how many left?', 'Treino, cargas e dieta vão junto.': 'Workouts, loads and diet come along.', 'Baixa o': 'Download', 'Primeiro acesso?': 'First access?', 'E-mail da anamnese': 'Intake e-mail', 'Com o que tu bebe?': 'What do you drink from?', 'agora': 'now', '2ª semana': '2nd week', '1º treino fechado': '1st closed workout', 'não precisa anotar': 'no need to log', 'Entender a minha dieta': 'Understand my diet', 'não valeu': "didn't count", 'outra': 'another', 'nela': 'on it', 'volta': 'back-off', 'série': 'set', 'Em dourado = sugestão': 'Gold = suggestion', 'última vez': 'last time', 'não contou': "didn't count", 'próxima': 'next', 'peso': 'weight', 'Corrigir': 'Fix', 'Hoje': 'Today', 'ou': 'or',
@@ -11498,6 +11556,7 @@ Object.assign(I18N_EN, {
   'Tamanho da letra: normal (tocar pra aumentar)': 'Text size: normal (tap to enlarge)', 'Tamanho da letra: muito grande (tocar pra aumentar mais)': 'Text size: very large (tap to enlarge more)', 'Tamanho da letra: grande (tocar pra aumentar mais)': 'Text size: large (tap to enlarge more)', 'Tamanho da letra: maior (tocar pra voltar ao normal)': 'Text size: larger (tap to go back to normal)'
 });
 const I18N_RX = [
+  [/^(\d+) de (\d+)$/, '$1 of $2'],   // v787
   [/^só (\d+)$/, 'only $1'], [/^Fiz (\d+)$/, 'Did $1'], [/^sobrar (\d+)$/, '$1 left'], [/^sobrou (\d+)$/, '$1 left'], [/^\+(\d+) reps$/, '+$1 reps'], [/^≤(\d+) reps · $/, '≤$1 reps · '], [/^não fez (\d+)\?$/, "didn't hit $1?"], [/^(\d+) em todas\?$/, '$1 on all?'],
   
   [/^Em cinza, a última vez que tu fez este exercício( \(.+\))?$/, 'In gray, the last time you did this exercise$1'],
@@ -18813,7 +18872,7 @@ function _daSerieFeita(di, ei, si) {
 // Escurece a tela e ilumina um feature por vez, SÓ os principais, só na primeira
 // visita (flag no aparelho). "Rever o tour do app" na aba Mais roda de novo.
 const _TOUR_KEY = 'gh_tour_v1_done';
-let _tourIdx = -1, _tourAtivo = false;
+let _tourIdx = -1, _tourAtivo = false, _tourRever = false;
 function _tourSteps() {
   return [
     { sel: '#dayTabs', t: 'Teu treino da semana', p: 'Cada botão é um dia de treino. O app já abre no treino certo de hoje, é só seguir.' },
@@ -18905,6 +18964,7 @@ function _tourMaybeStart() {
 }
 function reverTutorial() {
   try { localStorage.removeItem(_TOUR_KEY); } catch (_) {}
+  _tourRever = true;   // v787
   switchView('treino');
   setTimeout(tourStart, 350);
 }
@@ -18919,7 +18979,7 @@ function tourStart() {
     const el = _tourAlvo_(s.sel);
     return el && (el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
   });
-  if (passos.length < 2) { _tourMarcaVisto(); return; }
+  if (passos.length < 2) { _tourMarcaVisto(); _gtDoTour_(0); return; }   // v787
   _tourPassos = passos;
   _tourIdx = -1;
   _tourAtivo = true;
@@ -18957,8 +19017,8 @@ function _tourDesenha(el, s, r) {
     const tip = document.getElementById('tourTip');
     document.getElementById('tourTitle').textContent = s.t;
     document.getElementById('tourTxt').textContent = s.p;
-    document.getElementById('tourStep').textContent = (_tourIdx + 1) + ' de ' + _tourPassos.length;
-    document.getElementById('tourNextBtn').textContent = _tourIdx === _tourPassos.length - 1 ? 'Bora treinar' : 'Próximo';
+    document.getElementById('tourStep').textContent = (_tourIdx + 1) + ' de ' + (_tourPassos.length + 2);   // v787: + ranking e indicação
+    document.getElementById('tourNextBtn').textContent = 'Próximo';   // v787: o último passo agora é a indicação
     const tipW = Math.min(320, window.innerWidth - 28);
     // Alvo fora da tela mesmo depois do scroll (navegador que bloqueia scroll programático):
     // sem spotlight, dica centralizada — o tour segue legível em qualquer aparelho.
@@ -19001,6 +19061,91 @@ function tourEnd() {
   document.getElementById('tourOverlay').classList.remove('show');
   _liveAvisoTalvez(700);   // v456: aluno novo ve o aviso da live logo depois do tour
   if (typeof _indicBannerTalvez === 'function') _indicBannerTalvez(true);   // v471
+  _gtDoTour_(_tourPassos.length);   // v787
+}
+// ══ v787 (GH 26/12/2026): RANKING E INDICAÇÃO ══
+// "todo aluno novo ... sempre tem que passar isso para eles naquele tour inicial. Eles não podem perder isso." São os 2 últimos
+// cartões do tour. Aluno novo: abrem mesmo se ele pular os passos do treino, sem botão Pular, e voltam na próxima abertura até
+// ele chegar no fim. Quem já usa o app: aparecem uma vez, na próxima abertura, com Pular (no máximo 3 aberturas se ele fechar o
+// app no meio). Nunca por cima de outra janela, do treino em andamento ou de quem está digitando. Equipe, demo e plano vencido
+// não veem. A marca é por protocolo neste aparelho.
+let _gt = null, _gtTent = 0;   // cartão aberto: { i, novo, base }
+function _gtK_(p) { return 'gh_ganhos_' + p + '_' + SHEET_ID; }
+function _gtLe_(p) { try { return localStorage.getItem(_gtK_(p)); } catch (_) { return null; } }
+function _gtGrava_(p, v) { try { if (v == null) localStorage.removeItem(_gtK_(p)); else localStorage.setItem(_gtK_(p), String(v)); } catch (_) {} }
+function _gtQuem_() {
+  try {
+    if (typeof SHEET_ID === 'undefined' || !SHEET_ID || SHEET_ID === 'demo') return false;
+    return !_indicacaoEhEquipe();
+  } catch (_) { return false; }
+}
+function _gtOcupado_() {
+  try {
+    if (_fmAlgoAberto() || document.hidden) return true;
+    if (typeof window._ghTreinoRolando === 'function' && window._ghTreinoRolando()) return true;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    const sp = document.getElementById('introSplash'); if (sp && getComputedStyle(sp).display !== 'none' && getComputedStyle(sp).visibility !== 'hidden' && Number(getComputedStyle(sp).opacity) > 0.05) return true;
+    return !!document.querySelector('.plan-block-overlay.show, #maisSheetOverlay.show, #tdSheet.show, #dispBloq, #ocEspera:not([hidden]), #simOv.on, #pacerOverlay.show');
+  } catch (_) { return true; }
+}
+// fim do tour (terminou, pulou ou não tinha o que mostrar)
+function _gtDoTour_(base) {
+  const rever = _tourRever; _tourRever = false;
+  if (!_gtQuem_()) return;
+  if (!rever && _gtLe_('v1') !== '1') _gtGrava_('novo', '1');
+  _gtTent = 0;
+  setTimeout(function () { if (rever) gtAbre(false, base); else _gtTalvez(0, base); }, 250);
+}
+function _gtTalvez(espera, base) {
+  setTimeout(function () {
+    try {
+      if (_gt || _tourAtivo || !_gtQuem_() || _gtLe_('v1') === '1') return;   // com o tour aberto, quem chama é o fim dele
+      const temTreino = typeof WORKOUT !== 'undefined' && Array.isArray(WORKOUT) && WORKOUT.length > 0;
+      // sem a marca do tour: ou ele ainda vai rodar, ou o treino não carregou. Só quem tem dieta e não tem treino segue sem ela.
+      const semTour = localStorage.getItem(_TOUR_KEY) !== '1' && (temTreino || _gtTent < 2);
+      if (semTour || _gtOcupado_()) { if (++_gtTent <= 40) _gtTalvez(5000, base); return; }
+      const novo = _gtLe_('novo') === '1';
+      if (!novo) {
+        const n = Number(_gtLe_('n')) || 0;
+        if (n >= 3) { _gtGrava_('v1', '1'); return; }
+        _gtGrava_('n', n + 1);
+        if (!_gtLe_('n')) return;   // aparelho que não guarda nada: melhor não mostrar do que mostrar toda vez
+      }
+      gtAbre(novo, base);
+    } catch (_) {}
+  }, espera || 0);
+}
+function gtAbre(novo, base) {
+  if (!document.getElementById('ganhosModal')) return;
+  _gt = { i: 0, novo: !!novo, base: Number(base) || 0 };
+  document.getElementById('gtPula').style.display = novo ? 'none' : '';
+  teShow('ganhosModal');
+  _gtMostra_();
+}
+function _gtMostra_() {
+  const m = document.getElementById('ganhosModal'), cs = m.querySelectorAll('.gt-c'), ult = _gt.i === cs.length - 1;
+  cs.forEach(function (c, i) { c.classList.toggle('on', i === _gt.i); });
+  document.getElementById('gtPasso').textContent = (_gt.base + _gt.i + 1) + ' de ' + (_gt.base + cs.length);
+  document.getElementById('gtIr').textContent = !ult ? 'Próximo' : (_gt.novo ? 'Bora treinar' : 'Entendi');
+  document.getElementById('gtLink').style.display = ult ? '' : 'none';
+  try { m.querySelector('.gt-box').scrollTop = 0; cs[_gt.i].querySelector('.gt-t').focus({ preventScroll: true }); } catch (_) {}
+}
+function gtProx() {
+  if (!_gt) return;
+  if (_gt.i >= document.querySelectorAll('#ganhosModal .gt-c').length - 1) { gtFim(); return; }
+  _gt.i++; _gtMostra_();
+}
+function gtFim() {
+  _gt = null;
+  _gtGrava_('v1', '1'); _gtGrava_('novo', null); _gtGrava_('n', null);
+  teHide('ganhosModal');
+}
+function gtLink() { gtFim(); openIndicacao(); }
+// Voltar do Android: volta um cartão; no primeiro, fecha pra quem já usa e fica parado pro aluno novo
+function gtVoltar() {
+  if (!_gt) { teHide('ganhosModal'); return; }
+  if (_gt.i > 0) { _gt.i--; _gtMostra_(); return; }
+  if (!_gt.novo) gtFim();
 }
 // ══ AVISO UNICO DA LIVE DE QUARTA (v456, GH 14/09/2026) ══
 // "aviso de uma vez so, abriu e expirou, sem abrir de novo". A marca de visto entra NO MOMENTO em que o
@@ -33322,12 +33467,14 @@ function switchView(view) {
 }
 // Barra inferior + esconde a nav de cima (a visibilidade das duas anda junto:
 // só aparecem quando um protocolo de aluno carregou de verdade)
+var _gtArmado_;   // v787: sem valor aqui de propósito, a abertura pelo cache roda antes desta linha
 function _showNav() {
   var mn = document.getElementById('mainNav');
   if (mn) mn.style.display = 'flex';
   document.body.classList.add('has-bnav');
   try { _modoBtnRefresh(); } catch (_) {}   // v584: barra Simples/Completa com a escolha do aparelho
   if (typeof _tourMaybeStart === 'function') _tourMaybeStart();
+  if (typeof _gtTalvez === 'function' && !_gtArmado_) { _gtArmado_ = true; _gtTalvez(4500, 0); }   // v787: depois da pergunta do treino de ontem (3,4 s)
   if (typeof _liveAvisoTalvez === 'function') _liveAvisoTalvez(3200);   // v456: aviso unico da live de quarta
   // v471: banner da indicacao. Veterano (marca do tour no aparelho) ve NA HORA, sem empurrar a tela depois que ja esta
   // tocando; a chamada tardia pega quem ganhou a marca no meio do caminho e o aluno so de dieta. A funcao e idempotente.
@@ -35799,7 +35946,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v786';
+var APP_SHELL_V = 'metodo-gh-v787';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -36519,6 +36666,7 @@ function teShow(id) { document.getElementById(id).classList.add('show'); try { s
 // cima. Sem camada aberta não há entrada nossa, e o voltar sai do app como sempre. Tela de plano bloqueado e tour ficam de
 // fora de propósito.
 const _CAMADAS_VOLTAR = [
+  ['#ganhosModal.show', () => gtVoltar()],   // v787
   ['#ocEspera:not([hidden])', () => ocEsperaFecha()],   // v786
   ['#mealNaoMenu', el => el.remove()],
   ['#tdSheet.show', () => _tdFecha_()],   // v608
