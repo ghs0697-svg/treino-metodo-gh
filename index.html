@@ -36220,7 +36220,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v791';
+var APP_SHELL_V = 'metodo-gh-v792';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -40180,6 +40180,8 @@ const GHSU = (() => {
   // momento do dia, na ordem em que o aluno toma
   const MOMENTO = [[/ao acordar|em jejum/, 0], [/antes do desjejum|pre-? ?desjejum|antes do cafe da manha/, 0.5], [/desjejum|cafe da manha/, 1], [/antes do almoco/, 2], [/almoco/, 3], [/pre-? ?treino|antes do treino/, 4], [/intra|durante o treino/, 5], [/pos-? ?treino|refeicoes/, 6], [/janta/, 7], [/dormir|deitar|noite/, 8], [/qualquer horario|todo dia/, 9]];
   const momentoDe = o => { const t = nrm(o); for (const [re, k] of MOMENTO) if (re.test(t)) return k; return 10; };
+  // v792 (estudo de absorção da Entregas, GH 27/12): biotina falseia exame de hormônio; vitamina K corta o efeito da varfarina
+  const PARA_EXAME = 'Para 3 dias antes de exame de sangue', VARFARINA = /varfarina|warfarin|marevan|coumadin/;
   // itens: [nome, dose, horário, como reconhecer numa linha que já existe]
   const ITEM = {
     omega: ['Ômega 3 (EPA e DHA)', '1000mg', 'Pós-desjejum', /omega ?-?3|\bepa\b|\bdha\b|oleo de peixe/],
@@ -40195,12 +40197,12 @@ const GHSU = (() => {
     tirosina: ['L-Tirosina', '500mg', 'Pré-treino', /tirosina/],
     vitc: ['Vitamina C', '500mg', 'Pós-desjejum', /^vitamina c\b|^vit\.? c\b|acido ascorbico/],
     zinco: ['Zinco Quelato', '30mg', 'Antes de dormir', /^zinco/],
-    biotina: ['Biotina', '5mg', 'Pós-desjejum', /biotina/],
+    biotina: ['Biotina', '5mg', 'Pós-desjejum. ' + PARA_EXAME, /biotina/],
     sono: [SONO, '01 dose', 'Pós-janta', /formula (do )?sono|melatonina|treonato/],
     passiflora: ['Passiflora', '500mg', 'Antes de dormir', /passiflora|valeriana|mulungu|mungulu/],
     boswellia: ['Boswellia serrata', '500mg', 'Ao acordar', /boswellia/],
     arnica: ['Arnica Montana', '01 dose', 'Ao acordar', /arnica/],
-    d3: ['Vitamina D3 + K2 (MK7)', '7000UI + 50mcg', 'Pós-desjejum, por 60 dias', /^vitamina d\b|^vitamina d3|^vit\.? d|^d3\b/],
+    d3: ['Vitamina D3 + K2 (MK7)', '7000UI + 100mcg', 'Pós-desjejum, por 60 dias', /^vitamina d\b|^vitamina d3|^vit\.? d|^d3\b/],
     b12: ['Metilcobalamina (B12)', '1000mcg', 'Pós-desjejum, por 60 dias', /metilcobalamina|^vitamina b12|^b12\b/],
     ferro: ['Sulfato ferroso 40mg + Vitamina C 500mg', '01 dose', 'Pós-almoço, longe de café e de laticínio, por 60 dias', /sulfato ferroso|^ferro\b|ferro quelato/],
     policosanol: ['Policosanol', '40mg', 'Pós-desjejum, por 30 dias', /policosanol/],
@@ -40399,7 +40401,7 @@ const GHSU = (() => {
     if (P.tipo === 'reajuste' && P.ciclo && P.versao >= 2 && dose(q.omega.d) < 2000) poe('omega', { d: '2000mg', sobe: 'ciclo hormonal da versão 2.0 em diante' });
     // v708: ioimbina nova no reajuste em déficit, versão 2.0 ou 3.0, sem pressão, estimulante ou ansiedade em alta
     if (P.tipo === 'reajuste' && ioimbAlvo(P)) { const tr = ioimbTrava(P); if (tr) notas.push('A versão em déficit pede ioimbina, mas ' + tr + ': não entrou.'); else poe('ioimbina', { d: ioimbAlvo(P) + 'mg' }); }
-    if (P.multi && MULTI_MOTIVO[P.multi]) poe('multi', { o: 'Pós-desjejum. ' + MULTI_MOTIVO[P.multi] });
+    if (P.multi && MULTI_MOTIVO[P.multi]) poe('multi', { o: 'Pós-desjejum, por 30 dias. ' + MULTI_MOTIVO[P.multi] });
     // v667: Coenzima Q10 pra quem usa estatina ou tem mais de 50 anos (o painel já traz marcado e o treinador confirma)
     if (P.coq10) poe('coq10');
     // v667: o que o treinador escolheu acrescentar
@@ -40410,21 +40412,35 @@ const GHSU = (() => {
       if (est) { notas.push('Cafeína marcada, mas ele usa remédio estimulante (' + est[0] + '): a cafeína ficou fora, pra não somar estímulo.'); return; }
       poe(k);
     });
+    // v792: varfarina é o único caso em que a D sai sem a K2, e o multi (que tem MK7) não entra
+    if (VARFARINA.test(nrm(P.remedios))) {
+      if (q.d3) Object.assign(q.d3, { n: 'Vitamina D3', d: String(q.d3.d).replace(/\s*\+.*$/, '') });
+      delete q.multi;
+      notas.push('Usa varfarina: a vitamina K corta o efeito do remédio. A vitamina D sai sem a K2 e o multivitamínico não entra. Avisa o GH antes de entregar.');
+    }
     if (q.cafeina && /pre-? ?treino|termogenico/.test(nrm(P.jaUsa))) notas.push('Ele já usa pré-treino ou termogênico: se o produto dele tem cafeína, não soma as duas.');
     return q;
   }
 
   // v791 (GH 27/12/2026, textual: "ela tem que ser prescrita junto com vitamina K2 [...] MK7"): vitamina D nunca sai sem K2, nem a que já
   // estava na dieta. Mesma régua do fiscal S8. Devolve null se não tem o que fazer, a linha nova, ou '' quando é fórmula (o treinador completa).
+  // MK7 (GH 27/12): 50mcg com D abaixo de 7.000 UI, 100mcg de 7.000 UI pra cima. K2 em outra dose (fórmula pronta dele) fica como está
+  const mk7 = t => ((dose(t) || 0) >= 7000 ? '100mcg' : '50mcg');
+  function mk7Certo(r) {
+    if (!/^vitamina d3? \+ k2 \(mk7\)$/.test(nrm(r[1]))) return null;
+    const m = String(r[2]).match(/^(\s*[\d.]+\s*ui\s*\+\s*)(50|100)\s*mcg\s*$/i); if (!m) return null;
+    const certo = m[1] + mk7(r[2]); if (canon(certo) === canon(r[2])) return null;
+    const y = r.slice(); y[2] = certo; return y;
+  }
   function comK2(r) {
     const n = nrm(r[1]);
     if (/multivitamin|multi ?vit|polivitamin/.test(n) || !/\bvit(amina)?s?\.? ?d ?3?\b|\bd3\b|colecalciferol/.test(n) || /\bk ?2\b|\bmk ?-? ?7\b|menaquinona/.test(nrm(r.slice(1).join(' ')))) return null;
     const m = n.match(/^(?:vitamina d ?3?|vit\.? ?d ?3?|d3|colecalciferol)\s*[,:(-]?\s*(\d[\d.]*)?\s*(?:ui)?\)?$/);
     if (!m) return '';
     const y = r.slice(), q = String(y[2]).trim(), ui = /\d\s*ui\b/i.test(q);
-    if (m[1] && !ui && q) { y[1] = 'Vitamina D3 ' + m[1] + 'UI + K2 (MK7) 50mcg'; return y; }
+    if (m[1] && !ui && q) { y[1] = 'Vitamina D3 ' + m[1] + 'UI + K2 (MK7) ' + mk7(m[1] + 'UI'); return y; }
     y[1] = 'Vitamina D3 + K2 (MK7)';
-    y[2] = ui ? q + ' + 50mcg' : m[1] ? m[1] + 'UI + 50mcg' : q;
+    y[2] = ui ? q + ' + ' + mk7(q) : m[1] ? m[1] + 'UI + ' + mk7(m[1] + 'UI') : q;
     return y;
   }
 
@@ -40460,7 +40476,7 @@ const GHSU = (() => {
       }
       if (/colageno/.test(n)) { saiu.push(r[1]); notas.push('Colágeno não entra no método: a linha saiu. Pra pele, cabelo e unha é Biotina, Vitamina C e Zinco.'); continue; }
       const k = chaveDe(r);
-      if (k === 'multi' && !q.multi) { saiu.push(r[1]); notas.push('Multivitamínico só fica com motivo (hipovitaminose no exame, escritório sem sol ou alimentação desregrada): a linha saiu. Se for o caso, marca o motivo e monta de novo.'); continue; }
+      if (k === 'multi' && !q.multi) { saiu.push(r[1]); notas.push(VARFARINA.test(nrm(P.remedios)) ? 'O multivitamínico saiu: tem vitamina K, e ele usa varfarina.' : 'Multivitamínico só fica com motivo (hipovitaminose no exame, escritório sem sol ou alimentação desregrada): a linha saiu. Se for o caso, marca o motivo e monta de novo.'); continue; }
       if (k === 'morosil' && !q.morosil) { saiu.push(r[1]); notas.push('Morosil só vai em quem está em déficit pra emagrecer: a linha saiu.'); continue; }
       if (!k || !q[k]) { ficou.push(r[1]); saida.push(r); continue; }
       if (usado.has(k)) { ficou.push(r[1]); saida.push(r); continue; }
@@ -40483,12 +40499,17 @@ const GHSU = (() => {
     }
     saida.forEach((x, i) => {
       if (!ehSupl(x) || sep(x)) return;
+      if (VARFARINA.test(nrm(P.remedios))) { if (/^vitamina d|^d3\b/.test(nrm(x[1])) && /\bk ?2\b|mk ?-?7/.test(nrm(x[1]))) notas.push('Tira a K2 da linha ' + x[1] + ': ele usa varfarina.'); return; }
+      const z = mk7Certo(x); if (z) { saida[i] = z; const f = ficou.indexOf(x[1]); if (f >= 0) ficou.splice(f, 1); mudou.push('Vitamina D3 + K2: a K2 ficou em ' + mk7(z[2]) + ', pela dose da D'); return; }
       const y = comK2(x); if (y == null) return;
-      if (!y) { notas.push('Vitamina D sem a K2: ' + x[1] + '. A vitamina D sai sempre com a K2 (MK7 50mcg) na mesma linha. Completa antes de entregar.'); return; }
-      saida[i] = y; const f = ficou.indexOf(x[1]); if (f >= 0) ficou.splice(f, 1); mudou.push('Vitamina D3: a K2 (MK7 50mcg) entrou junto');
+      if (!y) { notas.push('Vitamina D sem a K2: ' + x[1] + '. A vitamina D sai sempre com a K2 (MK7) na mesma linha: 50mcg, ou 100mcg com D de 7.000 UI pra cima. Completa antes de entregar.'); return; }
+      saida[i] = y; const f = ficou.indexOf(x[1]); if (f >= 0) ficou.splice(f, 1); mudou.push('Vitamina D3: a K2 (MK7 ' + mk7(y[1] + ' ' + y[2]) + ') entrou junto');
     });
     // o que falta entra no lugar certo
     const faltam = ORDEM.filter(k => q[k] && !usado.has(k)).map(k => ({ k, r: ['supl', q[k].n, q[k].d, q[k].o] }));
+    // v792: a vitamina D que entra vai no horário do ômega 3 que ele já toma (gordura junto), nunca em jejum nem antes de dormir
+    { const d = faltam.find(f => f.k === 'd3'); let bl = 10, om = 10; if (d) saida.forEach(x => { if (!ehSupl(x)) return; if (sep(x)) { bl = momentoDe(String(x[1]).replace(/[\u2014\u2013\-]/g, ' ')); return; } if (om === 10 && chaveDe(x) === 'omega') om = bl < 10 ? bl : momentoDe(x[3]); });
+      const h = { 3: 'Pós-almoço', 7: 'Pós-janta' }[om]; if (d && h) d.r[3] = d.r[3].replace('Pós-desjejum', h); }
     faltam.sort((a, b) => momentoDe(a.r[3]) - momentoDe(b.r[3]) || ORDEM.indexOf(a.k) - ORDEM.indexOf(b.k));
     const temSep = saida.some(sep);
     for (const { k, r } of faltam) {
@@ -40519,6 +40540,8 @@ const GHSU = (() => {
     }
     // linha que ficou sem dose ou sem horário: o treinador completa
     saida.forEach(x => { if (!ehSupl(x) || sep(x)) return; if (!/\d+\s*(mg|g\b|mcg|ui|ml|c[áa]ps|caps|dose|colher|gota|comprimid|sache|scoop)/i.test(x.slice(1).join(' '))) notas.push('Linha sem dose: ' + x[1] + '. Completa antes de entregar.'); else if (!String(x[3]).trim() && !temSep) notas.push('Linha sem horário: ' + x[1] + '. Completa antes de entregar.'); });
+    // v792: biotina que já estava na dieta ganha o aviso do exame
+    saida.forEach((x, i) => { if (!ehSupl(x) || sep(x) || !/biotina/.test(nrm(x[1])) || /exame/.test(nrm(x[3]))) return; const y = x.slice(), o = String(y[3]).trim().replace(/[.\s]+$/, ''); y[3] = (o ? o + '. ' : '') + PARA_EXAME; saida[i] = y; mudou.push('Biotina: aviso de parar 3 dias antes de exame de sangue'); });
     if (fora) notas.push('Tem ' + fora + (fora === 1 ? ' linha' : ' linhas') + ' de remédio, hormônio ou queima na suplementação: o Montar não mexe ' + (fora === 1 ? 'nela' : 'nelas') + '. Confere com o GH.');
     if (P.exameLido && P.exameLido.naoLidos) notas.push((P.exameLido.naoLidos === 1 ? '1 arquivo do exame é foto ou PDF escaneado' : P.exameLido.naoLidos + ' arquivos do exame são foto ou PDF escaneado') + ': o Montar não leu. Confere esses antes de entregar.');
     else if (P.temExame && !P.exameLido && !Object.keys(P.exame || {}).some(k => P.exame[k])) notas.push('Tem exame anexado que o Montar não leu: abre e marca em "O exame mostrou" o que veio alterado.');
