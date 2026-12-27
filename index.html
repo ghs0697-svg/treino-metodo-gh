@@ -391,6 +391,10 @@
   span.corte-off { display: none; }
   body.sem-corte span.corte-on { display: none; }
   body.sem-corte span.corte-off { display: inline; }
+  /* v793: quem o protocolo manda segurar (alvo que começa em 1 ou mais) nunca lê 'dali sai mais uma'. A classe do body é outra, de propósito (tela branca da v517). */
+  span.fim-off { display: none; }
+  body.esf-limitado span.fim-on { display: none; }
+  body.esf-limitado span.fim-off { display: inline; }
   .sets-grid.rotulada .set-in::placeholder { color: #5e574a; font-size: 12px; }
   /* v506: em cima a PRESCRIÇÃO (uma linha por tipo, espelhando a grade), embaixo o TEU REGISTRO */
   .ex-presc-tbl { margin-top: 6px; }
@@ -436,8 +440,8 @@
   .ser-pas { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font-size: 11px; line-height: 1.3; min-width: 0; }
   .ser-bar { display: flex; align-items: flex-end; width: 100%; max-width: 58px; height: 54px; margin-bottom: 3px; }
   .ser-bar i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; border: 1px solid; }
-  .ser-pas[data-s="aq"] .ser-bar i { height: 34%; border-color: rgba(var(--c-aq-rgb), .55); }
-  .ser-pas[data-s="aj"] .ser-bar i { height: 64%; border-color: rgba(var(--c-aj-rgb), .75); background: rgba(var(--c-aj-rgb), .16); }
+  .ser-pas[data-s="aq"] .ser-bar i { height: 45%; border-color: rgba(var(--c-aq-rgb), .55); }
+  .ser-pas[data-s="aj"] .ser-bar i { height: 65%; border-color: rgba(var(--c-aj-rgb), .75); background: rgba(var(--c-aj-rgb), .16); }
   .ser-pas[data-s="val"] .ser-bar i { height: 100%; border-color: var(--c-val); background: var(--c-val); }
   .ser-pas .ts-pill { min-width: 0; padding: 2px 8px; font-size: 10.5px; }
   .ser-pas .ser-p { font-weight: 700; }
@@ -445,6 +449,17 @@
   .ser-it { padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; scroll-margin: 20px; }
   .ser-it > b:first-child { display: block; color: var(--gold); margin-bottom: 1px; }
   .ser-it.ser-on { border-color: rgba(var(--c-val-rgb), .6); background: rgba(var(--c-val-rgb), .09); }
+  .ser-pct { font-size: 15px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+  .ser-rit { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(var(--c-val-rgb), .24); }
+  .ser-rit > b { display: block; color: var(--gold); margin-bottom: 8px; }
+  .ser-ritmo { display: flex; align-items: center; gap: 5px; }
+  .ser-ritmo i { flex: 1 1 0; height: 12px; border-radius: 6px; background: rgba(var(--c-val-rgb), .32); }
+  .ser-ritmo i.dev { flex-grow: 3; background: var(--c-val); }
+  .ser-ritmo i.ult { background: none; border: 1.5px solid var(--c-val); box-sizing: border-box; }
+  .ser-ritmo-lb { display: flex; gap: 5px; margin: 4px 0 8px; font-size: 10.5px; line-height: 1.25; text-align: center; color: var(--fg-3, #8f8778); }
+  .ser-ritmo-lb span { flex: 4 1 15px; min-width: 0; }
+  .ser-ritmo-lb .dev { flex: 3 1 0; font-weight: 800; color: var(--c-val); }
+  .ser-ritmo-lb .ult { flex: 1 1 0; }
   .ser-qa { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(var(--c-val-rgb), .07); border: 1px solid rgba(var(--c-val-rgb), .24); }
   .ser-qa > b:first-child { display: block; color: var(--gold); margin-bottom: 2px; }
   .ser-sub { margin: 14px 0 2px 10px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3, #8f8778); }
@@ -8169,14 +8184,15 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <div class="evo-corpo ser-ex">
       <p class="ser-lead">Antes da série que vale, tu prepara o corpo. A cada passo o peso sobe e as repetições descem, até chegar na válida.</p>
       <div class="ser-esc">
-        <div class="ser-pas" data-s="aq"><span class="ser-bar"><i></i></span><span class="ts-pill t-aq">aquecimento</span><span class="ser-p">peso leve</span><span>10 repetições</span></div>
-        <div class="ser-pas" data-s="aj"><span class="ser-bar"><i></i></span><span class="ts-pill t-aj">preparação</span><span class="ser-p">mais peso</span><span>6 repetições</span></div>
-        <div class="ser-pas" data-s="val"><span class="ser-bar"><i></i></span><span class="ts-pill t-val">válida</span><span class="ser-p">o peso do treino</span><span>as repetições da ficha</span></div>
-        <div class="ser-cap">O peso sobe, as repetições descem.</div>
+        <div class="ser-pas" data-s="aq"><span class="ser-bar"><i></i></span><span class="ts-pill t-aq">aquecimento</span><span class="ser-pct">45%</span><span class="ser-p">peso leve</span><span>10 repetições</span></div>
+        <div class="ser-pas" data-s="aj"><span class="ser-bar"><i></i></span><span class="ts-pill t-aj">preparação</span><span class="ser-pct">65%</span><span class="ser-p">mais peso</span><span>6 repetições</span></div>
+        <div class="ser-pas" data-s="val"><span class="ser-bar"><i></i></span><span class="ts-pill t-val">válida</span><span class="ser-pct">100%</span><span class="ser-p">o peso do treino</span><span>as repetições da ficha</span></div>
+        <div class="ser-cap">O peso sobe, as repetições descem. O app já calcula o peso pra ti.</div>
       </div>
       <div class="ser-it" data-s="aq"><b>Aquecimento</b>Peso leve, 10 repetições. É só pra esquentar a articulação que vai trabalhar. Não é pra cansar: sobra muito, e é pra sobrar.</div>
-      <div class="ser-it" data-s="aj"><b>Preparação</b>Mais peso que no aquecimento e menos repetições: peso médio, 6 repetições. É pra sentir o peso e preparar o músculo pra válida. Para bem antes de cansar: sobra muito, e é pra sobrar.</div>
+      <div class="ser-it" data-s="aj"><b>Preparação</b>Mais peso que no aquecimento e menos repetições: peso médio, 6 repetições. É pra sentir o peso e preparar o músculo pra válida. Para bem antes de cansar: sobra muito, e é pra sobrar. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida.</div>
       <div class="ser-it" data-s="val"><b>Válida</b>É a série que constrói músculo. O peso do treino, as repetições da ficha, <span id="serValEsf">até a falha ou sobrando 1 repetição</span>. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única em que tu anota o "sobrou" e a única que conta no teu volume da semana.</div>
+      <div class="ser-rit"><b>Como saber que chegou no fim</b><div class="ser-ritmo" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="dev"></i><i class="ult"></i></div><div class="ser-ritmo-lb" aria-hidden="true"><span>no teu ritmo</span><span class="dev">sai devagar</span><span class="ult">última</span></div><span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. Dali sai mais uma, no máximo. No agachamento livre e no supino com barra, para nela.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. No teu protocolo tu para antes dela.</span></div>
       <div class="ser-qa"><b>Na preparação é pra pôr mais peso e fazer menos repetições?</b>Sim, de propósito. Mais peso pro músculo sentir o que vem, menos repetições pra não cansar. A força fica guardada pra válida.</div>
       <div class="ser-qa"><b>Preciso anotar o que sobrou no aquecimento e na preparação?</b>Não. Nelas sobrar é o esperado. O "sobrou" tu só anota na válida.</div>
       <div class="ser-qa ser-it" data-s="semaq"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b>Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida.</div>
@@ -8709,9 +8725,9 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <p class="man-lead">Cada exercício do teu treino pode ter até quatro tipos de série, e a grade mostra cada uma com a cor dela.</p>
   <div class="tec-card ts-card">
     <div class="ts-row"><span class="ts-pill t-aq">aquecimento</span><div class="tec-body"><b>Carga leve, 10 repetições.</b> Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div></div>
-    <div class="ts-row"><span class="ts-pill t-aj">preparação</span><div class="tec-body"><b>Mais peso que no aquecimento e menos repetições.</b> Carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. Ela se chamava ajuste: é a mesma série.</div></div>
+    <div class="ts-row"><span class="ts-pill t-aj">preparação</span><div class="tec-body"><b>Mais peso que no aquecimento e menos repetições.</b> Carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div></div>
     <div class="ts-row"><span class="ts-pill t-pap">PAP</span><div class="tec-body"><b>Uma repetição só, com carga acima da preparação.</b> É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div></div>
-    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
+    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
     <div class="ts-row"><span class="ts-pill t-bo">volta</span><div class="tec-body"><b>Série de volta.</b> Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div></div>
     <div class="tec-body ts-why"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b> Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida.</div>
     <div class="tec-body ts-why"><b>Panturrilha, abdômen e lombar</b> levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. <b>Prancha e isometria</b> vão direto, porque não é carga a calibrar.</div>
@@ -9822,9 +9838,9 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <div class="gloss-it" data-g="cluster"><b>Cluster</b>Série quebrada em blocos pequenos com pausas curtíssimas dentro da própria série.</div>
       <div class="gloss-it" data-g="piramide"><b>Pirâmide</b>O peso sobe a cada série e as repetições descem.</div>
       <div class="gloss-it" data-g="aq"><b><span class="gl-cor t-aq">aquec.</span> Aquecimento</b>Carga leve, 10 repetições. Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div>
-      <div class="gloss-it" data-g="aj"><b><span class="gl-cor t-aj">prepar.</span> Preparação</b>Mais peso que no aquecimento e menos repetições: carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. Ela se chamava ajuste: é a mesma série.</div>
+      <div class="gloss-it" data-g="aj"><b><span class="gl-cor t-aj">prepar.</span> Preparação</b>Mais peso que no aquecimento e menos repetições: carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div>
       <div class="gloss-it" data-g="pap"><b><span class="gl-cor t-pap">PAP</span> PAP</b>Uma repetição só, com carga acima da preparação. É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div>
-      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
+      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
       <div class="gloss-it" data-g="bo"><b><span class="gl-cor t-bo">volta</span> Série de volta</b>Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div>
       <div class="gloss-it" data-g="semaq"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b>Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida. Panturrilha, abdômen e lombar levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. Prancha e isometria vão direto, porque não é carga a calibrar.</div>
       <div class="gloss-it" data-g="cadencia"><b>Cadência (Pos · Iso · Neg)</b>A velocidade de cada fase do movimento. Pos = subir. Iso = segurar parado. Neg = descer controlando. "Neg 3s" = descer em 3 segundos. O botão "ritmo" marca isso pra ti com som e bolinha.</div>
@@ -11497,7 +11513,7 @@ const I18N_EN = {
   'ombro': 'shoulder', 'cotovelo': 'elbow', 'punho': 'wrist', 'lombar': 'lower back', 'quadril': 'hip',
   'joelho': 'knee', 'tornozelo': 'ankle', 'pescoço': 'neck', 'outro': 'other',
   'hoje': 'today', 'alguns dias': 'a few days', 'mais de 1 semana': 'over a week', 'mais de 1 mês': 'over a month',
-  'leve': 'mild', 'média': 'moderate', 'forte': 'strong',
+  'leve': 'mild', 'média': 'moderate', 'pesada': 'heavy', 'forte': 'strong',
   'só neste exercício': 'only in this exercise', 'em vários exercícios': 'in several exercises', 'também fora do treino': 'also outside training',
   'Enviar pra equipe': 'Send to the team', 'Enviando...': 'Sending...',
   '✓ Chegou. Eu olho e mexo no que precisar no teu protocolo.': "✓ Got it. I'll review and adjust your protocol where needed.",
@@ -13137,7 +13153,7 @@ function _corteAtivo() {
 }
 // v518: a classe do body é "sem-corte". Na v517 era "corte-off", igual à classe dos spans, e a regra CSS que esconde os
 // spans escondia o body inteiro: tela branca pra todo aluno com Esforço-alvo 2 a 3, das 13:45 às 15:00 de 23/09.
-function _corteClasseBody_() { try { document.body.classList.remove("corte-off"); document.body.classList.toggle("sem-corte", !_corteAtivo()); } catch (_) {} }
+function _corteClasseBody_() { try { document.body.classList.remove("corte-off"); document.body.classList.toggle("sem-corte", !_corteAtivo()); const _al = (typeof STUDENT_ESFORCO_ALVO !== "undefined" && STUDENT_ESFORCO_ALVO) ? _parseAlvoRange(String(STUDENT_ESFORCO_ALVO.valor || "")) : null; document.body.classList.toggle("esf-limitado", !!(_al && _al[0] >= 1)); } catch (_) {} }
 // v544: com o modo treino aberto, o aviso da série aparece DENTRO dele (antes ia pro card da lista, atrás da tela)
 function _sugEl(di, ei) {
   try { const fo = document.getElementById('focusOverlay'); if (fo && fo.classList.contains('show')) { const e = fo.querySelector('[id="sug-' + di + '-' + ei + '"]'); if (e) return e; } } catch (_) {}
@@ -13189,6 +13205,47 @@ const SERIE_TIPO_ORDEM = ['aq', 'aj', 'pap', 'val', 'bo'];
 // Depois das válidas, uns 10% menos peso e mais repetições, no mesmo esforço. CONTA como válida (sobrou, não valeu, série
 // extra, recorde, evolução). _tipoVale = "esta linha vale como válida".
 function _tipoVale(t) { return t === 'val' || t === 'bo'; }
+// v793 (GH 27/12/2026: "O app sugere os pesos e composto pesado ganha a segunda preparação curta"): quanto do peso da válida
+// vai em cada série de antes. p = o que o app sugere; de lo a hi está certo e fica o peso que o aluno já usa.
+// A 2ª preparação é o segundo 'aj' com faixa de até 3 repetições: '1X aq / 1X aj / 1X aj / 2X val' com '10 / 6 / 2 a 3 / 6 a 10'.
+const PREP_PESO = { aq: { p: .45, lo: .3, hi: .6 }, aj: { p: .65, lo: .5, hi: .8 }, curta: { p: .9, lo: .8, hi: 1 } };
+function _ajCurtaI(ex, tp) {
+  try {
+    tp = tp || _serieTipos(ex);
+    for (let i = 1; i < tp.length; i++) if (tp[i].tipo === 'aj' && tp[i - 1].tipo === 'aj' && tp[i].seg !== tp[i - 1].seg) { const f = _faixaDaLinha(ex, i); if (f && f.hi <= 3) return i; }
+  } catch (_) {}
+  return -1;
+}
+function _prepDe(ex, i, tp) {
+  tp = tp || _serieTipos(ex); const t = tp[i] && tp[i].tipo;
+  return t === 'aq' ? PREP_PESO.aq : (t === 'aj' ? (i === _ajCurtaI(ex, tp) ? PREP_PESO.curta : PREP_PESO.aj) : null);
+}
+// peso do corpo com carga extra ou ajuda da máquina: a porcentagem não vale (no graviton, menos peso é MAIS difícil)
+function _prepSemPeso(nome) { return /graviton|assistid|contrapeso|barra fixa|paralela|flex[ãa]o de bra|muscle/i.test(String(nome || '')); }
+// número redondo, na unidade da tela, e sempre abaixo da válida
+function _prepNum(ref, k) {
+  const v = ref * k.p, ps = v >= 30 ? 5 : (v >= 12 ? 2 : 1);
+  let n = Math.max(1, Math.round(v / ps) * ps);
+  if (n >= ref) n = Math.ceil(ref) - 1;
+  return n >= 1 ? n : 0;
+}
+// tipos do exercício em ordem, um item por linha da prescrição (a 2ª preparação tem as repetições e o peso dela)
+function _serieGrupos(ex, tp) {
+  const c = _ajCurtaI(ex, tp), out = [];
+  SERIE_TIPO_ORDEM.forEach(t => {
+    const l = tp.map((x, i) => ({ t: x.tipo, seg: x.seg, i })).filter(x => x.t === t);
+    const a = l.filter(x => x.i !== c), b = l.filter(x => x.i === c);
+    if (a.length) out.push({ t, n: a.length, seg: a[0].seg });
+    if (b.length) out.push({ t, n: b.length, seg: b[0].seg, curta: true });
+  });
+  return out;
+}
+// a última vez foi gravada antes de o exercício ganhar a 2ª preparação: abre o lugar dela, senão a carga da 1ª válida
+// apareceria na preparação. Linha com "sobrou" anotado também era válida (tinha válida extra). Só na leitura da "última vez"; o que está salvo não muda.
+function _ajCurtaAlinha(d, e, a) {
+  try { const ex = _exObjAt(d, e), tp = _serieTipos(ex), c = _ajCurtaI(ex, tp); if (c > 0 && Array.isArray(a) && a.length > c && (a.length < tp.length || String((a[c] || {}).rs || '').trim())) a.splice(c, 0, { kg: '', pl: '', reps: '' }); } catch (_) {}
+  return a;
+}
 // índice da primeira série de volta na grade do exercício (-1 = não tem)
 function _boIdx(ex) { try { const tp = _serieTipos(ex); for (let i = 0; i < tp.length; i++) if (tp[i].tipo === 'bo') return i; } catch (_) {} return -1; }
 // As linhas ANTES da série de volta. A sugestão de carga e a pergunta de esforço do exercício olham a última VÁLIDA: a
@@ -13226,10 +13283,8 @@ function _tempoCurto(s) { try { const ns = String(s || '').match(/\d+/g); return
 function _serieFraseHtml(ex, tp) {
   try {
     tp = tp || _serieTipos(ex);
-    const grupos = {};
-    tp.forEach(x => { if (!grupos[x.tipo]) grupos[x.tipo] = { n: 0, seg: x.seg }; grupos[x.tipo].n++; });
-    return SERIE_TIPO_ORDEM.filter(t => grupos[t]).map(t => {
-      const g = grupos[t];
+    return _serieGrupos(ex, tp).map(g => {   // v793
+      const t = g.t;
       const nome = t === 'val' ? (g.n === 1 ? 'válida' : 'válidas') : (t === 'bo' ? 'de volta' : (t === 'pap' ? 'PAP' : SERIE_TIPO_NOME[t]));
       let txt = g.n + ' <span class="gl" onclick="event.stopPropagation();openGlossario(\'' + t + '\')">' + nome + '</span>';
       if (_tipoVale(t)) {
@@ -13245,8 +13300,6 @@ function _serieFraseHtml(ex, tp) {
 // A grade embaixo se chama "Teu registro". Um espelha o outro; o aluno vê o que eu pedi e onde anota.
 function _prescTabelaHtml(ex, tp, isWarmup) {
   try {
-    const grupos = {};
-    tp.forEach(x => { if (!grupos[x.tipo]) grupos[x.tipo] = { n: 0, seg: x.seg }; grupos[x.tipo].n++; });
     let esf = '';
     try {
       const v = (typeof STUDENT_ESFORCO_ALVO !== 'undefined' && STUDENT_ESFORCO_ALVO) ? STUDENT_ESFORCO_ALVO.valor : '';
@@ -13254,11 +13307,11 @@ function _prescTabelaHtml(ex, tp, isWarmup) {
       const L = _limEx(ex);   // v789: barra livre 1 a 2, limitação 2 a 3
       esf = L ? ('sobrar ' + L.lo + ' a ' + L.hi) : ((v && _esforcoEhFalha(v)) ? 'até a falha' : ('sobrar ' + a.lo + (a.hi > a.lo ? ' a ' + a.hi : '')));
     } catch (_) { esf = ''; }
-    const rows = SERIE_TIPO_ORDEM.filter(t => grupos[t]).map(t => {
-      const g = grupos[t];
+    const rows = _serieGrupos(ex, tp).map(g => {   // v793
+      const t = g.t;
       let reps = String(_repsSegmento(ex, g.seg) || '').trim();
       if (reps && /\d\s*$/.test(reps) && !/seg|min|\bs\b/i.test(reps)) reps += (reps === '1' ? ' rep' : ' reps');   // PAP: "1 rep"; v555: só ganha "reps" o texto que termina em número ("até a falha" fica como está)
-      const extra = t === 'val' ? (_exPorTempo(ex) ? 'segurar firme' : esf) : (t === 'bo' ? '10% menos peso' : (SERIE_TIPO_CARGA[t] || ''));   // v619   // v531: prancha não tem "sobrar"
+      const extra = t === 'val' ? (_exPorTempo(ex) ? 'segurar firme' : esf) : (t === 'bo' ? '10% menos peso' : (g.curta ? 'pesada' : (SERIE_TIPO_CARGA[t] || '')));   // v619   // v531: prancha não tem "sobrar"
       return '<div class="ept-row"><span class="ept-t t-' + t + '" onclick="event.stopPropagation();openGlossario(\'' + t + '\')" title="' + SERIE_TIPO_NOME[t] + '">' + SERIE_TIPO_CURTO[t] + '</span>'
         + '<span class="ept-n">' + g.n + (g.n === 1 ? ' série' : ' séries') + '</span><span class="ept-r">' + _dx(reps) + '</span><span class="ept-c">' + extra + '</span></div>';
     }).join('');
@@ -13279,10 +13332,8 @@ function _serieResumoCurto(ex) {
 function _serieChipsHtml(ex, tp) {
   try {
     tp = tp || _serieTipos(ex);
-    const grupos = {};
-    tp.forEach(x => { if (!grupos[x.tipo]) grupos[x.tipo] = { n: 0, seg: x.seg }; grupos[x.tipo].n++; });
-    return SERIE_TIPO_ORDEM.filter(t => grupos[t]).map(t => {
-      const g = grupos[t];
+    return _serieGrupos(ex, tp).map(g => {   // v793
+      const t = g.t;
       const reps = String(_repsSegmento(ex, g.seg) || '').trim();
       const nome = t === 'val' ? (g.n === 1 ? 'válida' : 'válidas') : SERIE_TIPO_NOME[t];
       return '<span class="tp-chip t-' + t + '" onclick="event.stopPropagation();openGlossario(\'' + t + '\')" title="Série de ' + SERIE_TIPO_NOME[t] + '">'
@@ -14416,8 +14467,8 @@ function _slotsPorNome_(d, e) {
   return out.filter(foraDaqui);
 }
 function getPrevSets(d, e, w) {
-  try { if (_rdaMemo) { const _k = 'prev|' + d + '|' + e + '|' + w; if (Object.prototype.hasOwnProperty.call(_rdaMemo, _k)) return _rdaMemo[_k]; const _v = _getPrevSetsCru_(d, e, w); _rdaMemo[_k] = _v; return _v; } } catch (_) {}   // v609: uma leitura por cartão por pintura
-  return _getPrevSetsCru_(d, e, w);
+  try { if (_rdaMemo) { const _k = 'prev|' + d + '|' + e + '|' + w; if (Object.prototype.hasOwnProperty.call(_rdaMemo, _k)) return _rdaMemo[_k]; const _v = _ajCurtaAlinha(d, e, _getPrevSetsCru_(d, e, w)); _rdaMemo[_k] = _v; return _v; } } catch (_) {}   // v609: uma leitura por cartão por pintura
+  return _ajCurtaAlinha(d, e, _getPrevSetsCru_(d, e, w));
 }
 function _getPrevSetsCru_(d, e, w) {
   const sf = _cargaSlotSuffix(d, e);
@@ -14455,8 +14506,8 @@ function _prevSugComPeso(d, e, w, prev, n) {
   const ordem = []; for (let ww = w - 1; ww >= 1; ww--) ordem.push(ww);
   const hi = Math.max((typeof TOTAL_WEEKS === 'number' ? TOTAL_WEEKS : 8), 24); for (let ww = hi; ww > w; ww--) ordem.push(ww);
   const velhas = []; let achouUltima = false;
-  for (const ww of ordem) { const a = read(ww); if (!a) continue; if (!achouUltima && a.some(x => x && (String(x.kg || '').trim() || String(x.pl || '').trim() || String(x.reps || '').trim()))) { achouUltima = true; continue; } if (achouUltima) velhas.push(a); }
-  try { const _o = prev._origem; _slotsPorNome_(d, e).forEach(x => { if (_o && x.d === _o.d && x.e === _o.e && x.w === _o.w) return; velhas.push(x.sets); }); } catch (_) {}   // v602: o mesmo exercício em outras posições também é fonte
+  for (const ww of ordem) { const a = read(ww); if (!a) continue; if (!achouUltima && a.some(x => x && (String(x.kg || '').trim() || String(x.pl || '').trim() || String(x.reps || '').trim()))) { achouUltima = true; continue; } if (achouUltima) velhas.push(_ajCurtaAlinha(d, e, a)); }
+  try { const _o = prev._origem; _slotsPorNome_(d, e).forEach(x => { if (_o && x.d === _o.d && x.e === _o.e && x.w === _o.w) return; velhas.push(_ajCurtaAlinha(d, e, x.sets.slice())); }); } catch (_) {}   // v602: o mesmo exercício em outras posições também é fonte
   const out = [];
   for (let i = 0; i < tam; i++) {
     const p = prev[i] ? Object.assign({}, prev[i]) : { kg: '', pl: '', reps: '' };
@@ -14518,6 +14569,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   const _planL = _porTempo ? [] : _progPlanoLinhas(di, eiS, sets.length);   // v754: o peso de hoje em cada linha (válida e preparação)
   const _coachL = _porTempo ? [] : _coachLinhas(di, eiS, sets);   // v754: recado da série errada e caixinha vermelha
   const _sesL = _porTempo ? [] : _sugSessaoLinhas(di, eiS, sets);   // v729: carga da válida de cima, sem última vez
+  const _curtaI = _rotulada ? _ajCurtaI(_exG, _tpG) : -1;   // v793
   const rows = sets.map((s, si) => {
     const p = prev && prev[si];
     const prevTxt = _porTempo
@@ -14533,7 +14585,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     const _pl = _planL[si] || null, _co = _coachL[si] || null;
     const _segR = (_rotulada && _tpG[si]) ? _tpG[si].seg : null;
     const _phReps = _repsPh(_exG, si);   // v545: a faixa de reps DESTA linha (o v531 tinha deixado o campo só com "reps")
-    const _phKg = (_rotulada && _tipo !== 'val') ? (SERIE_TIPO_CARGA[_tipo] || getUnit()) : getUnit();
+    const _phKg = (_rotulada && _tipo !== 'val') ? ((si === _curtaI ? 'pesada' : SERIE_TIPO_CARGA[_tipo]) || getUnit()) : getUnit();
     const _phTempo = _porTempo ? (_tempoCurto((_rotulada && _segR != null) ? _repsSegmento(_exG, _segR) : _exG.reps) || _tUnid) : '';   // v504
     const _antKg = (p && p.kg) ? _h(kgToDisplay(p.kg)) : '', _antPl = (p && p.pl) ? _h(p.pl) : '', _antReps = (p && p.reps) ? _h(p.reps) : '';   // v531: última vez dentro do campo
     // v768 (GH 14/12: "o pessoal fica fazendo essa série piramidal clássica ... preciso acabar com isso"): no aquecimento e na
@@ -14545,7 +14597,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
         <button type="button" class="set-num ${_rotulada ? 't-' + _tipo : ''}" onclick="toggleSetFeita(${di},'${eiS}',${si})" title="${_rotulada ? 'Série de ' + SERIE_TIPO_NOME[_tipo] + '. ' : ''}Marcar série como feita" aria-label="Marcar série ${si + 1} como feita">${feita ? '✓' : (_nv ? 'não valeu' : (_rotulada ? _rot : si + 1))}</button>
         <span class="set-meta"${_rotulada ? ` onclick="openSeriesExplica('${_tipo}')"` : ''}>${_metaTxt}</span>
         <input class="set-in set-kg${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) ? ' ph-sug' : ((_antKg || (_sesL[si] && _sesL[si].ph)) ? ' ph-ant' : '')}${_co && _co.kgBaixo ? ' kg-baixo' : ''}" type="number" aria-label="Peso, série ${si + 1}" inputmode="decimal" placeholder="${_h((_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) || '') || _antKg || _h((_sesL[si] && _sesL[si].ph) || '') || _phKg}" data-ph0="${_h((_pl && _pl.ph) || '') || _antKg || _phKg}" data-ant="${(!(_pl && _pl.ph) && _antKg) ? '1' : ''}" data-plan="${(_pl && _pl.ph) ? '1' : ''}" value="${_h(kgToDisplay(s.kg))}" oninput="onSetField(${di},'${eiS}')">
-        <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${_h((_sugL[si] && _sugL[si].phPl) || '') || _antPl || _h((_sesL[si] && _sesL[si].phPl) || '') || 'pl'}" data-ph0="${_antPl || 'pl'}" data-ant="${_antPl ? '1' : ''}" value="${_h(s.pl || '')}" oninput="onSetField(${di},'${eiS}')">
+        <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) || (_pl && _pl.phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${_h((_sugL[si] && _sugL[si].phPl) || (_pl && _pl.phPl) || '') || _antPl || _h((_sesL[si] && _sesL[si].phPl) || '') || 'pl'}" data-ph0="${_h((_pl && _pl.phPl) || '') || _antPl || 'pl'}" data-ant="${(_antPl && !(_pl && _pl.phPl)) ? '1' : ''}" data-plan="${(_pl && _pl.phPl) ? '1' : ''}" value="${_h(s.pl || '')}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${_h(s.reps || '')}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rs" type="number" aria-label="Sobrou, série ${si + 1}" inputmode="numeric" onfocus="sobrouDica(this)" onblur="sobrouDicaSome()" placeholder="${_tipoVale(_tipo) ? rsPh : '·'}" title="${_tipoVale(_tipo) ? 'Quantas repetições sobraram nessa série' : 'Série de ' + SERIE_TIPO_NOME[_tipo] + ': sobrar é o esperado, não entra no alvo'}" value="${_h(s.rs || '')}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-rpe" type="number" aria-label="RPE, série ${si + 1}" inputmode="numeric" min="0" max="10" placeholder="${_tipoVale(_tipo) ? rpePh : '·'}" title="RPE: esforço de 0 a 10 (10 = não dava mais nenhuma). É o RIR visto do outro lado: RPE 9 = sobrou 1." value="${_rpeDe(s.rs)}" oninput="_rpeDigitado(this,${di},'${eiS}')" onblur="_rpeNormaliza(this)">
@@ -20330,7 +20382,7 @@ function _progUltReg(di, ei) {
   try {
     const _e = String(ei), ex = _exObjAt(di, _e), tp = _serieTipos(ex);
     for (let w = currentWeek - 1; w >= 1; w--) {
-      const todas = _antesDaVolta(di, _e, loadSets(di, _e, w));
+      const todas = _antesDaVolta(di, _e, _ajCurtaAlinha(di, _e, (loadSets(di, _e, w) || []).slice()));   // v793
       if (!Array.isArray(todas) || !todas.length) continue;
       const linhas = [];
       todas.forEach((x, i) => { if (x && (!tp[i] || _tipoVale(tp[i].tipo)) && (String(x.kg || '').trim() || String(x.pl || '').trim())) linhas.push({ s: x, i }); });
@@ -20427,37 +20479,55 @@ function _progPlano(di, ei) {
     const fad = !nvTxt && fd.n > 0 && reg.base.kg != null && rBase != null && (!fBase || rBase >= fBase.lo);
     const sobe = !!(nvTxt || fad);
     const alvoKg = (reg.base.kg != null) ? (sobe && c && c.ph ? parseFloat(c.ph) : parseFloat(String(kgToDisplay(String(reg.base.kg))).replace(',', '.'))) : null;
+    const alvoPl = reg.base.pl != null ? (sobe && c && c.phPl ? parseFloat(c.phPl) : reg.base.pl) : null;   // v793
     let prepTxt = '', prepPh = '';
     const iAj = tp.findIndex(t => t.tipo === 'aj'), fAj = iAj >= 0 ? _faixaDaLinha(ex, iAj) : null, iAq = tp.findIndex(t => t.tipo === 'aq'), fAq = iAq >= 0 ? _faixaDaLinha(ex, iAq) : null;
-    if (alvoKg > 0 && iAj >= 0) prepPh = String(Math.max(1, Math.round(alvoKg * 0.8)));
+    const iCur = _ajCurtaI(ex, tp), fCur = iCur > 0 ? _faixaDaLinha(ex, iCur) : null, semP = _prepSemPeso(nomeEx);
+    if (alvoKg > 0 && iAj >= 0 && !semP) prepPh = String(_prepNum(alvoKg, PREP_PESO.aj) || '');
     if (fd.n > 0 && (fAq || fAj)) {
       const p = [];
       if (fAq) p.push('aquecimento até ' + fAq.hi);
-      if (fAj) p.push('preparação ' + (prepPh ? prepPh + getUnit() + ' ' : '') + 'até ' + fAj.hi);
+      if (fAj) p.push('preparação ' + (prepPh ? prepPh + getUnit() + ' ' : '') + 'até ' + fAj.hi + (fCur ? ', depois ' + (alvoKg > 0 && !semP ? _prepNum(alvoKg, PREP_PESO.curta) + getUnit() + ' ' : '') + 'até ' + fCur.hi : ''));
       prepTxt = 'Antes: ' + p.join(', ') + '.';   // v757: curto
     }
-    return { reg, c, sobe, nvTxt, fad, fadTxt: fd.txt, alvoKg, prepPh, prepTxt, baseLinha, nvs: nvs.length };
+    return { reg, c, sobe, nvTxt, fad, fadTxt: fd.txt, alvoKg, alvoPl, semP, prepPh, prepTxt, baseLinha, nvs: nvs.length };
+  } catch (_) { return null; }
+}
+// v793: o peso de referência das séries de antes: a válida de hoje pelo plano; sem plano (1ª semana do protocolo), a maior
+// carga da última vez que ele fez esse exercício, em qualquer posição.
+function _prepRef(di, ei, pl) {
+  try {
+    const ex = (pl && pl.reg.ex) || _exObjAt(di, String(ei));
+    let act = null; try { act = (typeof _exAtivo === 'function') ? _exAtivo(di, ei) : null; } catch (_) {}
+    if (!ex || _exPorTempo(ex) || _prepSemPeso((act && act.name) || ex.name)) return null;
+    if (pl) return pl.alvoPl > 0 ? { pl: pl.alvoPl } : (pl.alvoKg > 0 ? { kg: pl.alvoKg } : null);
+    const N = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
+    const prev = getPrevSets(di, ei, currentWeek) || [], kg = Math.max(0, ...prev.map(x => N((x || {}).kg))), p = Math.max(0, ...prev.map(x => N((x || {}).pl)));
+    return kg ? { kg: N(kgToDisplay(String(kg))) } : (p ? { pl: p } : null);
   } catch (_) { return null; }
 }
 // v754: o número que aparece em dourado no campo do peso de cada linha hoje. Válida: a carga de subir quando é pra subir, ou
-// a melhor série da última vez quando a linha da última vez ficou bem abaixo dela (o "15kg" do Lucas). Preparação: 80% da
-// válida, quando a da última vez ficou leve. Aquecimento e série de volta ficam como estão.
+// a melhor série da última vez quando a linha da última vez ficou bem abaixo dela (o "15kg" do Lucas). v793: aquecimento 45%,
+// preparação 65% e a 2ª preparação 90% da válida, quando a última vez ficou fora disso (PREP_PESO). A série de volta fica como está.
 function _progPlanoLinhas(di, ei, n) {
   const out = [];
   try {
-    const pl = _progPlano(di, ei); if (!pl || !(pl.alvoKg > 0) || pl.reg.base.pl != null) return out;
-    const ex = pl.reg.ex || _exObjAt(di, String(ei)), tp = _serieTipos(ex);
-    const prev = getPrevSets(di, ei, currentWeek) || [];
-    const kgAnt = i => { const v = parseFloat(String(((prev[i] || {}).kg) || '').replace(',', '.')); return isFinite(v) && v > 0 ? parseFloat(String(kgToDisplay(String(v))).replace(',', '.')) : 0; };
-    const baseD = parseFloat(String(kgToDisplay(String(pl.reg.base.kg))).replace(',', '.'));
+    const pl = _progPlano(di, ei), ex = (pl && pl.reg.ex) || _exObjAt(di, String(ei)), tp = _serieTipos(ex);
+    const prev = getPrevSets(di, ei, currentWeek) || [], ref = _prepRef(di, ei, pl);
+    const N = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
+    const kgAnt = i => { const v = N((prev[i] || {}).kg); return v ? N(kgToDisplay(String(v))) : 0; }, plAnt = i => N((prev[i] || {}).pl);
+    const baseD = pl && pl.alvoKg > 0 && pl.reg.base.pl == null ? parseFloat(String(kgToDisplay(String(pl.reg.base.kg))).replace(',', '.')) : 0;
     for (let i = 0; i < n; i++) {
-      const tipo = (tp[i] && tp[i].tipo) || 'val';
+      const tipo = (tp[i] && tp[i].tipo) || 'val', k = _prepDe(ex, i, tp);
       if (tipo === 'val') {
+        if (!baseD) continue;
         if (pl.sobe && pl.c && pl.c.ph) out[i] = { ph: pl.c.ph };
         else if (kgAnt(i) && kgAnt(i) < baseD * 0.8) out[i] = { ph: String(baseD) };
-      } else if (tipo === 'aj' && pl.prepPh) {
-        const a = kgAnt(i);
-        if (!a || a < parseFloat(pl.prepPh) * 0.8) out[i] = { ph: pl.prepPh };
+      } else if (k && ref) {
+        const R = ref.pl || ref.kg, a = ref.pl ? plAnt(i) : kgAnt(i);
+        if (ref.pl ? kgAnt(i) : plAnt(i)) continue;   // ele anota essa série na outra medida (kg x placa): não mistura
+        if (a && a >= R * k.lo - 0.01 && a <= R * k.hi + 0.01) continue;
+        const v = _prepNum(R, k); if (v) out[i] = ref.pl ? { phPl: String(v) } : { ph: String(v) };
       }
     }
   } catch (_) {}
@@ -20478,14 +20548,16 @@ function _coachLinhas(di, ei, sets) {
     let refVal = pl && pl.alvoKg > 0 ? pl.alvoKg : 0;
     if (!refVal) sets.forEach((s, i) => { const t = (tp[i] && tp[i].tipo) || 'val'; if (t === 'val' && !_nvLinha(ex, i, s, t)) refVal = Math.max(refVal, parseFloat(String(kgToDisplay(String(kgN(s.kg)))).replace(',', '.')) || 0); });
     let fad = 0, pirN = 0;
+    const refP = _prepRef(di, ei, pl) || {}, semP = !refP.kg && !refP.pl && _prepSemPeso(ex.name);   // v793
     const LIM = _limEx(ex);
     sets.forEach((s, i) => {
       s = s || {};
       const tipo = (tp[i] && tp[i].tipo) || 'val', f = _faixaDaLinha(ex, i), r = _progNum(s.reps);
       const kg = kgN(s.kg), kgD = kg ? parseFloat(String(kgToDisplay(String(kg))).replace(',', '.')) : 0;
       const ant = kgN((prev[i] || {}).kg), antPl = kgN((prev[i] || {}).pl), pl2 = kgN(s.pl);
-      // v768: na preparação, o peso da dica (80% da válida de hoje) não fica vermelho, senão o app diz duas coisas ao mesmo tempo
-      const ajLivre = tipo === 'aj' && !!(pl && pl.prepPh && kgD && kgD >= parseFloat(pl.prepPh) * 0.9);
+      // v768: na preparação, o peso que a dica pede não fica vermelho, senão o app diz duas coisas ao mesmo tempo. v793: PREP_PESO
+      const kP = _prepDe(ex, i, tp), sug = (kP && refVal && !semP) ? _prepNum(refVal, kP) : 0;
+      const ajLivre = tipo === 'aj' && !!((refP.kg && kgD && kgD >= refP.kg * kP.lo) || (refP.pl && pl2 && pl2 >= refP.pl * kP.lo));
       const baixo = tipo !== 'aq' && !ajLivre && ((kg && ant && !pl2 && kg < ant - 0.01) || (pl2 && antPl && pl2 < antPl));
       const o = { kgBaixo: !!baixo, txt: '', cls: '' };
       if ((tipo === 'aq' || tipo === 'aj' || tipo === 'pap') && f && r != null && r > f.hi + PIR_TOLERA) {   // v770: até 2 a mais conta
@@ -20493,15 +20565,14 @@ function _coachLinhas(di, ei, sets) {
         o.pir = { tipo, r, hi: f.hi };   // v768: pergunta no balão (fez mesmo?) e conta pro treinador
         if (tipo === 'aq') { o.txt = '⚠️ Para no ' + f.hi + '. As ' + (r - f.hi) + ' a mais só cansaram, não constroem músculo.'; o.v = { k: 'pir', tipo, r, hi: f.hi, duplo: pirN > 1 }; }
         else {
-          const sug = refVal ? Math.round(refVal * 0.8) : 0;
           o.txt = '⚠️ Para no ' + f.hi + (sug && (!kgD || kgD < sug - 1) ? ', com uns ' + sug + u : '') + '. As ' + (r - f.hi) + ' a mais tiraram força das válidas.';
           o.v = { k: 'pir', tipo, r, hi: f.hi, kg: (sug && (!kgD || kgD < sug - 1)) ? sug + u : '', duplo: pirN > 1 };
         }
         if (pirN > 1) o.txt += ' 2ª vez hoje.';
         o.cls = 'erro grave';
-      } else if (tipo === 'aj' && f && r != null && refVal && kgD && kgD < refVal * 0.6) {
-        o.txt = '⚠️ Leve demais: uns ' + Math.round(refVal * 0.8) + u + ' pra ' + f.hi + '.';
-        o.v = { k: 'leve', de: disp(kg), para: Math.round(refVal * 0.8) + u };
+      } else if (tipo === 'aj' && f && r != null && sug && kgD && kgD < refVal * kP.lo && kgD < sug) {
+        o.txt = '⚠️ Leve demais: uns ' + sug + u + ' pra ' + f.hi + '.';
+        o.v = { k: 'leve', de: disp(kg), para: sug + u };
         o.cls = 'aviso';
       } else if (_tipoVale(tipo)) {
         const nv = _nvLinha(ex, i, s, tipo);
@@ -36220,7 +36291,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v792';
+var APP_SHELL_V = 'metodo-gh-v793';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -38710,7 +38781,10 @@ const faixaDe = (grupo, prioridade) => FAIXA[categoria(grupo, prioridade)];
 
 const ehDia = r => /^\d+$/.test(String((r && r[0]) || '').trim());
 const ehAq = r => String((r && r[7]) || '').toLowerCase() === 'sim' || /alongament|mobilidad|manguito|descompress/i.test(String((r && r[1]) || ''));
-const REPS = { aq: '10', aj: '6', pap: '1' };
+const REPS = { aq: '10', aj: '6', pap: '1', curta: '2 a 3' };
+// v793 (GH 27/12/2026): o primeiro composto pesado do dia ganha a 2ª preparação curta. Mesma lista da T102 do fiscal.
+const PESADO = n => { const x = norm(n).toLowerCase(); return /agachament|hack|leg press|supino|remada curvada|levantamento terra|stiff/.test(x) && !/bulgar|unilateral|mini ?band/.test(x); };
+const temCurta = r => /1x\s*aj\s*\/\s*1x\s*aj/i.test(String((r && r[2]) || ''));
 
 const ESCALA = {
   basico:   ['6 a 10', '8 a 12', '10 a 15', '15 a 20'],   // Iniciante e Intermediário
@@ -38752,6 +38826,7 @@ function rotulaSemana(treino, opts = {}) {
   for (const [d, lista] of Object.entries(dias)) {
     const quentesV = new Set(), quentesA = new Set(), tipoAnteriorNoVetor = {}; let ultimoVetor = null;
     const compostosNoGrupo = {};   // quantos COMPOSTOS do grupo já passaram no dia (regra do isolador, GH 24/09)
+    let pesadoFeito = false;
     for (const { idx, r } of lista) {
       const nome = String(r[1] || ''); const m = meta(nome);
       if (!m) { alertas.push(`D${d}: "${nome}" não está na tabela de articulações; tratado como composto novo (aq + aj)`); plano.push({ idx, dia: d, nome, m: null, aq: 1, aj: iniciante ? 0 : 1, pap: 0, val: 2 }); continue; }
@@ -38777,7 +38852,9 @@ function rotulaSemana(treino, opts = {}) {
       if (!novoV && m.vetor === ultimoVetor && novasA.length && m.tipo === 'composto' && tipoAnteriorNoVetor[m.vetor] === 'composto') alertas.push(`D${d}: "${nome}" entra no bloco ${m.vetor} trazendo articulação nova (${novasA.join(', ')}) e reaquece. No bloco, o exercício com mais articulações vai PRIMEIRO`);
       if (m.tipo === 'composto') compostosNoGrupo[m.grupo] = (compostosNoGrupo[m.grupo] || 0) + 1;
       m.artic.forEach(a => quentesA.add(a)); quentesV.add(m.vetor); ultimoVetor = m.vetor; tipoAnteriorNoVetor[m.vetor] = m.tipo;
-      plano.push({ idx, dia: d, nome, m, aq, aj, pap: p, val: 2 });
+      let curta = 0;   // só no protocolo novo (opts.segunda) ou em quem já tinha: as linhas da grade são por posição
+      if (m.tipo === 'composto' && !porTempo && PESADO(nome)) { if (!pesadoFeito && aj && !p && (opts.segunda || temCurta(r))) curta = 1; pesadoFeito = true; }
+      plano.push({ idx, dia: d, nome, m, aq, aj, curta, pap: p, val: 2 });
     }
   }
   const porGrupo = {}; plano.forEach(p => { const g = p.m ? grupoEfetivo(p.m, sexo) : '?'; (porGrupo[g] = porGrupo[g] || []).push(p); });
@@ -38819,6 +38896,7 @@ function rotulaSemana(treino, opts = {}) {
     const seg = [], reps = [];
     if (p.aq) { seg.push('1X aq'); reps.push(REPS.aq); }
     if (p.aj) { seg.push('1X aj'); reps.push(REPS.aj); }
+    if (p.curta) { seg.push('1X aj'); reps.push(REPS.curta); }
     if (p.pap) { seg.push('1X pap'); reps.push(REPS.pap); }
     seg.push(`${p.val}X val`); reps.push(faixaCanonica(valReps, nivel, migrando));
     r[2] = seg.join(' / '); r[3] = reps.join(' / ');
@@ -39389,7 +39467,7 @@ const GHTR = (() => {
     const cab = cabeca(P, W);
     let rows = cab.concat(linhas);
     let rot = null;
-    if (rotula) { rot = rotula(rows, { nivel: P.nivel, prioridade: P.pri === 'braco' ? 'braco' : P.pri || null, sexo: P.sexo, perfil: { nivel: P.nivel, sono: P.sono, estresse: P.estresse, idade: P.idade, lesao: Object.keys(P.dor).filter(k => P.dor[k]) } }); rows = rot.treino; }
+    if (rotula) { rot = rotula(rows, { segunda: !P.menor, nivel: P.nivel, prioridade: P.pri === 'braco' ? 'braco' : P.pri || null, sexo: P.sexo, perfil: { nivel: P.nivel, sono: P.sono, estresse: P.estresse, idade: P.idade, lesao: Object.keys(P.dor).filter(k => P.dor[k]) } }); rows = rot.treino; }
     return { rows, notas: (notaPref ? [notaPref] : []).concat(W.notas, avisos(P, W, rot, grupoDe)), split: W.split, dias: W.dias, rot, pref: P.prefK, proprio, notaPref };
   }
 
@@ -39418,7 +39496,7 @@ const GHTR = (() => {
       ['restrict', (prim ? (P.sexo === 'F' ? 'Seja bem-vinda, ' : 'Seja bem-vindo, ') + prim + '. ' : '') + 'São ' + ext + ' treinos na semana: ' + rotulos + '. Segue a ordem, e o próximo treino é sempre o que falta.' + (P.restricao ? ' ' + P.restricao : ''), '', '', '', '', '', ''],
       P.menor ? ['meta', 'Esforço-alvo', '2 a 3 no tanque', 'Para a série quando ainda sobrarem 2 ou 3 repetições no tanque, sem ir até a falha: nessa fase o que constrói é o movimento bem feito e a carga subindo aos poucos', '', '', '', '']
         : ['meta', 'Esforço-alvo', '0 a 1 no tanque na série válida', 'Mira parar com 0 ou 1 repetição ainda no tanque: esse é o teu alvo. Sobrou até 1, a série conta. Sobrou 2 ou mais, aquela série não valeu, e o app abre outra pra tu fazer com mais carga', '', '', '', ''],
-      ['meta', 'Como ler as tuas séries', 'aq · aj · val', 'aq é aquecimento: carga leve, 10 repetições, só pra lubrificar a articulação. aj é preparação: mais peso que no aquecimento e menos repetições (carga média, 6 repetições), pra preparar o músculo pro peso da válida, sem cansar. val é a série válida, a única que constrói músculo e a única onde a carga vale', '', '', '', ''],
+      ['meta', 'Como ler as tuas séries', 'aq · aj · val', 'aq é aquecimento: carga leve, uns 45% do peso da válida, 10 repetições, só pra lubrificar a articulação. aj é preparação: mais peso que no aquecimento e menos repetições (carga média, uns 65% do peso da válida, 6 repetições), pra preparar o músculo pro peso da válida, sem cansar. val é a série válida, a única que constrói músculo e a única onde a carga vale. ' + (P.menor ? 'A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela' : 'Como saber que a série chegou no fim: a repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. Dali sai mais uma, no máximo'), '', '', '', ''],
       ['meta', 'A carga sobe toda semana', 'É a régua do protocolo', 'Anota a carga de cada exercício no app. A regra pra subir o peso: quando tu fizer o número de cima da faixa em todas as séries válidas, dentro do teu Esforço-alvo, no próximo treino sobe uns 5% no peso, e nos grandes de perna (agachamento, leg press, stiff, elevação pélvica) uns 10%. O app te mostra o número. Aí as repetições caem pro começo da faixa, e tu vai subindo de novo até o topo', '', '', '', ''],
       ['meta', 'Exercício de um lado por vez', 'Descanso só depois dos dois lados', 'No exercício unilateral, o descanso é depois de fazer os dois lados. Faz o direito, emenda o esquerdo, e só aí conta o tempo. Um lado seguido do outro é uma série', '', '', '', ''],
       ['meta', 'Respiração', 'Solta o ar na força, puxa na volta', 'Em todo exercício: puxa o ar na parte que volta devagar e solta pela boca na hora de fazer força. Nunca prende o ar pra empurrar a carga: prender sobe muito a pressão. Se a série só sai prendendo o ar, a carga passou do ponto pra ti naquele dia', '', '', '', ''],
