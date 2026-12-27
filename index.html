@@ -36220,7 +36220,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v790';
+var APP_SHELL_V = 'metodo-gh-v791';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -40200,7 +40200,7 @@ const GHSU = (() => {
     passiflora: ['Passiflora', '500mg', 'Antes de dormir', /passiflora|valeriana|mulungu|mungulu/],
     boswellia: ['Boswellia serrata', '500mg', 'Ao acordar', /boswellia/],
     arnica: ['Arnica Montana', '01 dose', 'Ao acordar', /arnica/],
-    d3: ['Vitamina D3', '7000UI', 'Pós-desjejum, por 60 dias', /^vitamina d\b|^vitamina d3|^vit\.? d|^d3\b/],
+    d3: ['Vitamina D3 + K2 (MK7)', '7000UI + 50mcg', 'Pós-desjejum, por 60 dias', /^vitamina d\b|^vitamina d3|^vit\.? d|^d3\b/],
     b12: ['Metilcobalamina (B12)', '1000mcg', 'Pós-desjejum, por 60 dias', /metilcobalamina|^vitamina b12|^b12\b/],
     ferro: ['Sulfato ferroso 40mg + Vitamina C 500mg', '01 dose', 'Pós-almoço, longe de café e de laticínio, por 60 dias', /sulfato ferroso|^ferro\b|ferro quelato/],
     policosanol: ['Policosanol', '40mg', 'Pós-desjejum, por 30 dias', /policosanol/],
@@ -40243,14 +40243,14 @@ const GHSU = (() => {
   const ESTATINA = /statina|crestor|lipitor|zocor|vytorin|trezor|rosucor|plenance/, ESTIMULANTE = /venvanse|ritalina|concerta|lisdexanfetamina|metilfenidato|anfetamina|modafinil/;
   const estatina = t => { const m = nrm(t).match(ESTATINA); return m ? m[0] : ''; };
   const NOME = { omega: 'Ômega 3', creatina: 'Creatina', whey: 'Whey', magnesio: 'Magnésio', morosil: 'Morosil', enzimas: 'Enzimas digestivas', ashwa: 'Ashwagandha', rhodiola: 'Rhodiola', htp: '5-HTP', bacopa: 'Bacopa', tirosina: 'L-Tirosina', vitc: 'Vitamina C', zinco: 'Zinco', biotina: 'Biotina',
-    sono: 'Fórmula do Sono', passiflora: 'Passiflora', boswellia: 'Boswellia', arnica: 'Arnica', d3: 'Vitamina D3', b12: 'B12', ferro: 'Ferro', policosanol: 'Policosanol', nattokinase: 'Nattokinase', berberina: 'Berberina', folico: 'Metilfolato', multi: 'Multivitamínico',
+    sono: 'Fórmula do Sono', passiflora: 'Passiflora', boswellia: 'Boswellia', arnica: 'Arnica', d3: 'Vitamina D3 + K2', b12: 'B12', ferro: 'Ferro', policosanol: 'Policosanol', nattokinase: 'Nattokinase', berberina: 'Berberina', folico: 'Metilfolato', multi: 'Multivitamínico',
     coq10: 'Coenzima Q10', canela: 'Canela', cromo: 'Cromo picolinato', inositol: 'Inositol', vinagre: 'Vinagre de maçã', cactin: 'Cactin', dimpless: 'Dimpless', nac: 'NAC', silimarina: 'Silimarina', selenio: 'Selênio', psyllium: 'Psyllium', probiotico: 'Probiótico',
     glutamina: 'Glutamina', curcuma: 'Cúrcuma', glucosamina: 'Glucosamina e condroitina', cafeina: 'Cafeína', taurina: 'Taurina', betaalanina: 'Beta-alanina', citrulina: 'Citrulina', teanina: 'L-Teanina', tudca: 'TUDCA', sawpalmetto: 'Saw Palmetto', ioimbina: 'Ioimbina' };
   // o que não é do Montar: fica como está, nunca entra, nunca sai, nunca muda
   const FORA = /testo|enantato|cipionato|propionato|durateston|deca\b|nandrol|\bnpp\b|trembol|oxandrol|primobol|bolden|masteron|drostanol|stanoz|dianabol|hemogenin|oximetol|turinabol|\bdhb\b|anastrozol|tamoxif|clomif|\bhcg\b|gonadotrof|cabergol|tirzep|retatrut|semaglut|ozempic|mounjaro|\bcjc\b|ipamorel|\bbpc\b|tb-? ?500|mots-? ?c|ghk|tesamorel|somatrop|clembut|clenbut|ioimbina|yohimb|sibutram|levotirox|\bt3\b|\bt4\b|glifage|metformina|finaster|minoxidil|sildenafil|tadalafil/;
   const PSIQ = /sertralina|fluoxetina|escitalopram|paroxetina|venlafaxina|desvenlafaxina|duloxetina|bupropiona|citalopram|amitriptilina|nortriptilina|trazodona|mirtazapina|antidepress|venvanse|ritalina|concerta|lisdexanfetamina|metilfenidato|litio|quetiapina|risperidona|olanzapina|aripiprazol|clonazepam|rivotril|alprazolam|zolpidem|lamotrigina|topiramato|pregabalina/;
   const canon = s => nrm(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\b(e|de|do|da)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  const dose = t => { const m = String(t || '').replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(mg|g\b|mcg|ui)/i); if (!m) return null; const v = parseFloat(m[1]), u = m[2].toLowerCase(); return u === 'g' ? v * 1000 : v; };
+  const dose = t => { const m = String(t || '').replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(mg|g\b|mcg|ui)/i); if (!m) return null; const u = m[2].toLowerCase(), v = parseFloat(u === 'ui' && /^\d+\.\d{3}$/.test(m[1]) ? m[1].replace('.', '') : m[1]); return u === 'g' ? v * 1000 : v; };   // v791: 10.000 UI é dez mil, não dez
   const FATOR = [[/digest|intestin/, 'digestao'], [/humor|bem-estar|emocional/, 'humor'], [/concentr|foco/, 'foco'], [/imunidade/, 'imunidade'], [/pele|cabelo|unhas/, 'pele']];
   function fatoresDe(txt) { const t = nrm(txt), out = []; FATOR.forEach(([re, k]) => { if (re.test(t)) out.push(k); }); return out; }
 
@@ -40414,6 +40414,20 @@ const GHSU = (() => {
     return q;
   }
 
+  // v791 (GH 27/12/2026, textual: "ela tem que ser prescrita junto com vitamina K2 [...] MK7"): vitamina D nunca sai sem K2, nem a que já
+  // estava na dieta. Mesma régua do fiscal S8. Devolve null se não tem o que fazer, a linha nova, ou '' quando é fórmula (o treinador completa).
+  function comK2(r) {
+    const n = nrm(r[1]);
+    if (/multivitamin|multi ?vit|polivitamin/.test(n) || !/\bvit(amina)?s?\.? ?d ?3?\b|\bd3\b|colecalciferol/.test(n) || /\bk ?2\b|\bmk ?-? ?7\b|menaquinona/.test(nrm(r.slice(1).join(' ')))) return null;
+    const m = n.match(/^(?:vitamina d ?3?|vit\.? ?d ?3?|d3|colecalciferol)\s*[,:(-]?\s*(\d[\d.]*)?\s*(?:ui)?\)?$/);
+    if (!m) return '';
+    const y = r.slice(), q = String(y[2]).trim(), ui = /\d\s*ui\b/i.test(q);
+    if (m[1] && !ui && q) { y[1] = 'Vitamina D3 ' + m[1] + 'UI + K2 (MK7) 50mcg'; return y; }
+    y[1] = 'Vitamina D3 + K2 (MK7)';
+    y[2] = ui ? q + ' + 50mcg' : m[1] ? m[1] + 'UI + 50mcg' : q;
+    return y;
+  }
+
   // atual: linhas da DIETA (qualquer seção). Devolve a DIETA inteira com o bloco supl novo, e o que mudou.
   function monta(atual, perfil) {
     const P = Object.assign({ tipo: 'inicial', fatores: [], exame: {} }, perfil || {}), rea = P.tipo === 'reajuste';
@@ -40467,6 +40481,12 @@ const GHSU = (() => {
       if (canon(r[1]) === canon(novo[1]) && nrm(r[2]) === nrm(novo[2]) && nrm(r[3]) === nrm(novo[3])) { ficou.push(r[1]); saida.push(r); }
       else { mudou.push(NOME[k] + ': ' + novo[1] + ', ' + novo[2] + ', ' + novo[3].charAt(0).toLowerCase() + novo[3].slice(1)); saida.push(novo); }
     }
+    saida.forEach((x, i) => {
+      if (!ehSupl(x) || sep(x)) return;
+      const y = comK2(x); if (y == null) return;
+      if (!y) { notas.push('Vitamina D sem a K2: ' + x[1] + '. A vitamina D sai sempre com a K2 (MK7 50mcg) na mesma linha. Completa antes de entregar.'); return; }
+      saida[i] = y; const f = ficou.indexOf(x[1]); if (f >= 0) ficou.splice(f, 1); mudou.push('Vitamina D3: a K2 (MK7 50mcg) entrou junto');
+    });
     // o que falta entra no lugar certo
     const faltam = ORDEM.filter(k => q[k] && !usado.has(k)).map(k => ({ k, r: ['supl', q[k].n, q[k].d, q[k].o] }));
     faltam.sort((a, b) => momentoDe(a.r[3]) - momentoDe(b.r[3]) || ORDEM.indexOf(a.k) - ORDEM.indexOf(b.k));
@@ -41331,7 +41351,7 @@ function _meMoDesenha() {
     h += '<div class="me-mo-pbts"><button type="button" class="te-conf-salva me-mo-pmais" onclick="meMoPgMais()">+ Pergunta</button>' + (opE.length ? '<button type="button" class="te-conf-salva me-mo-pick-bt" onclick="meMoPick()">' + (_meMo.pick ? 'Esconder a anamnese' : 'Escolher na anamnese') + '</button>' : '') + '</div>';
     if (_meMo.pick && opE.length) { const temE = new Set(pgE.map(_meMoPgChave)); h += '<div class="me-mo-pick">' + opE.map((x, i) => '<button type="button" class="me-mo-op' + (temE.has(x.fonte + '|' + x.num) ? ' on' : '') + '" onclick="meMoPerg(' + i + ')">' + e((x.fonte === 'rea' ? 'Reajuste, ' : '') + x.txt) + '</button>').join('') + '</div>'; }
     h += '<div class="te-conf-gr me-mo-rg-rot">Regras do médico</div>';
-    h += '<textarea class="me-mo-txt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Vitamina D pra quem não pega sol&#10;Se: pergunta 58.1 é Sim&#10;E: pergunta 59 contém raramente&#10;Então: Vitamina D3 | 2000UI | Pós-desjejum&#10;Menos se: pergunta 47 contém anticoagulante" oninput="_meMo.rasc=this.value;_meMo.apaga=false">' + e(_meMo.rasc == null ? '' : _meMo.rasc) + '</textarea>';
+    h += '<textarea class="me-mo-txt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Vitamina D pra quem não pega sol&#10;Se: pergunta 58.1 é Sim&#10;E: pergunta 59 contém raramente&#10;Então: Vitamina D3 + K2 (MK7) | 2000UI + 50mcg | Pós-desjejum&#10;Menos se: pergunta 47 contém anticoagulante" oninput="_meMo.rasc=this.value;_meMo.apaga=false">' + e(_meMo.rasc == null ? '' : _meMo.rasc) + '</textarea>';
     if (_meMo.msg) h += '<div class="te-ent-aviso me-mo-msg">' + e(_meMo.msg) + '</div>';
     if (c) {
       const soltas = (c.soltas || []);
@@ -41344,7 +41364,7 @@ function _meMoDesenha() {
       if (c.regras.length) h += '<div class="te-conf-gr me-mo-como">Como eu li cada regra</div>' + c.regras.map(rg => { const f = GHME.fala(rg); return '<div class="tr-mo-dia me-mo-lida"><b>' + e(rg.nome) + '</b> (linha ' + rg.linha + ')<br>Vale quando ' + e(f.quando) + '.<br>Escreve: ' + e(f.escreve.join('; ')) + '.' + (f.menos.length ? '<br>Não vale se ' + e(f.menos.join(', ou se ')) + '.' : '') + '</div>'; }).join('');
       if (soltas.length) h += '<div class="te-conf-gr me-mo-fora">Ficou de fora, como anotação</div>' + soltas.slice(0, 40).map(x => '<div class="tr-mo-dia me-mo-solta">Linha ' + x.linha + ': ' + e(x.txt) + '</div>').join('') + (soltas.length > 40 ? '<div class="tr-mo-dia">e mais ' + (soltas.length - 40) + '</div>' : '') + '<div class="di-mo-dica">Se alguma dessas era pra ser regra, ela precisa de uma linha "Se" e uma linha "Então".</div>';
     }
-    h += '<div class="di-mo-dica">Cada regra diz quando vale e o que escreve, com a dose. Pode ser do teu jeito: "Se pergunta 58.1 é Sim, então Vitamina D3 2000UI de manhã", ou em linhas separadas com "Se:", "E:", "Ou:", "Então: nome | dose | horário" e "Menos se:". A tela de cada aluno mostra o que ele respondeu nas perguntas de referência, e eu aviso se uma regra olhar pergunta que não está lá. Toca em Conferir: eu mostro como li cada regra e aponto a linha do que não entendi. Nada do que tu colar some calado. Hormônio, peptídeo e remédio do protocolo hormonal não entram por regra: essa linha é escrita à mão no bloco.</div></div>';
+    h += '<div class="di-mo-dica">Cada regra diz quando vale e o que escreve, com a dose. Pode ser do teu jeito: "Se pergunta 58.1 é Sim, então Creatina 5g de manhã", ou em linhas separadas com "Se:", "E:", "Ou:", "Então: nome | dose | horário" e "Menos se:". A tela de cada aluno mostra o que ele respondeu nas perguntas de referência, e eu aviso se uma regra olhar pergunta que não está lá. Toca em Conferir: eu mostro como li cada regra e aponto a linha do que não entendi. Nada do que tu colar some calado. Hormônio, peptídeo e remédio do protocolo hormonal não entram por regra: essa linha é escrita à mão no bloco.</div></div>';
     h += pe((tinha ? '<button type="button" class="te-conf-salva" onclick="meMoEdita(false)">Voltar</button>' : '<button type="button" class="te-conf-salva" onclick="meMoFecha()">Fechar</button>') + '<button type="button" class="te-conf-salva me-mo-conf" onclick="meMoConfere()">Conferir</button><button type="button" class="te-conf-salva ok me-mo-guarda" onclick="meMoGuarda()">' + (_meMo.salvando ? 'Guardando\u2026' : (_meMo.apaga ? 'Apagar as regras' : 'Guardar as regras')) + '</button>');
     const rolA = o.querySelector('.te-conf-lista'), rolB = o.querySelector('.me-mo-pick'), sA = rolA ? rolA.scrollTop : 0, sB = rolB ? rolB.scrollTop : 0;
     o.innerHTML = h + '</div>'; o.hidden = false;
