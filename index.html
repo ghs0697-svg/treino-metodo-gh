@@ -7830,6 +7830,54 @@ body.modo-simples .set-head > span.sh-rs::after { text-decoration: underline dot
 /* v772: no Intuitivo o título "meta" esticava (flex) e a linha tem a meta com 48 px: em exercício por tempo (prancha) os títulos
    saíam da coluna. Título da meta com a mesma largura da meta da linha. */
 body.modo-simples .sets-grid:not(.rotulada) .set-head > span.sh-meta { flex: 0 0 48px; width: 48px; min-width: 48px; }
+/* v794 (GH 27/12: "não pode ficar assim, fica desregulado"): o aviso da série e o × da série extra ficavam na fila e espremiam só a
+   linha deles. Agora ficam fora da fila, na ponta direita, e o espaço deles é o mesmo em todas as linhas e no título. Sem "última vez"
+   eles usam a coluna vazia dela, e nada se mexe quando aparecem. */
+.sets-grid > .set-row { position: relative; }
+.sets-grid > .set-row > .set-coach-ic, .sets-grid > .set-row > .set-del { position: absolute; right: 0; top: 0; bottom: 0; margin: auto 0; }
+.sets-grid > .set-row > .set-del, body.modo-simples .sets-grid > .set-row.extra > .set-del { width: 24px; min-width: 24px; }
+@supports selector(:has(*)) {
+  .sets-grid:has(> .set-row > .set-coach-ic) > .set-row, .sets-grid:has(> .set-row > .set-coach-ic) > .set-head { padding-right: 24px; }
+  .sets-grid:has(> .set-row > .set-del) > .set-row, .sets-grid:has(> .set-row > .set-del) > .set-head { padding-right: 26px; }
+  body:not(.modo-simples) .sets-grid.rotulada:not(:has(.set-prev:not(:empty))) > .set-row, body:not(.modo-simples) .sets-grid.rotulada:not(:has(.set-prev:not(:empty))) > .set-head { padding-right: 26px; }
+  body:not(.modo-simples) .sets-grid.rotulada:not(:has(.set-prev:not(:empty))) .set-prev, body:not(.modo-simples) .sets-grid.rotulada:not(:has(.set-prev:not(:empty))) .set-head .sh-prev { display: none; }
+  /* com "última vez" na grade de tipos não sobra largura: na linha com aviso ou ×, eles ocupam a célula da "última vez" (o peso dela segue no campo) */
+  body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row, body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-head { padding-right: 0; }
+  body:not(.modo-simples) .sets-grid.rotulada > .set-row:has(> .set-coach-ic, > .set-del) > .set-prev { visibility: hidden; }
+  body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-coach-ic, body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-del { right: 3px; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) > .set-row, body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .sets-grid.sem-meta:not(:has(.set-prev:not(:empty))) > .set-head { padding-right: 0; }
+  /* Intuitivo: quem cede a largura do aviso é o rótulo, a meta e os vãos, não o número (o "100" aparecia cortado) */
+  body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > :is(.set-row, .set-head) { gap: 3px; padding-right: 23px; }
+  body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > .set-row > button.set-num, body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > .set-head > .set-num { width: 50px; min-width: 50px; font-size: 11px; }
+  body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > .set-row > .set-meta, body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > .set-head > span.sh-meta { flex: 0 0 40px; width: 40px; min-width: 0; }
+  body.modo-simples .sets-grid.rotulada:has(> .set-row > :is(.set-coach-ic, .set-del)) > .set-row > .set-in { padding-left: 0; padding-right: 0; }
+  body.modo-simples .sets-grid > .set-row > .set-del, body.modo-simples .sets-grid > .set-row > .set-coach-ic { width: 20px !important; min-width: 20px !important; }
+  /* quem anota em placa: o número de dois algarismos cabe inteiro */
+  body:not(.modo-simples):not(.fonte-ggg):not(.fonte-gggg) .sets-grid.rotulada:is(.tem-pl, :has(.set-pl:not(:placeholder-shown)), :has(.set-pl.ph-ant)) .set-in.set-pl, body:not(.modo-simples):not(.fonte-ggg):not(.fonte-gggg) .sets-grid.rotulada:is(.tem-pl, :has(.set-pl:not(:placeholder-shown)), :has(.set-pl.ph-ant)) .set-head .sh-pl { min-width: 24px; padding-left: 0; padding-right: 0; }
+  body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-pl.set-pl.set-pl.set-pl.set-pl.set-pl, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-pl.sh-pl.sh-pl.sh-pl.sh-pl.sh-pl { min-width: 17px; }
+  /* letra grande ou tela estreita: todos os campos cedem um pouco, pra placa não virar um risco nem a linha passar do cartão */
+  @media (max-width: 400px) {
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-kg.set-kg, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-kg.sh-kg { min-width: 32px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-reps.set-reps, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-reps.sh-reps { min-width: 30px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-rs.set-rs, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-rs.sh-rs { min-width: 22px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid .set-in.set-ds.set-ds, body.fonte-gg:not(.modo-simples) .sets-grid .set-head .sh-ds.sh-ds { width: 26px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-in { padding-left: 1px; padding-right: 1px; }
+  }
+  @media (max-width: 345px) {
+    body:not(.modo-simples) .sets-grid .set-in.set-ds.set-ds.set-ds, body:not(.modo-simples) .sets-grid .set-head .sh-ds.sh-ds.sh-ds { width: 32px; padding-left: 1px; padding-right: 1px; }
+    body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-coach-ic, body:not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-del { right: 0; width: 20px; min-width: 20px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid .set-in.set-ds.set-ds.set-ds, body.fonte-gg:not(.modo-simples) .sets-grid .set-head .sh-ds.sh-ds.sh-ds { width: 22px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-kg.set-kg.set-kg, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-kg.sh-kg.sh-kg { min-width: 28px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-reps.set-reps.set-reps, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-reps.sh-reps.sh-reps { min-width: 26px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-in.set-rs.set-rs.set-rs, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .sh-rs.sh-rs.sh-rs { min-width: 18px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada > .set-row, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada > .set-head { gap: 2px; }
+    body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-row button.set-num, body.fonte-gg:not(.modo-simples) .sets-grid.rotulada .set-head .set-num { width: 38px; min-width: 38px; }
+  }
+  body:is(.fonte-ggg, .fonte-gggg):not(.modo-simples) .sets-grid > .set-row > .set-prev, body:is(.fonte-ggg, .fonte-gggg):not(.modo-simples) .sets-grid > .set-head > .sh-prev { min-width: 24px; }
+  body:is(.fonte-gg, .fonte-ggg, .fonte-gggg):not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-coach-ic, body:is(.fonte-gg, .fonte-ggg, .fonte-gggg):not(.modo-simples) .sets-grid.rotulada:has(.set-prev:not(:empty)) > .set-row > .set-del { right: 0; width: 20px; min-width: 20px; }
+  .sets-grid > .set-row > .set-coach-ic:has(+ .set-del) { bottom: 50%; }
+  .sets-grid > .set-row > .set-coach-ic + .set-del { top: 50%; height: 20px; }
+}
 /* 13) modo Intuitivo: "pesada", "média" e "leve" no campo de carga apareciam cortadas ("pesac") */
 body.modo-simples .set-row .set-in.set-kg:is([placeholder="pesada"], [placeholder="média"], [placeholder="leve"])::placeholder { font-size: 12px; letter-spacing: -.2px; }
 /* 14) modo Intuitivo: "Vídeo pro GH corrigir · treino da semana" passava da borda do card; agora quebra em duas linhas quando não cabe */
@@ -8727,7 +8775,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="ts-row"><span class="ts-pill t-aq">aquecimento</span><div class="tec-body"><b>Carga leve, 10 repetições.</b> Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div></div>
     <div class="ts-row"><span class="ts-pill t-aj">preparação</span><div class="tec-body"><b>Mais peso que no aquecimento e menos repetições.</b> Carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div></div>
     <div class="ts-row"><span class="ts-pill t-pap">PAP</span><div class="tec-body"><b>Uma repetição só, com carga acima da preparação.</b> É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div></div>
-    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
+    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
     <div class="ts-row"><span class="ts-pill t-bo">volta</span><div class="tec-body"><b>Série de volta.</b> Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div></div>
     <div class="tec-body ts-why"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b> Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida.</div>
     <div class="tec-body ts-why"><b>Panturrilha, abdômen e lombar</b> levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. <b>Prancha e isometria</b> vão direto, porque não é carga a calibrar.</div>
@@ -9840,7 +9888,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <div class="gloss-it" data-g="aq"><b><span class="gl-cor t-aq">aquec.</span> Aquecimento</b>Carga leve, 10 repetições. Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div>
       <div class="gloss-it" data-g="aj"><b><span class="gl-cor t-aj">prepar.</span> Preparação</b>Mais peso que no aquecimento e menos repetições: carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div>
       <div class="gloss-it" data-g="pap"><b><span class="gl-cor t-pap">PAP</span> PAP</b>Uma repetição só, com carga acima da preparação. É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div>
-      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.</span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
+      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
       <div class="gloss-it" data-g="bo"><b><span class="gl-cor t-bo">volta</span> Série de volta</b>Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div>
       <div class="gloss-it" data-g="semaq"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b>Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida. Panturrilha, abdômen e lombar levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. Prancha e isometria vão direto, porque não é carga a calibrar.</div>
       <div class="gloss-it" data-g="cadencia"><b>Cadência (Pos · Iso · Neg)</b>A velocidade de cada fase do movimento. Pos = subir. Iso = segurar parado. Neg = descer controlando. "Neg 3s" = descer em 3 segundos. O botão "ritmo" marca isso pra ti com som e bolinha.</div>
@@ -11612,7 +11660,7 @@ Object.assign(I18N_EN, {
   'Sem limite de amigos. O Pix libera na segunda indicação que fechar.': 'No limit on friends. Pix unlocks on the second referral that joins.', 'Pegar meu link': 'Get my link', 'Pular': 'Skip', 'Entendi': 'Got it', 'Bora treinar': "Let's train",
   'Tamanho da letra': 'Text size', 'corrigir': 'fix', 'Tuas indicações': 'Your referrals',
   'O que tu comeu no lugar, ou o que aconteceu? (opcional)': 'What did you eat instead, or what happened? (optional)', 'Toca no motivo pra salvar. O que tu escreveu vai junto.': 'Tap the reason to save. Your note goes with it.',
-  'força pra válida': 'strength for the working set', 'Barra livre: para com 1 a 2 sobrando, nunca no 0.': 'Free barbell: stop with 1 to 2 left, never at 0.', '🛡 Com barra livre, para com 1 a 2 sobrando: travar embaixo dela é perigoso.': '🛡 With a free barbell, stop with 1 to 2 left: getting stuck under it is dangerous.', '1 a 2 no tanque': '1 to 2 in the tank', 'sobrar 1 a 2': 'leave 1 to 2', 'Cuidado: o teu é deixar 2 a 3 sobrando nesse exercício.': 'Careful: on this exercise you leave 2 to 3 in the tank.', 'Última série: sobrou quantas?': 'Last set: how many left?', 'Última válida (antes da volta): sobrou quantas?': 'Last working set (before the back-off): how many left?', 'Treino, cargas e dieta vão junto.': 'Workouts, loads and diet come along.', 'Baixa o': 'Download', 'Primeiro acesso?': 'First access?', 'E-mail da anamnese': 'Intake e-mail', 'Com o que tu bebe?': 'What do you drink from?', 'agora': 'now', '2ª semana': '2nd week', '1º treino fechado': '1st closed workout', 'não precisa anotar': 'no need to log', 'Entender a minha dieta': 'Understand my diet', 'não valeu': "didn't count", 'outra': 'another', 'nela': 'on it', 'volta': 'back-off', 'série': 'set', 'Em dourado = sugestão': 'Gold = suggestion', 'última vez': 'last time', 'não contou': "didn't count", 'próxima': 'next', 'peso': 'weight', 'Corrigir': 'Fix', 'Hoje': 'Today', 'ou': 'or',
+  'força pra válida': 'strength for the working set', 'tinha sobra': 'had more in it', 'caiu só 1': 'only 1 less', 'Barra livre: para com 1 a 2 sobrando, nunca no 0.': 'Free barbell: stop with 1 to 2 left, never at 0.', '🛡 Com barra livre, para com 1 a 2 sobrando: travar embaixo dela é perigoso.': '🛡 With a free barbell, stop with 1 to 2 left: getting stuck under it is dangerous.', '1 a 2 no tanque': '1 to 2 in the tank', 'sobrar 1 a 2': 'leave 1 to 2', 'Cuidado: o teu é deixar 2 a 3 sobrando nesse exercício.': 'Careful: on this exercise you leave 2 to 3 in the tank.', 'Última série: sobrou quantas?': 'Last set: how many left?', 'Última válida (antes da volta): sobrou quantas?': 'Last working set (before the back-off): how many left?', 'Treino, cargas e dieta vão junto.': 'Workouts, loads and diet come along.', 'Baixa o': 'Download', 'Primeiro acesso?': 'First access?', 'E-mail da anamnese': 'Intake e-mail', 'Com o que tu bebe?': 'What do you drink from?', 'agora': 'now', '2ª semana': '2nd week', '1º treino fechado': '1st closed workout', 'não precisa anotar': 'no need to log', 'Entender a minha dieta': 'Understand my diet', 'não valeu': "didn't count", 'outra': 'another', 'nela': 'on it', 'volta': 'back-off', 'série': 'set', 'Em dourado = sugestão': 'Gold = suggestion', 'última vez': 'last time', 'não contou': "didn't count", 'próxima': 'next', 'peso': 'weight', 'Corrigir': 'Fix', 'Hoje': 'Today', 'ou': 'or',
   'Sem aparelho, fila ou desconforto?': 'No machine, a line or discomfort?', 'Trocar': 'Swap', 'não fechou': 'not closed', 'com pulado': 'with skips',
   'Tamanho da letra: normal (tocar pra aumentar)': 'Text size: normal (tap to enlarge)', 'Tamanho da letra: muito grande (tocar pra aumentar mais)': 'Text size: very large (tap to enlarge more)', 'Tamanho da letra: grande (tocar pra aumentar mais)': 'Text size: large (tap to enlarge more)', 'Tamanho da letra: maior (tocar pra voltar ao normal)': 'Text size: larger (tap to go back to normal)'
 });
@@ -12078,8 +12126,9 @@ function _volFeitoSemana(fino) {
           const e = par[0], base = par[1]; if (!base || base.warmup) return;
           let rows = null; try { rows = loadSets(di, e, currentWeek); } catch (_) {}
           if (!rows || !rows.length) return;
-          const tp = _serieTipos(base); let n = 0;
+          const tp = _serieTipos(base), rp = _rpDe(di, e, rows, currentWeek); let n = 0;   // v794
           rows.forEach((r, si) => {
+            if (si === rp.nv) return;
             const tipo = (tp[si] && tp[si].tipo) || 'val'; if (!_tipoVale(tipo)) return;
             const reps = _progNum((r || {}).reps); if (!reps) return;
             try { if (_nvLinha(base, si, r, tipo)) return; } catch (_) {}
@@ -13142,6 +13191,49 @@ function _nvLinha(ex, si, s, tipo) {
 // vira "não valeu" e nenhuma linha extra abre. O corte existe pra empurrar o aluno a fazer mais; em quem o protocolo manda
 // segurar, ele inverteria a proteção. Sem a linha meta (protocolo antigo), ou valor sem número ("até a falha"), o corte
 // vale como sempre. Casa pelo valor (0 a 1), não pela string "2 a 3", pra não quebrar se um dia existir outro valor.
+// v794 (GH 27/12/2026, textual: "se o aluno tirou 11 e na segunda válida ele tirou 11, quer dizer que na primeira não foi até a falha,
+// ou seja, não foi válida. Aí teria que abrir uma nova válida para ele fazer, e a que ele errou deveria ser contada como não valeu";
+// caiu só 1: "Vale com aviso de quase igual, aperta mais na próxima. Se referindo a subir mais peso"). Decisão 1a do mesmo dia:
+// quem parou no topo da faixa é poupado (o app manda parar ali), no máximo 1 série por exercício por esse motivo, e fica fora
+// quem para antes da falha de propósito (limitação e barra livre). Só compara válidas seguidas, da mesma faixa, com o mesmo peso
+// ou mais. Vale pra grade salva depois da regra: série antiga de ninguém muda de nome.
+const RP_DESDE = Date.UTC(2026, 11, 28, 3, 0);
+function _rpAcha(ex, sets) {
+  const o = { nv: -1, com: -1, r: 0, r2: 0, peso: '', sobe: false, quase: [] };
+  try {
+    if (!ex || !Array.isArray(sets) || !_corteAtivo() || _exPorTempo(ex) || _limEx(ex)) return o;
+    const tp = _serieTipos(ex), N = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
+    let a = -1;
+    for (let b = 0; b < sets.length; b++) {
+      if (((tp[b] && tp[b].tipo) || 'val') !== 'val') { a = -1; continue; }
+      const i = a; a = b; if (i < 0) continue;
+      const x = sets[i] || {}, y = sets[b] || {}, f = _faixaDaLinha(ex, i), g = _faixaDaLinha(ex, b), r = _progNum(x.reps), r2 = _progNum(y.reps);
+      if (!f || !g || f.lo !== g.lo || f.hi !== g.hi || !r || !r2 || r >= f.hi) continue;
+      const pl = N(x.pl) > 0, p1 = pl ? N(x.pl) : N(x.kg), p2 = pl ? N(y.pl) : (N(y.pl) ? 0 : N(y.kg));
+      if (!p1 || !p2 || p2 < p1 - 0.01 || _nvLinha(ex, i, x, 'val')) continue;
+      if (r2 >= r) { if (o.nv < 0) { o.nv = i; o.com = b; o.r = r; o.r2 = r2; o.peso = p2 > p1 + 0.01 ? 'com mais peso' : 'com o mesmo peso'; o.sobe = r2 > f.lo; } }
+      else if (r2 === r - 1 && r2 > f.lo && p2 <= p1 + 0.01) o.quase.push({ i, b, r, r2 });   // no piso da faixa mais peso derrubaria a série: sem aviso
+    }
+  } catch (_) {}
+  return o;
+}
+// peso da próxima pra quem repetiu ou caiu só 1: sobe, mas no máximo até onde ele ainda faz o piso da faixa (Epley); nunca menos que um passo
+function _rpProx(ex, s, i) {
+  const c = _progProxCargaSerie(ex, s, i);
+  try {
+    const f = _faixaDaLinha(ex, i), r = _progNum((s || {}).reps), d = parseFloat(String(kgToDisplay(String((s || {}).kg || ''))).replace(',', '.'));
+    if (!c || !c.ph || !f || !r || !(d > 0)) return c;
+    const p = Math.min(+c.ph, Math.max(Math.floor(d * (1 + (r + (_progNum(s.rs) || 0)) / 30) / (1 + f.lo / 30)), Math.floor(d) + (d < 20 ? 1 : 2)));
+    const pc = Math.round((p / d - 1) * 100) + '%';
+    return Object.assign({}, c, { prox: String(p) + getUnit(), ph: String(p), passo: '+' + pc, pctTxt: pc });
+  } catch (_) { return c; }
+}
+function _rpDe(di, ei, sets, w) {
+  // sem duas linhas com repetição não tem o que comparar: sai antes de ler o armazenamento (a pintura da lista passa aqui em todo exercício)
+  if (!Array.isArray(sets) || sets.filter(x => x && String(x.reps || '').trim()).length < 2) return { nv: -1, com: -1, quase: [] };
+  try { if ((Number(localStorage.getItem(blkKey(di, ei, w) + _cargaSlotSuffix(di, ei))) || 0) >= RP_DESDE) return _rpAcha(_exObjAt(di, String(ei)), sets); } catch (_) {}
+  return { nv: -1, com: -1, quase: [] };
+}
 function _corteAtivo() {
   try {
     const v = (typeof STUDENT_ESFORCO_ALVO !== "undefined" && STUDENT_ESFORCO_ALVO) ? String(STUDENT_ESFORCO_ALVO.valor || "") : "";
@@ -13401,13 +13493,14 @@ function _sugCargaLinhas(di, ei, sets) {
     if (!Array.isArray(sets) || !_corteAtivo()) return out;
     const ex = _exObjAt(di, ei);
     if (!ex || _exPorTempo(ex)) return out;
-    const tp = _serieTipos(ex), lim = _limiteValida();
+    const tp = _serieTipos(ex), lim = _limiteValida(), rp = _rpDe(di, ei, sets, currentWeek);   // v794
     let ult = -1;
     for (let i = 0; i < sets.length; i++) {
       if (tp[i] && !_tipoVale(tp[i].tipo)) continue;
       if (ult >= 0 && !(tp[i] && tp[i].tipo === 'bo')) {
         const a = sets[ult] || {};
         if (_nvLinha(ex, ult, a, (tp[ult] && tp[ult].tipo) || 'val')) { const c = _progProxCargaSerie(ex, a, ult); if (c) out[i] = c; }   // v754
+        else if ((rp.com === ult && rp.sobe) || rp.quase.some(q => q.b === ult)) { const c = _rpProx(ex, a, ult); if (c) out[i] = c; }   // v794
       }
       ult = i;
     }
@@ -13471,10 +13564,10 @@ function _sugPintaPh(di, ei, sets) {
 function _nvPinta(di, ei, arr) {
   const g = _gridEl(di, ei); if (!g || !Array.isArray(arr)) return;
   const ex = _exObjAt(di, ei); if (!ex) return;
-  const on = _corteAtivo() && !_exPorTempo(ex), tp = _serieTipos(ex), lim = _limiteValida();
+  const on = _corteAtivo() && !_exPorTempo(ex), tp = _serieTipos(ex), rp = _rpDe(di, ei, arr, currentWeek);
   g.querySelectorAll('.set-row').forEach((r, i) => {
     const tipo = (tp[i] && tp[i].tipo) || 'val';
-    const nv = on && !!_nvLinha(ex, i, arr[i] || {}, tipo);   // v754
+    const nv = on && (i === rp.nv || !!_nvLinha(ex, i, arr[i] || {}, tipo));   // v754, v794
     if (r.classList.contains('nv') === nv) return;
     r.classList.toggle('nv', nv);
     const bt = r.querySelector('.set-num'); if (bt && !r.classList.contains('feita')) bt.textContent = _setNumRotulo(di, ei, i, r);
@@ -13493,8 +13586,9 @@ function _sobrouSugere(di, ei, arr) {
     const ehVal = i => !tp[i] || _tipoVale(tp[i].tipo);   // v619: a série de volta conta
     const rsDe = i => parseInt(String((arr[i] || {}).rs || '').replace(/[^0-9]/g, ''), 10);
     const nvDe = i => ehVal(i) ? _nvLinha(ex, i, arr[i] || {}, (tp[i] && tp[i].tipo) || 'val') : null;   // v754
+    const rp = _rpDe(di, ei, arr, currentWeek);   // v794
     let li = -1;
-    for (let i = 0; i < arr.length; i++) if (ehVal(i) && (String(arr[i].rs || '').trim() || nvDe(i))) li = i;
+    for (let i = 0; i < arr.length; i++) if (ehVal(i) && (String(arr[i].rs || '').trim() || nvDe(i) || i === rp.com)) li = i;
     if (li < 0) { _sugLimpa(di, ei); return; }
     const v = rsDe(li);
     const lim = _limiteValida(ex, _progNum((arr[li] || {}).reps));   // v770
@@ -13504,16 +13598,17 @@ function _sobrouSugere(di, ei, arr) {
     const cabeMais = arr.length < presc + 2;   // v617: teto de 2 extras
     const u = arr[arr.length - 1] || {};
     const extraVazia = arr.length > presc && !String(u.kg || '').trim() && !String(u.pl || '').trim() && !String(u.reps || '').trim() && !String(u.rs || '').trim();
-    let nvs = 0;
+    let nvs = rp.nv >= 0 ? 1 : 0;
     for (let i = 0; i < arr.length; i++) if (nvDe(i)) nvs++;
     const explica = (nvL && nvL.por === 'reps')
       ? 'Passou da faixa: ' + nvL.r + ' repetições' + (nvL.rs ? ' e sobrou ' + nvL.rs : '') + ', e o topo era ' + nvL.f.hi + '. O peso estava leve: essa não foi uma série válida.'
       : 'Sobrou ' + v + ', mais que ' + lim + ': essa não foi uma série válida.';
     let _cs = '';
     let _cpx = '';
-    try { const _c = _progProxCargaSerie(ex, arr[li], li); if (_c) { _cs = ', uns ' + _c.prox + ' (' + _c.pctTxt + ' a mais)'; _cpx = _c.prox; } } catch (_) {}
+    try { const _c = !ultNV && li === rp.com ? _rpProx(ex, arr[li], li) : _progProxCargaSerie(ex, arr[li], li); if (_c) { _cs = ', uns ' + _c.prox + ' (' + _c.pctTxt + ' a mais)'; _cpx = _c.prox; } } catch (_) {}
     // v769: a faixa embaixo da grade vira desenho; a frase vai escondida (leitor de tela)
     const _vz = (txt, o) => '<span class="cv-sr">' + txt.replace(/<br>.*$/, '') + '</span><div class="sgv" aria-hidden="true">'
+      + (o.rep ? '<span class="sgv-x"><b>✕</b> <span>' + rp.r + (rp.r2 === rp.r ? ' = ' : ' → ') + rp.r2 + '</span></span>' : '')
       + (o.nv ? '<span class="sgv-x"><b>✕</b> <span>não valeu</span></span>' : '')
       + (o.prox ? '<span class="sgv-c"><span>' + o.prox + '</span> <b>▲ ' + (_cpx || '+ peso') + '</b></span>' : '')
       + (o.volta ? '<span class="sgv-c"><span>volta</span> <b>sobrar ' + lim + '</b></span>' : '')
@@ -13543,7 +13638,8 @@ function _sobrouSugere(di, ei, arr) {
         if (_fo && _fo.classList.contains('show') && !_fo.querySelector('[id="sets-' + di + '-' + ei + '"]')) { delete _sugFeita[k]; return; }
         addSet(di, ei);
         const _und = '<br><button type="button" class="und" onclick="_sugDesfaz(' + di + ', \'' + ei + '\')">desfazer</button>';
-        if (!ultNV) _sugMostra(di, ei, _vz('Uma série de antes não valeu. Abri mais uma no fim pra repor.' + _und, { mais: 1 }));
+        if (!ultNV && li === rp.com) _sugMostra(di, ei, _vz('Fez ' + rp.r + ' e depois ' + rp.r2 + ' ' + rp.peso + ': a série de antes tinha sobra e não valeu. Abri mais uma no fim' + (rp.sobe ? ', com mais carga' + _cs : '') + '.' + _und, { rep: 1, prox: rp.sobe && _cpx ? 'nela' : '', mais: 1 }));   // v794
+        else if (!ultNV) _sugMostra(di, ei, _vz('Uma série de antes não valeu. Abri mais uma no fim pra repor.' + _und, { mais: 1 }));
         else if (_temProx) _sugMostra(di, ei, _vz(explica + _faz + ' Abri mais uma série no fim pra repor essa.' + _und, { nv: 1, prox: _proxVolta ? '' : 'próxima', volta: _proxVolta, mais: 1 }));
         else _sugMostra(di, ei, _vz(explica + ' Abri outra série: faz de novo com mais carga' + _cs + ', pra sobrar no máximo ' + lim + '.' + _und, { nv: 1, prox: 'nela', mais: 1 }));
       } catch (_) {}
@@ -13569,7 +13665,7 @@ function _sugDesfaz(di, ei) {
     Object.keys(_sugFeita).forEach(x => { if (x.indexOf(di + '|' + ei + '|' + currentWeek) === 0) delete _sugFeita[x]; });   // v514: chave por linha
     try {   // v729: depois do desfazer, só abre de novo se OUTRA série não valer
       const ex = _exObjAt(di, ei), tp = _serieTipos(ex), lim = _limiteValida(), a2 = loadSets(di, ei, currentWeek) || [];
-      let nvs = 0; a2.forEach((s, i) => { if (_nvLinha(ex, i, s, (tp[i] && tp[i].tipo) || 'val')) nvs++; });   // v754
+      let nvs = _rpDe(di, ei, a2, currentWeek).nv >= 0 ? 1 : 0; a2.forEach((s, i) => { if (_nvLinha(ex, i, s, (tp[i] && tp[i].tipo) || 'val')) nvs++; });   // v754
       _sugFeita[di + '|' + ei + '|' + currentWeek + '|desf'] = nvs;
     } catch (_) {}
     _sugLimpa(di, ei);
@@ -14570,6 +14666,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   const _coachL = _porTempo ? [] : _coachLinhas(di, eiS, sets);   // v754: recado da série errada e caixinha vermelha
   const _sesL = _porTempo ? [] : _sugSessaoLinhas(di, eiS, sets);   // v729: carga da válida de cima, sem última vez
   const _curtaI = _rotulada ? _ajCurtaI(_exG, _tpG) : -1;   // v793
+  const _rpG = _rpDe(di, eiS, sets, w);   // v794
   const rows = sets.map((s, si) => {
     const p = prev && prev[si];
     const prevTxt = _porTempo
@@ -14581,7 +14678,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     const _tipo = _rotulada ? _rowTipo(di, eiS, si) : 'val';   // v496
     const _rot = _rotulada ? (SERIE_TIPO_CURTO[_tipo] || 'válida') : '';   // v498: por extenso, na cor do tipo
     const _rsV = parseInt(String(s.rs || '').replace(/[^0-9]/g, ''), 10);
-    const _nv = !!_nvLinha(_exG, si, s, _tipo);   // v754: passou do topo da faixa também   // v729: em toda grade   // v514: sobrou mais que o combinado = não valeu
+    const _nv = si === _rpG.nv || !!_nvLinha(_exG, si, s, _tipo);   // v754: passou do topo da faixa também   // v729: em toda grade   // v514: sobrou mais que o combinado = não valeu
     const _pl = _planL[si] || null, _co = _coachL[si] || null;
     const _segR = (_rotulada && _tpG[si]) ? _tpG[si].seg : null;
     const _phReps = _repsPh(_exG, si);   // v545: a faixa de reps DESTA linha (o v531 tinha deixado o campo só com "reps")
@@ -20472,8 +20569,15 @@ function _progPlano(di, ei) {
     const nvRef = nvB || (nvU && (kgL(ultL) >= bLoad - 0.01 || nvs.length === reg.linhas.length) ? nvU : null);   // a última válida não valeu na carga da base (ou todas não valeram)
     let nvTxt = '';
     if (nvRef) nvTxt = nvRef.por === 'reps' ? 'passou da faixa' : 'sobrou ' + nvRef.rs;
+    let rpC = null;
+    if (!nvTxt && reg.esf !== 'falha_antes') {   // v794
+      const rp = _rpDe(di, ei, reg.todas, reg.w), kgT = i => parseFloat(String((reg.todas[i] || {})[reg.base.pl != null ? 'pl' : 'kg'] || '').replace(',', '.')) || 0;
+      if (rp.nv >= 0 && rp.sobe && Math.abs(kgT(rp.com) - bLoad) < 0.01) nvTxt = 'repetiu as repetições';
+      else if (rp.quase.some(q => q.b === ultL.i && Math.abs(kgT(q.b) - bLoad) < 0.01)) nvTxt = 'caiu só 1 repetição';
+      if (nvTxt) rpC = _rpProx(ex, baseLinha.s, baseLinha.i);
+    }
     const minKg = nvRef ? _progEpleyTopo(ex, (nvB ? baseLinha : ultL).s, (nvB ? baseLinha : ultL).i) : 0;
-    const c = _progProxCarga(nomeEx, reg.base, minKg);
+    const c = rpC || _progProxCarga(nomeEx, reg.base, minKg);
     const fd = _fadigaDe(ex, reg.todas, baseLinha.i);
     const fBase = _faixaDaLinha(ex, baseLinha.i), rBase = _progNum(baseLinha.s.reps);
     const fad = !nvTxt && fd.n > 0 && reg.base.kg != null && rBase != null && (!fBase || rBase >= fBase.lo);
@@ -20549,7 +20653,7 @@ function _coachLinhas(di, ei, sets) {
     if (!refVal) sets.forEach((s, i) => { const t = (tp[i] && tp[i].tipo) || 'val'; if (t === 'val' && !_nvLinha(ex, i, s, t)) refVal = Math.max(refVal, parseFloat(String(kgToDisplay(String(kgN(s.kg)))).replace(',', '.')) || 0); });
     let fad = 0, pirN = 0;
     const refP = _prepRef(di, ei, pl) || {}, semP = !refP.kg && !refP.pl && _prepSemPeso(ex.name);   // v793
-    const LIM = _limEx(ex);
+    const LIM = _limEx(ex), rp = _rpDe(di, ei, sets, currentWeek);   // v794
     sets.forEach((s, i) => {
       s = s || {};
       const tipo = (tp[i] && tp[i].tipo) || 'val', f = _faixaDaLinha(ex, i), r = _progNum(s.reps);
@@ -20584,6 +20688,16 @@ function _coachLinhas(di, ei, sets) {
             : '✖ Não contou: sobrou ' + nv.rs + ', peso leve.' + sug;
           o.v = { k: 'nv', por: nv.por, r, hi: nv.f && nv.f.hi, exc: nv.exc, rs: nv.rs, prox: c ? c.prox : '' };
           o.cls = 'erro';
+        } else if (i === rp.nv) {   // v794
+          const c = rp.sobe ? _rpProx(ex, sets[rp.com], rp.com) : null;
+          o.txt = '✖ Não contou: fez ' + rp.r + ' e na seguinte ' + rp.r2 + ' ' + rp.peso + '. Tinha sobra.' + (c ? ' Próxima: uns ' + c.prox + '.' : '');
+          o.v = { k: 'rep', r: rp.r, r2: rp.r2, prox: c ? c.prox : '' };
+          o.cls = 'erro';
+        } else if (rp.quase.some(q => q.b === i)) {
+          const c = _rpProx(ex, s, i);
+          o.txt = 'Quase igual: caiu só 1. Valeu, mas sobe o peso na próxima' + (c ? ': uns ' + c.prox : '') + '.';
+          o.v = { k: 'quase', r: r + 1, r2: r, prox: c ? c.prox : '' };
+          o.cls = 'aviso';
         } else if (LIM && String(s.rs == null ? '' : s.rs).trim() !== '' && (_progNum(s.rs) || 0) < LIM.lo) {
           // v770: limitação pede 2 a 3 sobrando; foi mais perto da falha que o combinado (conta, mas avisa)
           o.txt = LIM.livre ? '⚠️ Barra livre: para com 1 a 2 sobrando, nunca no 0.' : '⚠️ Cuidado: o teu é deixar ' + LIM.lo + ' a ' + LIM.hi + ' sobrando nesse exercício.';
@@ -20705,6 +20819,9 @@ function _coachViz(v) {
       return '<div class="cv cv-erro" aria-hidden="true"><div class="cv-hd"><b>✕</b> <span>não contou</span></div><div class="cv-row">' + corpo + '</div>'
         + '<div class="cv-prox"><span>próxima</span> <b>▲ ' + E(v.prox || '+ peso') + '</b></div></div>';
     }
+    if (v.k === 'rep') return '<div class="cv cv-erro" aria-hidden="true"><div class="cv-hd"><b>✕</b> <span>não contou</span></div><div class="cv-row"><span class="cv-n"><b>' + E(v.r) + '</b><em>' + (v.r2 === v.r ? '=' : '→') + '</em><b>' + E(v.r2) + '</b></span><span class="cv-chip red">tinha sobra</span></div>'
+      + (v.prox ? '<div class="cv-prox"><span>próxima</span> <b>▲ ' + E(v.prox) + '</b></div>' : '') + '</div>';   // v794
+    if (v.k === 'quase') return '<div class="cv" aria-hidden="true"><div class="cv-row"><span class="cv-n"><b>' + E(v.r) + '</b><em>→</em><b>' + E(v.r2) + '</b></span><span class="cv-chip">caiu só 1</span></div><div class="cv-prox"><span>próxima</span> <b>▲ ' + E(v.prox || '+ peso') + '</b></div></div>';
     if (v.k === 'abaixo') return '<div class="cv" aria-hidden="true"><div class="cv-row"><span class="cv-n"><b class="red">' + E(v.r) + '</b><em>/</em><span class="cv-meta">' + E(v.lo) + '</span></span><em class="cv-dn">▼</em></div>'
       + (v.fad ? _cvBat(35) : '<div class="cv-prox"><span>próxima</span> <b>▼ peso</b></div>') + '</div>';
     if (v.k === 'menos') return '<div class="cv" aria-hidden="true"><div class="cv-row"><span class="cv-n"><b class="red">' + E(v.hoje) + '</b><em class="cv-dn">▼</em><span class="cv-ant"><small>última vez</small><span>' + E(v.ant) + '</span></span></span></div>'
@@ -36291,7 +36408,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v793';
+var APP_SHELL_V = 'metodo-gh-v794';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -39496,7 +39613,7 @@ const GHTR = (() => {
       ['restrict', (prim ? (P.sexo === 'F' ? 'Seja bem-vinda, ' : 'Seja bem-vindo, ') + prim + '. ' : '') + 'São ' + ext + ' treinos na semana: ' + rotulos + '. Segue a ordem, e o próximo treino é sempre o que falta.' + (P.restricao ? ' ' + P.restricao : ''), '', '', '', '', '', ''],
       P.menor ? ['meta', 'Esforço-alvo', '2 a 3 no tanque', 'Para a série quando ainda sobrarem 2 ou 3 repetições no tanque, sem ir até a falha: nessa fase o que constrói é o movimento bem feito e a carga subindo aos poucos', '', '', '', '']
         : ['meta', 'Esforço-alvo', '0 a 1 no tanque na série válida', 'Mira parar com 0 ou 1 repetição ainda no tanque: esse é o teu alvo. Sobrou até 1, a série conta. Sobrou 2 ou mais, aquela série não valeu, e o app abre outra pra tu fazer com mais carga', '', '', '', ''],
-      ['meta', 'Como ler as tuas séries', 'aq · aj · val', 'aq é aquecimento: carga leve, uns 45% do peso da válida, 10 repetições, só pra lubrificar a articulação. aj é preparação: mais peso que no aquecimento e menos repetições (carga média, uns 65% do peso da válida, 6 repetições), pra preparar o músculo pro peso da válida, sem cansar. val é a série válida, a única que constrói músculo e a única onde a carga vale. ' + (P.menor ? 'A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela' : 'Como saber que a série chegou no fim: a repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. Dali sai mais uma, no máximo'), '', '', '', ''],
+      ['meta', 'Como ler as tuas séries', 'aq · aj · val', 'aq é aquecimento: carga leve, uns 45% do peso da válida, 10 repetições, só pra lubrificar a articulação. aj é preparação: mais peso que no aquecimento e menos repetições (carga média, uns 65% do peso da válida, 6 repetições), pra preparar o músculo pro peso da válida, sem cansar. val é a série válida, a única que constrói músculo e a única onde a carga vale. ' + (P.menor ? 'A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela' : 'Como saber que a série chegou no fim: a repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. Dali sai mais uma, no máximo. Fez a segunda válida com o mesmo peso e as mesmas repetições da primeira? Então a primeira tinha sobra, e o app abre outra. Quem parou no topo da faixa não entra nisso'), '', '', '', ''],
       ['meta', 'A carga sobe toda semana', 'É a régua do protocolo', 'Anota a carga de cada exercício no app. A regra pra subir o peso: quando tu fizer o número de cima da faixa em todas as séries válidas, dentro do teu Esforço-alvo, no próximo treino sobe uns 5% no peso, e nos grandes de perna (agachamento, leg press, stiff, elevação pélvica) uns 10%. O app te mostra o número. Aí as repetições caem pro começo da faixa, e tu vai subindo de novo até o topo', '', '', '', ''],
       ['meta', 'Exercício de um lado por vez', 'Descanso só depois dos dois lados', 'No exercício unilateral, o descanso é depois de fazer os dois lados. Faz o direito, emenda o esquerdo, e só aí conta o tempo. Um lado seguido do outro é uma série', '', '', '', ''],
       ['meta', 'Respiração', 'Solta o ar na força, puxa na volta', 'Em todo exercício: puxa o ar na parte que volta devagar e solta pela boca na hora de fazer força. Nunca prende o ar pra empurrar a carga: prender sobe muito a pressão. Se a série só sai prendendo o ar, a carga passou do ponto pra ti naquele dia', '', '', '', ''],
@@ -40259,7 +40376,7 @@ const GHSU = (() => {
   const MOMENTO = [[/ao acordar|em jejum/, 0], [/antes do desjejum|pre-? ?desjejum|antes do cafe da manha/, 0.5], [/desjejum|cafe da manha/, 1], [/antes do almoco/, 2], [/almoco/, 3], [/pre-? ?treino|antes do treino/, 4], [/intra|durante o treino/, 5], [/pos-? ?treino|refeicoes/, 6], [/janta/, 7], [/dormir|deitar|noite/, 8], [/qualquer horario|todo dia/, 9]];
   const momentoDe = o => { const t = nrm(o); for (const [re, k] of MOMENTO) if (re.test(t)) return k; return 10; };
   // v792 (estudo de absorção da Entregas, GH 27/12): biotina falseia exame de hormônio; vitamina K corta o efeito da varfarina
-  const PARA_EXAME = 'Para 3 dias antes de exame de sangue', VARFARINA = /varfarina|warfarin|marevan|coumadin/;
+  const PARA_EXAME = 'Para 3 dias antes de exame de sangue', VARFARINA = /varfarina|warfarin|marevan|coumadin/, LEVO = /levotirox|\bt4\b|puran|eutirox|euthyrox|synthroid|levoid/;
   // itens: [nome, dose, horário, como reconhecer numa linha que já existe]
   const ITEM = {
     omega: ['Ômega 3 (EPA e DHA)', '1000mg', 'Pós-desjejum', /omega ?-?3|\bepa\b|\bdha\b|oleo de peixe/],
@@ -40495,6 +40612,11 @@ const GHSU = (() => {
       if (q.d3) Object.assign(q.d3, { n: 'Vitamina D3', d: String(q.d3.d).replace(/\s*\+.*$/, '') });
       delete q.multi;
       notas.push('Usa varfarina: a vitamina K corta o efeito do remédio. A vitamina D sai sem a K2 e o multivitamínico não entra. Avisa o GH antes de entregar.');
+    }
+    // v794 (referencia-absorcao-interacoes §5.1): mineral e multi vão 4 horas depois da levotiroxina
+    if (q.multi && LEVO.test(nrm(P.remedios))) {
+      ['multi', 'omega'].forEach(k => { if (q[k]) Object.assign(q[k], { o: String(q[k].o).replace('Pós-desjejum', 'Pós-almoço') }); });
+      notas.push('Usa levotiroxina: o multivitamínico vai no pós-almoço, junto do ômega 3, 4 horas depois do remédio.');
     }
     if (q.cafeina && /pre-? ?treino|termogenico/.test(nrm(P.jaUsa))) notas.push('Ele já usa pré-treino ou termogênico: se o produto dele tem cafeína, não soma as duas.');
     return q;
