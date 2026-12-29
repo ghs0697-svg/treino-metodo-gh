@@ -41,7 +41,7 @@ Remada Curvada Pronada / Remada Curvada Sentado / Remada Curvada na Máquina Gui
 Remada Neutra no Cross / Remada Baixa com Triângulo
 Remada Unilateral na Máquina / Serrote com Halter / Serrote Pêndulo com Halter
 Desenvolvimento com Halteres / Desenvolvimento na Máquina / Desenvolvimento na Máquina Inclinado
-Elevação Lateral / Elevação Lateral na Máquina / Elevação Lateral no Cross / Elevação Lateral Sentado / Elevação Lateral no Banco Inclinado / Elevação Lateral na Máquina Sentado
+Elevação Lateral / Elevação Lateral na Máquina / Elevação Lateral no Cross / Elevação Lateral Sentado / Elevação Lateral no Banco Inclinado / Elevação Lateral na Máquina Sentado / Elevação Lateral Unilateral com Halter
 Elevação Frontal com Anilha / Elevação Frontal com Halteres em Isometria / Elevação Frontal Neutra com Halteres / Elevação Frontal no Cross / Elevação Frontal Corda no Cross
 Rosca Concentrada com Halter / Rosca Unilateral no Cross / Rosca Scott Unilateral
 Rosca Direta Alternada / Rosca Direta com Halteres / Rosca Scott Fechada
@@ -89,10 +89,34 @@ Extensão de Punho com Barra / Extensão de Punho no Cross
 const TROCAS_SO_DE_IDA = `
 Elevação Frontal Supinada > Elevação Frontal com Anilha / Elevação Frontal no Cross
 Elevação Frontal com Anilha / Elevação Frontal com Halteres em Isometria / Elevação Frontal Neutra com Halteres / Elevação Frontal no Cross / Elevação Frontal Corda no Cross > Elevação Frontal Supinada
+Elevação Lateral Parcial no Cross > Elevação Lateral Unilateral com Halter
 `;
 
 // ════════════════════════════════════════════════════════════════════════
-//  LISTA DE REFERÊNCIA — os 153 exercícios do banco oficial (com vídeo).
+//  MÁQUINA LEVE, PÕE ELÁSTICO (GH 28/12/2026)
+//  Linha no formato:  Nome do vídeo = link > Exercício A / Exercício B
+//  NÃO é troca: quem está depois do ">" ganha, na janela de trocar, no menu e
+//  no vídeo, a sugestão "Máquina ficou leve? Põe elástico", que abre o vídeo.
+//  O exercício e a carga do aluno continuam os mesmos.
+// ════════════════════════════════════════════════════════════════════════
+const ELASTICOS = `
+Supino na Máquina com Elástico = https://youtu.be/vVwZ6Y-K1Fg > Supino Reto na Máquina / Supino Reto na Máquina Sentado / Supino Inclinado na Máquina / Supino Declinado na Máquina
+Puxada Alta na Máquina Articulada com Elástico = https://youtu.be/mn5IDPSes0U > Puxada Alta na Máquina Articulada / Puxada Alta Supinada na Máquina
+Desenvolvimento na Máquina com Elástico = https://youtu.be/rVCKd5pFl9g > Desenvolvimento na Máquina / Desenvolvimento na Máquina Inclinado
+Tríceps Pulley com Elástico = https://youtu.be/Mw6T3GhiW4w > Tríceps Pulley com Barra / Tríceps Pulley com Corda / Tríceps Pulley Unilateral
+Rosca Direta no Cross com Elástico = https://youtu.be/xTpQhH0-Z_s > Rosca Direta no Cross / Rosca Unilateral no Cross / Rosca Martelo no Cross
+Agachamento Hack com Elástico = https://youtu.be/GJ1KWVgFGBU > Agachamento Hack
+Leg Press 45º com Elástico = https://youtu.be/nst2Nb6iHrE > Leg Press 45º / Leg Press 45º Unilateral
+Voador com Elástico = https://youtu.be/qOUyWxNhPf8 > Voador
+Puxada Alta com Elástico = https://youtu.be/yyPYvSnt7O0 > Puxada Alta Pronada / Puxada Alta Supinada / Puxada Alta com Triângulo / Puxada Alta Unilateral Supinada
+Leg Horizontal com Elástico = https://youtu.be/4Og3L-GyZmw > Leg Horizontal
+Mesa Flexora com Elástico = https://youtu.be/UDKv3vQPbD0 > Mesa Flexora
+Cadeira Flexora com Elástico = https://youtu.be/MNCEEIRIgGQ > Cadeira Flexora
+Cadeira Extensora com Elástico = https://youtu.be/cOauJtNbi_Q > Cadeira Extensora
+`;
+
+// ════════════════════════════════════════════════════════════════════════
+//  LISTA DE REFERÊNCIA — os 154 exercícios do banco oficial (com vídeo).
 //  Copie os nomes DAQUI pra não errar. (Só pra consulta; não mexe em nada.)
 // ════════════════════════════════════════════════════════════════════════
 /*
@@ -212,6 +236,7 @@ OMBRO
   Elevação Lateral no Cross
   Elevação Lateral Parcial no Cross
   Elevação Lateral Sentado
+  Elevação Lateral Unilateral com Halter
   Face Pull
   Facepull com Corda no Cross
 
