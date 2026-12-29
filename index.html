@@ -4192,6 +4192,10 @@
   #dispBloq h2 { margin: 0; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.25; max-width: 300px; }
   #dispBloq .db-chip { display: inline-flex; align-items: center; gap: 7px; background: #1a1a1a; border: 1px solid #2c2c2c; color: #ddd; border-radius: 999px; padding: 8px 14px; font-size: 13px; max-width: 300px; }
   #dispBloq .db-chip svg { width: 15px; height: 15px; flex: none; color: #D4AF6A; }
+  #dispBloq .db-usar { appearance: none; border: 0; cursor: pointer; background: #D4AF6A; color: #1a1408; font: inherit; font-weight: 800; font-size: 16px; border-radius: 14px; padding: 15px 26px; margin-top: 6px; max-width: 100%; }
+  #dispBloq .db-usar:disabled { opacity: .6; }
+  #dispBloq .db-nota { color: #9a9a9a; font-size: 13px; line-height: 1.35; max-width: 280px; min-height: 18px; }
+  #dispBloq .db-usar ~ .db-zap { background: transparent; color: #8fdcab; font-size: 14px; font-weight: 700; padding: 8px 14px; margin-top: 0; }
   #dispBloq .db-zap { display: inline-flex; align-items: center; gap: 9px; background: #25D366; color: #08240f; font-weight: 800; font-size: 15px; border-radius: 14px; padding: 14px 22px; text-decoration: none; margin-top: 6px; }
   #dispBloq .db-zap svg { width: 19px; height: 19px; }
   html.disp-bloq body > *:not(#dispBloq) { display: none !important; }
@@ -7681,6 +7685,18 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   #setCoachPop .pir-bts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   #setCoachPop .pir-bt { flex: 1 1 auto; min-height: 34px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--gold); background: rgba(212,175,106,.16); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
   #setCoachPop .pir-bt.nao { background: transparent; font-weight: 600; }
+  /* v796: última válida até travar, e a repetição que não se anota */
+  body:not(.com-ult) .ult-on { display: none; }
+  .set-meta .meta-ult { display: block; color: var(--gold); font-weight: 800; font-size: 9.5px; line-height: 1.05; margin-top: 2px; }
+  .ept-ult { color: var(--gold); font-weight: 800; }
+  .rsv-x { flex: 1 1 100%; } .rsv-x > b { color: var(--gold); }
+  .sob-nao { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 10px; padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--gold); }
+  .sob-nao > b { flex: 1 1 100%; color: var(--gold); }
+  .sob-ex { display: inline-flex; flex-wrap: wrap; gap: 6px; min-width: 0; } .sob-ex i { font-style: normal; font-weight: 800; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--gold); }
+  .ult-des { display: grid; gap: 6px; margin: 6px 0 8px; font-size: 11.5px; }
+  .ult-des > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; } .ult-des > div > span:first-child { min-width: 5.2em; }
+  .ult-b { display: inline-flex; gap: 3px; align-items: center; } .ult-b i { width: 9px; height: 9px; border-radius: 50%; background: var(--c-val); }
+  .ult-b i.x { width: auto; height: auto; background: none; font-style: normal; font-weight: 800; font-size: 12px; line-height: 1; color: var(--gold); }
   .set-meta .meta-so { color: var(--gold); font-weight: 800; white-space: nowrap; }
   .sets-grid .set-row .set-in.set-reps.ph-so::placeholder { color: var(--gold); opacity: .85; font-weight: 700; }
   html[data-theme="light"] #setCoachPop { background: #fffaf0; color: hsl(42, 45%, 26%); }
@@ -8246,7 +8262,10 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
       </div>
       <div class="ser-it" data-s="aq"><b>Aquecimento</b>Peso leve, 10 repetições. É só pra esquentar a articulação que vai trabalhar. Não é pra cansar: sobra muito, e é pra sobrar.</div>
       <div class="ser-it" data-s="aj"><b>Preparação</b>Mais peso que no aquecimento e menos repetições: peso médio, 6 repetições. É pra sentir o peso e preparar o músculo pra válida. Para bem antes de cansar: sobra muito, e é pra sobrar. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida.</div>
-      <div class="ser-it" data-s="val"><b>Válida</b>É a série que constrói músculo. O peso do treino, as repetições da ficha, <span id="serValEsf">até a falha ou sobrando 1 repetição</span>. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única em que tu anota o "sobrou" e a única que conta no teu volume da semana.</div>
+      <div class="ser-it" data-s="val"><b>Válida</b>É a série que constrói músculo. O peso do treino, as repetições da ficha, <span id="serValEsf">até a última que tu completa, ou sobrando 1 repetição</span>. <b class="nao-anota">Tentou e não completou? Não anota essa.</b> No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única em que tu anota o "sobrou" e a única que conta no teu volume da semana.</div>
+      <div class="ser-it ult-on" data-s="ult"><b>Última válida: até travar</b>
+        <div class="ult-des" aria-hidden="true"><div><span>primeiras</span><span class="ult-b"><i></i><i></i><i></i><i></i><i></i></span><span>para na que completa</span></div><div><span>última</span><span class="ult-b"><i></i><i></i><i></i><i></i><i></i><i class="x">✕</i></span><span>tenta mais uma</span></div></div>
+        Travou nela? Não anota: é assim que tu descobre o teu 0. Aparece só onde é seguro: máquina, polia e exercício de um músculo só. Nos outros, para na última que tu completa.</div>
       <div class="ser-rit"><b>Como saber que chegou no fim</b><div class="ser-ritmo" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="dev"></i><i class="ult"></i></div><div class="ser-ritmo-lb" aria-hidden="true"><span>no teu ritmo</span><span class="dev">sai devagar</span><span class="ult">última</span></div><span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. Dali sai mais uma, no máximo. No agachamento livre e no supino com barra, para nela.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima. No teu protocolo tu para antes dela.</span></div>
       <div class="ser-qa"><b>Na preparação é pra pôr mais peso e fazer menos repetições?</b>Sim, de propósito. Mais peso pro músculo sentir o que vem, menos repetições pra não cansar. A força fica guardada pra válida.</div>
       <div class="ser-qa"><b>Preciso anotar o que sobrou no aquecimento e na preparação?</b>Não. Nelas sobrar é o esperado. O "sobrou" tu só anota na válida.</div>
@@ -8267,6 +8286,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <div class="evo-corpo" style="color:#ccc;font-size:13px;line-height:1.65;">
       <p style="margin:0 0 10px;">Quando tu termina uma série, pensa: <b style="color:var(--gold);">quantas repetições eu AINDA conseguiria fazer</b> com técnica boa? Esse número é o sobrou.</p>
       <p style="margin:0 0 10px;">Acabou no limite, não saía mais nenhuma: <b>sobrou 0</b>. Dava pra fazer mais umas 2: <b>sobrou 2</b>.</p>
+      <div class="sob-nao"><b>Tentou e não completou? Não anota essa.</b><span>Fez 9 e a 10ª não subiu:</span><span class="sob-ex"><i>9 reps</i><i>sobrou 0</i></span></div>
       <div id="sobrouAlvoBox" style="display:none;background:rgba(212,175,106,.08);border:1px solid rgba(212,175,106,.25);border-radius:10px;padding:10px 12px;margin:0 0 10px;">
         <div style="color:var(--gold);font-weight:700;font-size:12.5px;" id="sobrouAlvoLinha"></div>
         <div style="color:#8d8579;font-size:11.5px;margin-top:3px;line-height:1.5;" id="sobrouAlvoTexto"></div>
@@ -8784,7 +8804,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="ts-row"><span class="ts-pill t-aq">aquecimento</span><div class="tec-body"><b>Carga leve, 10 repetições.</b> Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div></div>
     <div class="ts-row"><span class="ts-pill t-aj">preparação</span><div class="tec-body"><b>Mais peso que no aquecimento e menos repetições.</b> Carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div></div>
     <div class="ts-row"><span class="ts-pill t-pap">PAP</span><div class="tec-body"><b>Uma repetição só, com carga acima da preparação.</b> É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div></div>
-    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
+    <div class="ts-row"><span class="ts-pill t-val">válida</span><div class="tec-body"><b>É a série que constrói músculo.</b> <span class="fim-on">Vai até a última repetição que tu completa, ou para com 1 sobrando.</span><span class="fim-off">Tu para antes do limite, com o que o teu protocolo pede sobrando.</span> Tentou e não completou? Não anota essa. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro.</div></div>
     <div class="ts-row"><span class="ts-pill t-bo">volta</span><div class="tec-body"><b>Série de volta.</b> Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div></div>
     <div class="tec-body ts-why"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b> Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida.</div>
     <div class="tec-body ts-why"><b>Panturrilha, abdômen e lombar</b> levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. <b>Prancha e isometria</b> vão direto, porque não é carga a calibrar.</div>
@@ -8920,15 +8940,15 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <span class="tec-name">Padrão de Margem</span>
       <span class="tec-chip">4x 8-12</span>
     </div>
-    <div class="tec-body"><b>1ª</b> = aquecimento. <b>2ª</b> = ajuste de carga. <b>3ª e 4ª</b> = <b class="gd">AS VALENDO</b>: falha entre 8 e 12.</div>
+    <div class="tec-body"><b>1ª</b> = aquecimento. <b>2ª</b> = ajuste de carga. <b>3ª e 4ª</b> = <b class="gd">AS VALENDO</b>: a última que tu completa cai entre 8 e 12.</div>
     <div class="tec-svg">
-      <svg viewBox="0 0 340 132" width="100%" role="img" aria-label="Quatro séries: aquece, ajusta e duas valendo até a falha">
+      <svg viewBox="0 0 340 132" width="100%" role="img" aria-label="Quatro séries: aquece, ajusta e duas valendo, até a última que tu completa">
         <line x1="20" y1="100" x2="320" y2="100" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
         <rect x="38" y="74" width="52" height="26" rx="5" fill="#5f5e5a"/>
         <rect x="112" y="58" width="52" height="42" rx="5" fill="#B68B3F"/>
         <rect x="186" y="30" width="52" height="70" rx="5" fill="#D4AF6A"/>
         <rect x="260" y="30" width="52" height="70" rx="5" fill="#E6CF9C"/>
-        <text x="249" y="20" fill="#D4AF6A" font-size="11" font-weight="600" text-anchor="middle">falha entre 8-12</text>
+        <text x="249" y="20" fill="#D4AF6A" font-size="11" font-weight="600" text-anchor="middle">última completa: 8-12</text>
         <text x="64" y="116" fill="#9a9389" font-size="10.5" text-anchor="middle">1ª aquece</text>
         <text x="138" y="116" fill="#9a9389" font-size="10.5" text-anchor="middle">2ª ajusta</text>
         <text x="212" y="116" fill="#9a9389" font-size="10.5" text-anchor="middle">3ª valendo</text>
@@ -9897,7 +9917,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <div class="gloss-it" data-g="aq"><b><span class="gl-cor t-aq">aquec.</span> Aquecimento</b>Carga leve, 10 repetições. Serve pra lubrificar a articulação que vai trabalhar, não pra cansar. É normal sobrar muito. Ela só aparece quando o exercício traz uma articulação que ainda não trabalhou no dia.</div>
       <div class="gloss-it" data-g="aj"><b><span class="gl-cor t-aj">prepar.</span> Preparação</b>Mais peso que no aquecimento e menos repetições: carga média, 6 repetições. É de propósito: serve pra preparar o músculo e o teu sistema nervoso pro peso da válida, sem cansar. Sobra muito, e é pra sobrar. Aparece quando o movimento muda de direção ou de ângulo, mesmo com a articulação já quente. No exercício pesado que abre o treino pode vir uma segunda, bem curta: 2 a 3 repetições com quase o peso da válida. Ela se chamava ajuste: é a mesma série.</div>
       <div class="gloss-it" data-g="pap"><b><span class="gl-cor t-pap">PAP</span> PAP</b>Uma repetição só, com carga acima da preparação. É um estímulo máximo pro sistema nervoso antes da série válida. Não é pra falhar. Só entra em quem já tem experiência, e só quando eu coloco.</div>
-      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. Vai até a falha ou fica a uma repetição dela. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
+      <div class="gloss-it" data-g="val"><b><span class="gl-cor t-val">válida</span> Válida</b>É a série que constrói músculo. <span class="fim-on">Vai até a última repetição que tu completa, ou para com 1 sobrando.</span><span class="fim-off">Tu para antes do limite, com o que o teu protocolo pede sobrando.</span> Tentou e não completou? Não anota essa. No agachamento livre e no supino com barra, para com 1 a 2 sobrando, nunca no 0. É a única onde tu anota o "sobrou", e a única que conta como volume na semana. <span class="fim-on">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: dali sai mais uma, no máximo.</span><span class="fim-off">A repetição que sai mais devagar, sem tu querer, costuma ser a penúltima: tu para antes dela.</span> <span class="corte-on">Sobrou 2 ou mais? Então essa não valeu: o app abre outra série pra tu fazer. Passou do topo da faixa de repetições? Também não valeu: o peso estava leve, era pra parar no topo.<span class="fim-on"> Repetiu as repetições da série de antes com o mesmo peso? A de antes tinha sobra e não valeu. Caiu só 1? Valeu, mas sobe o peso na próxima. Isso não vale pra quem parou no topo da faixa, nem na barra livre.</span></span><span class="corte-off">No teu protocolo o esforço-alvo é maior de propósito: toda série tua conta, e o app não abre série a mais.</span> Por tua conta, tu também pode abrir uma válida a mais: é o botão "+ válida extra" embaixo do teu registro. Exercício sem cor na grade é só de válidas.</div>
       <div class="gloss-it" data-g="bo"><b><span class="gl-cor t-bo">volta</span> Série de volta</b>Vem depois das válidas: tira uns 10% do peso e faz mais repetições, no mesmo esforço. Ela pega o músculo já cansado com um peso que ele ainda aguenta. Conta como válida: tu anota o "sobrou" nela também. Só aparece em alguns exercícios, quando eu coloco.</div>
       <div class="gloss-it" data-g="semaq"><b>Por que alguns exercícios não têm aquecimento nem preparação?</b>Porque a articulação e a direção do movimento já vieram prontas do exercício anterior. Barra fixa depois da puxada alta vai direto na válida: mesma direção, mesma articulação. Remada depois delas prepara de novo, porque a direção mudou. Repetir aquecimento numa articulação que já está quente é série perdida. Panturrilha, abdômen e lombar levam só preparação, porque os outros exercícios já usaram eles pra estabilizar. Prancha e isometria vão direto, porque não é carga a calibrar.</div>
       <div class="gloss-it" data-g="cadencia"><b>Cadência (Pos · Iso · Neg)</b>A velocidade de cada fase do movimento. Pos = subir. Iso = segurar parado. Neg = descer controlando. "Neg 3s" = descer em 3 segundos. O botão "ritmo" marca isso pra ti com som e bolinha.</div>
@@ -11534,6 +11554,7 @@ const I18N_EN = {
   'Última série: como foi?': 'Last set: how did it go?',
   'Na última série, quantas reps sobraram? (quantas ainda dava pra fazer)': 'On your last set, how many reps were left in the tank?',
   'Sobrou 3 ou mais: fácil': 'Easy, 3 or more left', 'Sobrou 2': '2 left',
+  'até travar': 'to a stall', 'última: até travar': 'last one: to a stall', 'travou? essa não anota': "stalled? don't log that one", 'Tentou e não completou? Não anota essa.': "Tried and didn't finish it? Don't log that one.", 'Fez 9 e a 10ª não subiu:': "Did 9 and the 10th didn't go up:", 'até a última que completa': 'to the last rep you finish', '🎯 Completou a faixa: isso é sobrou 0. A que travou não se anota.': "🎯 You closed the range: that's 0 left. Don't log the one that stalled.",   // v796
   'Sobrou 1': '1 left', 'Sobrou 0: no limite': 'Did them all, nothing left',
   'Travei antes de terminar': 'Too heavy, failed before finishing',
   '⚠️ Problema no aparelho?': '⚠️ Machine problem?', 'Máquina ruim': 'Bad machine',
@@ -13038,12 +13059,12 @@ function _seriesTxtSoma(ex) {
   return '';
 }
 // Prescrição em UMA linha (eram 4 caixinhas): séries, reps, intervalo, e embaixo a cadência.
-function _prescLinha(ex, isWarmup) {
+function _prescLinha(ex, isWarmup, di, ei) {
   try {
     const p = [];
     const _tp = _serieTipos(ex);
     const _rotP = _serieTemRotulo(ex);
-    if (_rotP) return _prescTabelaHtml(ex, _tp, isWarmup);   // v506: bloco "Prescrição" espelhando a grade
+    if (_rotP) return _prescTabelaHtml(ex, _tp, isWarmup, !isWarmup && di != null && _ultFalhaI(di, String(ei), ex, _tp) >= 0);   // v506: bloco "Prescrição" espelhando a grade
     {
       if (ex.series) { const _ns = String(ex.series).replace(/\s*[xX]\s*$/, ''); p.push(_seriesTxtSoma(ex) || (_dx(_ns) + (/^\s*0?1\s*$/.test(_ns) ? ' série' : ' séries'))); }   // v553: "1 série"
       if (ex.reps) p.push((/seg|min|\bs\b/i.test(String(ex.reps)) || !/\d\s*$/.test(String(ex.reps))) ? _dx(ex.reps) : (_dx(ex.reps) + ' reps'));   // "20 seg" nao vira "20 seg reps"; v555: só ganha "reps" o texto que TERMINA em número ("até a falha" e "10 / até a falha" ficam como estão)
@@ -13168,6 +13189,52 @@ function _limEx(ex) {
   } catch (_) {}
   return null;
 }
+// v796 (GH 29/12/2026, "2. a", pela Entregas): 0 no tanque é a última repetição que ele COMPLETA; a que falhou não se anota. Pra
+// achar o 0 dele, o aluno tenta a que não sobe só na ÚLTIMA válida, e só onde o peso não cai em cima: máquina, polia e isolador.
+// Fora: barra livre e guiada, halter em exercício composto, lombar, testa com barra, quem tem alvo que não começa em 0 (ou não tem
+// alvo escrito), "Deixa 2 a 3 no tanque" e técnica que já passa da falha. Na dúvida, não aparece.
+const _ULT_NAO = /smith|guiad|livre|along|mobilidade|descompress|prancha|superman|manguito|lombar|hiperext|nordico|terra|stiff|sumo|afundo|passada|avanco|step|bulgar|serrote|curvad|cavalinho|paralela|barra fixa|landmine|\bou\b.*(halter|barra|livre)/;
+const _ULT_APAR = /maquina|articulad|cross|polia|pulley|pulldown|cabo|puxada|cadeira|flexora|extensora|abdutora|adutora|voador|peck|\bleg\b|hack|pendulo|remada baixa|face ?pull|graviton/;
+const _ULT_ISOL = /rosca|elevacao (lateral|frontal)|crucifixo inver|panturrilha|gemeos|coice|triceps|extensao de (gluteo|punho)|flexao de punho|abducao|aducao|abdominal/;
+function _ultFalhaNome(nome) {
+  const n = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!n || _ULT_NAO.test(n) || (/agachamento/.test(n) && !/hack|pendulo/.test(n))) return false;
+  if (_ULT_APAR.test(n)) return true;
+  return !/testa|frances|pullover/.test(n) && _ULT_ISOL.test(n);
+}
+function _ultFalhaAluno() {
+  try {
+    const ea = (typeof STUDENT_ESFORCO_ALVO !== 'undefined' && STUDENT_ESFORCO_ALVO) ? STUDENT_ESFORCO_ALVO : null, r = ea ? _parseAlvoRange(ea.valor) : null;
+    return !!(r && r[0] === 0 && !/sem (tentar|falhar|ir at[eé] a falha|chegar na falha)|(nunca|n[aã]o|sem) (tent|falhe|v[aá]i? at[eé][^.]{0,12}falha)|\b2 a 3\b|exce[cç][aã]o|confort[aá]vel|mesmo que sobre|teu alvo n[oa]s? /i.test(String(ea.valor) + ' ' + String(ea.texto || '')));
+  } catch (_) { return false; }
+}
+// índice da linha "até travar" do exercício (a última série que vale), ou -1. n = quantas linhas a grade tem hoje
+function _ultFalhaI(di, ei, ex, tp, n) {
+  try {
+    if (!ex || !_ultFalhaAluno() || _exPorTempo(ex) || _limEx(ex) || !_serieTemRotulo(ex)) return -1;
+    if (/drop|rest.?pause|cluster|parcia|roubad|falh|mec[aâ]nic|queda de carga|tira (um|uns|\d)|\bdor(es)?\b|incomod|les[aã]o|h[eé]rnia|carga leve/i.test(String(ex.obs || '') + ' ' + String(ex.name || ''))) return -1;
+    let nome = ex.name; try { const a = _exAtivo(di, /^\d+$/.test(String(ei)) ? +ei : ei); if (a && a.sub && a.name) nome = a.name; } catch (_) {}
+    if (!_ultFalhaNome(nome)) return -1;
+    tp = tp || _serieTipos(ex);
+    for (let i = (n || tp.length) - 1; i >= 0; i--) if (_tipoVale((tp[i] && tp[i].tipo) || 'val')) return _faixaDaLinha(ex, i) ? i : -1;
+  } catch (_) {}
+  return -1;
+}
+function _alvoFalhaHi_(v) { const r = _parseAlvoRange(v); return r && r[0] === 0 ? r[1] : 0; }
+// v796: respondeu "Travei antes de terminar", mas a última válida já tinha fechado o mínimo da faixa: travou na repetição a mais.
+// Isso é sobrou 0, carga certa, e não peso alto demais. sets = as linhas daquele dia.
+function _travouNaExtra(ex, sets) {
+  try {
+    if (!ex || _exPorTempo(ex) || _limEx(ex) || !Array.isArray(sets)) return false;
+    const tp = _serieTipos(ex), b = _boIdx(ex);
+    for (let i = (b > 0 ? Math.min(b, sets.length) : sets.length) - 1; i >= 0; i--) {
+      const x = sets[i] || {}; if (!_tipoVale((tp[i] && tp[i].tipo) || 'val')) continue;
+      if (!String(x.reps || '').trim()) { if (String(x.kg || '').trim() || String(x.pl || '').trim()) return false; continue; }
+      const f = _faixaDaLinha(ex, i), q = _progNum(x.reps); return !!(f && q != null && q >= f.lo);
+    }
+  } catch (_) {}
+  return false;
+}
 function _limiteValida(ex, r) {
   try {
     const L = ex ? _limEx(ex) : null;
@@ -13272,7 +13339,7 @@ function _corteAtivo() {
 }
 // v518: a classe do body é "sem-corte". Na v517 era "corte-off", igual à classe dos spans, e a regra CSS que esconde os
 // spans escondia o body inteiro: tela branca pra todo aluno com Esforço-alvo 2 a 3, das 13:45 às 15:00 de 23/09.
-function _corteClasseBody_() { try { document.body.classList.remove("corte-off"); document.body.classList.toggle("sem-corte", !_corteAtivo()); const _al = (typeof STUDENT_ESFORCO_ALVO !== "undefined" && STUDENT_ESFORCO_ALVO) ? _parseAlvoRange(String(STUDENT_ESFORCO_ALVO.valor || "")) : null; document.body.classList.toggle("esf-limitado", !!(_al && _al[0] >= 1)); } catch (_) {} }
+function _corteClasseBody_() { try { document.body.classList.remove("corte-off"); document.body.classList.toggle("sem-corte", !_corteAtivo()); const _al = (typeof STUDENT_ESFORCO_ALVO !== "undefined" && STUDENT_ESFORCO_ALVO) ? _parseAlvoRange(String(STUDENT_ESFORCO_ALVO.valor || "")) : null; document.body.classList.toggle("esf-limitado", !!(_al && _al[0] >= 1)); document.body.classList.toggle("com-ult", _ultFalhaAluno()); } catch (_) {} }
 // v544: com o modo treino aberto, o aviso da série aparece DENTRO dele (antes ia pro card da lista, atrás da tela)
 function _sugEl(di, ei) {
   try { const fo = document.getElementById('focusOverlay'); if (fo && fo.classList.contains('show')) { const e = fo.querySelector('[id="sug-' + di + '-' + ei + '"]'); if (e) return e; } } catch (_) {}
@@ -13417,22 +13484,24 @@ function _serieFraseHtml(ex, tp) {
 // v506 (GH 22/09: "em cima é a parte de recomendação minha e a parte de baixo é pros alunos preencherem"): bloco
 // "Prescrição" com UMA LINHA POR TIPO, na mesma ordem e cor das linhas da grade: tipo · quantas · reps · carga ou esforço.
 // A grade embaixo se chama "Teu registro". Um espelha o outro; o aluno vê o que eu pedi e onde anota.
-function _prescTabelaHtml(ex, tp, isWarmup) {
+function _prescTabelaHtml(ex, tp, isWarmup, ultFalha) {
   try {
     let esf = '';
     try {
       const v = (typeof STUDENT_ESFORCO_ALVO !== 'undefined' && STUDENT_ESFORCO_ALVO) ? STUDENT_ESFORCO_ALVO.valor : '';
       const a = _alvoTopo();
       const L = _limEx(ex);   // v789: barra livre 1 a 2, limitação 2 a 3
-      esf = L ? ('sobrar ' + L.lo + ' a ' + L.hi) : ((v && _esforcoEhFalha(v)) ? 'até a falha' : ('sobrar ' + a.lo + (a.hi > a.lo ? ' a ' + a.hi : '')));
+      esf = L ? ('sobrar ' + L.lo + ' a ' + L.hi) : ((v && _esforcoEhFalha(v)) ? (_alvoFalhaHi_(v) > 0 ? 'sobrar 0 a ' + _alvoFalhaHi_(v) : 'até a última que completa') : ('sobrar ' + a.lo + (a.hi > a.lo ? ' a ' + a.hi : '')));
     } catch (_) { esf = ''; }
-    const rows = _serieGrupos(ex, tp).map(g => {   // v793
+    let _ug = -1; const _grs = _serieGrupos(ex, tp);   // v796: o último grupo que vale leva o "última: até travar"
+    try { if (ultFalha) _grs.forEach((g, i) => { if (_tipoVale(g.t)) _ug = i; }); } catch (_) {}
+    const rows = _grs.map((g, gi) => {   // v793
       const t = g.t;
       let reps = String(_repsSegmento(ex, g.seg) || '').trim();
       if (reps && /\d\s*$/.test(reps) && !/seg|min|\bs\b/i.test(reps)) reps += (reps === '1' ? ' rep' : ' reps');   // PAP: "1 rep"; v555: só ganha "reps" o texto que termina em número ("até a falha" fica como está)
       const extra = t === 'val' ? (_exPorTempo(ex) ? 'segurar firme' : esf) : (t === 'bo' ? '10% menos peso' : (g.curta ? 'pesada' : (SERIE_TIPO_CARGA[t] || '')));   // v619   // v531: prancha não tem "sobrar"
       return '<div class="ept-row"><span class="ept-t t-' + t + '" onclick="event.stopPropagation();openGlossario(\'' + t + '\')" title="' + SERIE_TIPO_NOME[t] + '">' + SERIE_TIPO_CURTO[t] + '</span>'
-        + '<span class="ept-n">' + g.n + (g.n === 1 ? ' série' : ' séries') + '</span><span class="ept-r">' + _dx(reps) + '</span><span class="ept-c">' + extra + '</span></div>';
+        + '<span class="ept-n">' + g.n + (g.n === 1 ? ' série' : ' séries') + '</span><span class="ept-r">' + _dx(reps) + '</span><span class="ept-c">' + extra + (gi === _ug ? (extra ? ' · ' : '') + '<b class="ept-ult">' + (g.n > 1 ? 'última: até travar' : 'até travar') + '</b>' : '') + '</span></div>';
     }).join('');
     const foot = [];
     if (ex.rest) foot.push('<span class="gl" onclick="event.stopPropagation();openGlossario(\'intervalo\')" aria-label="' + _dx(ex.rest) + ' de descanso"><i class="rest-ic" aria-hidden="true">⏱</i>' + _dx(ex.rest) + '</span>');   // v769
@@ -14081,10 +14150,10 @@ function _esforcoFrase(valor, modo) {
   const r = _parseAlvoRange(valor);
   const falha = _esforcoEhFalha(valor);   // v475
   if (modo === 'badge') {
-    return falha ? 'última série até a falha' : 'puxa a última série até quase travar';
+    return falha ? 'vai até a última que tu completa' : 'puxa a última série até quase travar';
   }
   return falha
-    ? 'Última série: vai até a FALHA. Repete até não conseguir mais nenhuma com técnica boa, seja o peso leve ou pesado.'
+    ? 'Última série: vai até a última repetição que tu completa com técnica boa, seja o peso leve ou pesado. A que não subir não se anota.'
     : 'Última série: vai com TUDO. As últimas repetições têm que ser bem difíceis, quase travando, parando quando a técnica começar a cair. É o esforço que conta, seja o peso leve ou pesado.';
 }
 let currentDay = 0;
@@ -14714,6 +14783,7 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
   const _sesL = _porTempo ? [] : _sugSessaoLinhas(di, eiS, sets);   // v729: carga da válida de cima, sem última vez
   const _curtaI = _rotulada ? _ajCurtaI(_exG, _tpG) : -1;   // v793
   const _rpG = _rpDe(di, eiS, sets, w);   // v794
+  const _ultI = (_rotulada && !_porTempo) ? _ultFalhaI(di, eiS, _exG, _tpG, sets.length) : -1;   // v796
   const rows = sets.map((s, si) => {
     const p = prev && prev[si];
     const prevTxt = _porTempo
@@ -14736,10 +14806,10 @@ function _setsGridHtml(di, ei, label, noAdd, semX) {
     // preparação a meta é uma ORDEM ("só 6") e o campo de repetições vazio mostra o 6, não as 12 da última vez (o número da
     // última vez ensinava a repetir a pirâmide). A última vez continua na coluna da direita.
     const _soN = (!_porTempo && _rotulada && (_tipo === 'aq' || _tipo === 'aj')) ? _faixaDaLinha(_exG, si) : null;
-    const _metaTxt = _porTempo ? (_phTempo || '') : (_soN ? (_phKg + '<br><b class="meta-so">só ' + _soN.hi + '</b>') : ((_rotulada && _tipo !== 'val') ? (_phKg + '<br>' + _phReps) : _phReps));   // v609: a prescrição desta linha, sempre à vista (a última carga vai no campo)
-    return `<div class="set-row ${feita ? 'feita' : ''} ${_rotulada ? 't-' + _tipo : ''} ${_nv ? 'nv' : ''} ${si >= _nPresc ? 'extra' : ''}" data-si="${si}" data-tipo="${_tipo}">
+    const _metaTxt = _porTempo ? (_phTempo || '') : (_soN ? (_phKg + '<br><b class="meta-so">só ' + _soN.hi + '</b>') : ((_rotulada && _tipo !== 'val') ? (_phKg + '<br>' + _phReps) : _phReps)) + (si === _ultI ? '<b class="meta-ult">até travar</b>' : '');   // v609: a prescrição desta linha, sempre à vista (a última carga vai no campo)
+    return `<div class="set-row ${feita ? 'feita' : ''} ${_rotulada ? 't-' + _tipo : ''} ${_nv ? 'nv' : ''} ${si >= _nPresc ? 'extra' : ''}${si === _ultI ? ' ult-falha' : ''}" data-si="${si}" data-tipo="${_tipo}">
         <button type="button" class="set-num ${_rotulada ? 't-' + _tipo : ''}" onclick="toggleSetFeita(${di},'${eiS}',${si})" title="${_rotulada ? 'Série de ' + SERIE_TIPO_NOME[_tipo] + '. ' : ''}Marcar série como feita" aria-label="Marcar série ${si + 1} como feita">${feita ? '✓' : (_nv ? 'não valeu' : (_rotulada ? _rot : si + 1))}</button>
-        <span class="set-meta"${_rotulada ? ` onclick="openSeriesExplica('${_tipo}')"` : ''}>${_metaTxt}</span>
+        <span class="set-meta"${_rotulada ? ` onclick="openSeriesExplica('${si === _ultI ? 'ult' : _tipo}')"` : ''}>${_metaTxt}</span>
         <input class="set-in set-kg${(_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) ? ' ph-sug' : ((_antKg || (_sesL[si] && _sesL[si].ph)) ? ' ph-ant' : '')}${_co && _co.kgBaixo ? ' kg-baixo' : ''}" type="number" aria-label="Peso, série ${si + 1}" inputmode="decimal" placeholder="${_h((_sugL[si] && _sugL[si].ph) || (_pl && _pl.ph) || '') || _antKg || _h((_sesL[si] && _sesL[si].ph) || '') || _phKg}" data-ph0="${_h((_pl && _pl.ph) || '') || _antKg || _phKg}" data-ant="${(!(_pl && _pl.ph) && _antKg) ? '1' : ''}" data-plan="${(_pl && _pl.ph) ? '1' : ''}" value="${_h(kgToDisplay(s.kg))}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-pl${(_sugL[si] && _sugL[si].phPl) || (_pl && _pl.phPl) ? ' ph-sug' : ((_antPl || (_sesL[si] && _sesL[si].phPl)) ? ' ph-ant' : '')}" type="number" aria-label="Placas, série ${si + 1}" inputmode="numeric" placeholder="${_h((_sugL[si] && _sugL[si].phPl) || (_pl && _pl.phPl) || '') || _antPl || _h((_sesL[si] && _sesL[si].phPl) || '') || 'pl'}" data-ph0="${_h((_pl && _pl.phPl) || '') || _antPl || 'pl'}" data-ant="${(_antPl && !(_pl && _pl.phPl)) ? '1' : ''}" data-plan="${(_pl && _pl.phPl) ? '1' : ''}" value="${_h(s.pl || '')}" oninput="onSetField(${di},'${eiS}')">
         <input class="set-in set-reps${_antReps && !_soN ? ' ph-ant' : ''}${_soN ? ' ph-so' : ''}" type="number" aria-label="Repetições, série ${si + 1}" inputmode="numeric" placeholder="${_soN ? _soN.hi : (_antReps || (_porTempo ? _tUnid : _phReps))}" title="${_porTempo ? 'Quantos ' + (_tUnid === 'min' ? 'minutos' : 'segundos') + ' tu segurou' : ''}" value="${_h(s.reps || '')}" oninput="onSetField(${di},'${eiS}')">
@@ -20533,7 +20603,8 @@ function _progUltReg(di, ei) {
       if (!linhas.length) continue;
       const base = _progBaseMelhor(ex, linhas) || _progBaseDoSets(linhas.map(x => x.s));
       if (!base) continue;
-      return { w, esf: loadEsf(di, _e, w), base, linhas, ex, todas };
+      let esf = loadEsf(di, _e, w); if (esf === 'falha_antes' && _travouNaExtra(ex, todas)) esf = 'falha_ult';   // v796
+      return { w, esf, base, linhas, ex, todas };
     }
   } catch (_) {}
   return null;
@@ -21130,8 +21201,14 @@ function _esfAplicaUi(di, key, val, sozinho) {
   });
 }
 function onEsforco(di, key, btn, val) {
+  let extra = false;   // v796
+  if (val === 'falha_antes') try {
+    const exW = WORKOUT[di] && WORKOUT[di].exercises && WORKOUT[di].exercises[parseInt(key)], eiX = (exW && exW.biset) ? String(key) + 'b' : String(key);
+    if (_travouNaExtra(_exObjAt(di, eiX), _readSetsFromDom(di, eiX) || loadSets(di, eiX, currentWeek))) { val = 'falha_ult'; extra = true; }
+  } catch (_) {}
   saveEsf(di, key, currentWeek, val, loadApf(di, key, currentWeek));
   _esfAplicaUi(di, key, val);
+  if (extra) document.querySelectorAll('.focus-esforco[data-di="' + di + '"][data-key="' + key + '"] .prog-now').forEach(e => { e.textContent = '🎯 Completou a faixa: isso é sobrou 0. A que travou não se anota.'; });
   // No card compacto: recolhe sozinho depois de responder
   const w = btn.closest('.esf-compact');
   if (w) setTimeout(() => { try { esfToggleWrap(w.getAttribute('data-di'), w.getAttribute('data-key'), false); } catch (_) { const b = w.querySelector('.esf-body'); if (b) { b.style.display = 'none'; w.classList.remove('open'); } } }, 450);   // v609: fecha a folha
@@ -21887,7 +21964,7 @@ function sobrouDica(inp) {
     try {
       const v = (typeof STUDENT_ESFORCO_ALVO !== 'undefined' && STUDENT_ESFORCO_ALVO) ? STUDENT_ESFORCO_ALVO.valor : '';
       const a = _alvoTopo();
-      alvo = (v && _esforcoEhFalha(v)) ? 'Teu alvo: até a falha, sobrar 0.' : ('Teu alvo: sobrar ' + (a.hi > a.lo ? a.lo + ' a ' + a.hi : a.lo) + '.');
+      alvo = (v && _esforcoEhFalha(v)) ? 'Teu alvo: até a última que tu completa, sobrar 0.' : ('Teu alvo: sobrar ' + (a.hi > a.lo ? a.lo + ' a ' + a.hi : a.lo) + '.');
     } catch (_) {}
     const d = document.createElement('div'); d.className = 'rs-dica';
     // v769: desenho (reps feitas cheias, as que ainda dava vazias) e o alvo; a frase vai pro leitor de tela
@@ -21901,8 +21978,8 @@ function sobrouDica(inp) {
     } catch (_) {}
     const _bol = '<span class="rsv-g">' + '<i class="f"></i>'.repeat(L && !L.livre ? 8 : 9) + '<i></i>'.repeat(L && !L.livre ? 2 : 1) + '</span>';
     d.innerHTML = _tipoVale(tipo)
-      ? '<span class="cv-sr"><b>Sobrou</b> = quantas reps tu ainda conseguia fazer quando parou. Parou no limite, nenhuma a mais: <b>0</b>. ' + alvo + '</span>'
-        + '<span class="rsv" aria-hidden="true">' + _bol + '<span><b>sobrou ' + (L && !L.livre ? 2 : 1) + '</b></span>' + '<span class="rsv-alvo">' + (L ? '🛡' : '🎯') + ' <b>' + alvoN + '</b></span>' + (pesada ? '<span class="rsv-p">≤' + REPS_PESADA + ' reps · <b>2</b></span>' : '') + '</span>'
+      ? '<span class="cv-sr"><b>Sobrou</b> = quantas reps tu ainda conseguia fazer quando parou. Parou no limite, nenhuma a mais: <b>0</b>. Tentou e não completou? Não anota essa. ' + alvo + '</span>'
+        + '<span class="rsv" aria-hidden="true">' + _bol + '<span><b>sobrou ' + (L && !L.livre ? 2 : 1) + '</b></span>' + '<span class="rsv-alvo">' + (L ? '🛡' : '🎯') + ' <b>' + alvoN + '</b></span>' + (pesada ? '<span class="rsv-p">≤' + REPS_PESADA + ' reps · <b>2</b></span>' : '') + (row.classList.contains('ult-falha') ? '<span class="rsv-x"><b>✕</b> <span>travou? essa não anota</span></span>' : '') + '</span>'
       : '<span class="cv-sr">Série de ' + ((typeof SERIE_TIPO_NOME !== 'undefined' && SERIE_TIPO_NOME[tipo]) || tipo) + ': sobrar é o esperado, não precisa anotar.</span><span class="rsv" aria-hidden="true"><span>não precisa anotar</span></span>';
     row.insertAdjacentElement('afterend', d);
   } catch (_) {}
@@ -21918,7 +21995,7 @@ function openSobrouInfo() {
     const falha = !!(alvo && _esforcoEhFalha(alvo.valor));   // v475
     if (alvo && (r || falha)) {
       linha.textContent = falha
-        ? '🎯 Teu alvo atual: última série até a falha'
+        ? '🎯 Teu alvo atual: ' + (_alvoFalhaHi_(alvo.valor) > 0 ? 'sobrar 0 a ' + _alvoFalhaHi_(alvo.valor) + ' por série' : 'até a última que tu completa, sobrar 0')
         : ('🎯 Teu alvo atual: sobrar no máximo ' + (r[0] === r[1] ? r[0] : r[0] + ' a ' + r[1]) + ' por série');
       if (_temBarraLivre_()) linha.textContent += ' · barra livre: sobrar 1 a 2';   // v789
       texto.textContent = alvo.texto || '';
@@ -22535,6 +22612,7 @@ async function loadFromSheets(injectedText) {
         const falhaA = _esforcoEhFalha(STUDENT_ESFORCO_ALVO.valor);   // v475: "sem falha" nao e falha
         const contA = _esforcoContido(STUDENT_ESFORCO_ALVO);   // v618
         let tA = contA ? 'última série firme, sem ir até a falha' : _esforcoFrase(STUDENT_ESFORCO_ALVO.valor, 'badge');
+        if (falhaA && rA) tA += ' · sobrar ' + (rA[1] > 0 ? '0-' + rA[1] : '0');   // v796
         if (!falhaA && rA) tA += (contA ? ' · sobrar ' : ' · sobrar no máx ') + (rA[0] === rA[1] ? rA[0] : rA[0] + '-' + rA[1]);
         if (_temBarraLivre_()) tA += ' · barra livre: sobrar 1 a 2';   // v789
         eaV.textContent = tA;
@@ -23067,7 +23145,7 @@ function _renderExercisesMiolo_() {
               ${_nomeBlocoHtml(di, ei, act, exDone, isWarmup, hasVid)}
               ${!isWarmup ? _muscTag(act.name) : ''}
               ${!isWarmup ? _exResumoHtml_(di, ei, ex, exDone) : ''}
-              <div class="ex-presc">${_prescLinha(ex, isWarmup)}</div>
+              <div class="ex-presc">${_prescLinha(ex, isWarmup, di, ei)}</div>
               ${ex.obs ? `<div class="exercise-obs">${_glossWrap(_dx(ex.obs))}</div>` : ''}
               ${!isWarmup && !exDone ? _subPillHtml(di, ei, act, subAlts) : ''}
               ${!isWarmup ? _vidPillHtml(di, ei, act.name) : ''}
@@ -34100,11 +34178,11 @@ var _renovOrigem = 'menu';
 function openSeriesExplica(key) {
   try {
     const m = document.getElementById('seriesModal'); if (!m) return;
-    let esf = 'até a falha ou sobrando 1 repetição';
+    let esf = 'até a última que tu completa, ou sobrando 1 repetição';
     try {
       const v = (typeof STUDENT_ESFORCO_ALVO !== 'undefined' && STUDENT_ESFORCO_ALVO) ? STUDENT_ESFORCO_ALVO.valor : '';
       const a = _alvoTopo();
-      esf = ((v && _esforcoEhFalha(v)) || !(a.hi > 0)) ? 'até a falha' : ('sobrando ' + a.lo + (a.hi > a.lo ? ' a ' + a.hi : '') + (a.hi === 1 ? ' repetição' : ' repetições'));
+      esf = ((v && _esforcoEhFalha(v)) || !(a.hi > 0)) ? ('até a última que tu completa' + (_alvoFalhaHi_(v) > 0 ? ', ou sobrando ' + _alvoFalhaHi_(v) + ' repetição' : '')) : ('sobrando ' + a.lo + (a.hi > a.lo ? ' a ' + a.hi : '') + (a.hi === 1 ? ' repetição' : ' repetições'));
     } catch (_) {}
     const e = document.getElementById('serValEsf'); if (e) e.textContent = esf;
     m.querySelectorAll('.ser-on').forEach(x => x.classList.remove('ser-on'));
@@ -35867,26 +35945,47 @@ function _dispTela_(b) {
   if (!el) { el = document.createElement('div'); el.id = 'dispBloq'; el.setAttribute('role', 'alertdialog'); document.body.appendChild(el); }
   const zap = 'https://wa.me/555520131470?text=' + encodeURIComponent(en ? 'Hi! I need to use the app on another device.' : 'Oi! Preciso liberar o app em outro aparelho.');
   el.innerHTML = '<div class="db-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
-    '<h2>' + (en ? 'This app only opens on your registered device' : 'O app abre só no teu aparelho cadastrado') + '</h2>' +
+    '<h2>' + (b.p ? (en ? 'Your app is open on another device' : 'Teu app está aberto em outro aparelho')
+      : b.m === 'muitas_trocas' ? (en ? 'Too many device changes this month' : 'Muitas trocas de aparelho neste mês')
+      : (en ? 'This app only opens on your registered device' : 'O app abre só no teu aparelho cadastrado')) + '</h2>' +
     (b.a ? '<div class="db-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg><span>' + _h(b.a) + '</span></div>' : '') +
+    (b.p ? '<button type="button" class="db-usar" onclick="_dispUsar_()">' + (en ? 'Use on this device' : 'Usar neste aparelho') + '</button><div class="db-nota" id="dispNota" role="status">' + (en ? 'The other one is disconnected.' : 'O outro é desconectado.') + '</div>' : '') +
     '<a class="db-zap" href="' + zap + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' + (en ? 'Talk to support' : 'Falar com o suporte') + '</a>';
   document.documentElement.classList.add('disp-bloq');
 }
-async function _dispConfere_(forca) {
+// v796 (GH 29/12: "no momento q loga em um novo aparelho desconecta os outros"): um aparelho por vez, o último ganha. Vira o
+// dono quem toca em "Usar neste aparelho" ou entra com e-mail e senha no app da loja (gh_disp_assume, posto no login).
+// O servidor é quem troca, conta (teto por mês) e barra o anterior; aqui nada do aluno é apagado em nenhum dos dois.
+async function _dispUsar_() {
+  const bt = document.querySelector('#dispBloq .db-usar'), en = (typeof _lang === 'function' && _lang() === 'en');
+  if (!bt || bt.disabled) return;
+  const rot = bt.textContent; bt.disabled = true; bt.textContent = en ? 'One moment…' : 'Um instante…';
+  for (let i = 0; i < 40 && window._ghDispIndo; i++) await new Promise(r => setTimeout(r, 250));   // conferência da abertura ainda no ar
+  await _dispConfere_(true, true);
+  if (bt.isConnected) {   // não trocou: continua na tela (sem rede ou servidor fora)
+    bt.disabled = false; bt.textContent = rot;
+    const n = document.getElementById('dispNota'); if (n) n.textContent = en ? 'It did not work. Check your internet and try again.' : 'Não deu certo. Confere a internet e tenta de novo.';
+  }
+}
+async function _dispConfere_(forca, assumir) {
   if (_dispFora_() || window._ghDispIndo) return;
+  let login = false; try { login = localStorage.getItem('gh_disp_assume') === '1'; } catch (_) {}
+  if (login) { forca = true; assumir = true; }
   const kB = 'gh_disp_bloq_' + SHEET_ID, kO = 'gh_disp_ok_' + SHEET_ID;
   let tok = ''; try { tok = localStorage.getItem('gh_trainer_token') || ''; } catch (_) {}
   let barrado = false;
-  try { const b = localStorage.getItem(kB); if (b && !tok) { barrado = true; _dispTela_(JSON.parse(b)); } } catch (_) {}
-  // liberado há menos de 6 horas: não pergunta de novo (barrado pergunta toda vez, pra soltar assim que o suporte liberar)
-  try { if (!barrado && !forca && Date.now() - (+localStorage.getItem(kO) || 0) < 6 * 3600e3) return; } catch (_) {}
+  try { const b = localStorage.getItem(kB); if (b && !tok) { barrado = true; if (!(assumir && document.getElementById('dispBloq'))) _dispTela_(JSON.parse(b)); } } catch (_) {}
+  // liberado há menos de 15 minutos: não pergunta de novo (barrado pergunta toda vez). Era 6 horas: o aparelho anterior tem que sair logo
+  try { if (!barrado && !forca && Date.now() - (+localStorage.getItem(kO) || 0) < 15 * 60e3) return; } catch (_) {}
   window._ghDispIndo = true;
   try {
     const d = await _dispDados_(); d.type = 'dispositivo'; d.sheetId = SHEET_ID; d.id = await _dispId_(); if (tok) d.token = tok;
     if (!d.id) return;
+    if (assumir === true) d.assumir = true;
     const resp = await fetch(LOG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(d) });
     const j = await resp.json();
-    if (j && j.bloqueado === true) { const b = { m: String(j.motivo || ''), a: String(j.aparelho || '').slice(0, 80) }; try { localStorage.setItem(kB, JSON.stringify(b)); localStorage.removeItem(kO); } catch (_) {} _dispTela_(b); }
+    if (login && j && (j.ok === true || j.bloqueado === true)) { try { localStorage.removeItem('gh_disp_assume'); } catch (_) {} }
+    if (j && j.bloqueado === true) { const b = { m: String(j.motivo || ''), a: String(j.aparelho || '').slice(0, 80), p: j.pode === true ? 1 : 0 }; try { localStorage.setItem(kB, JSON.stringify(b)); localStorage.removeItem(kO); } catch (_) {} _dispTela_(b); }
     else if (j && j.ok === true) { try { localStorage.removeItem(kB); localStorage.setItem(kO, String(Date.now())); } catch (_) {} _dispTela_(null); }
   } catch (_) {} finally { window._ghDispIndo = false; }
 }
@@ -35919,12 +36018,13 @@ function _dispEquipePinta_(j) {
   if (!c) return;
   if (!j || j.ok !== true) { c.textContent = (j && j.error === 'unauthorized') ? 'Senha do painel recusada. Entra de novo no painel.' : 'Não consegui ler agora. Tenta de novo.'; bt.style.display = 'none'; av.style.display = 'none'; return; }
   const lin = (a, b) => '<div class="de-lin"><span>' + a + '</span><span>' + b + '</span></div>';
-  const mot = { outro_aparelho: 'outro aparelho', limite: 'limite de navegadores', trocado: 'aparelho antigo' };
+  const mot = { outro_aparelho: 'outro aparelho', limite: 'limite de navegadores', trocado: 'aparelho antigo', muitas_trocas: 'muitas trocas no mês' };
   let h = lin('Trava', j.livre ? '🔓 livre nesta planilha' : (j.modo === 'trava' ? '🔒 ligada' : (j.modo === 'observa' ? '👁 só observando' : 'desligada')));
   h += lin('Aparelho', j.aparelho ? _h(j.aparelho) + (j.definido ? '' : ' (provável)') : 'ainda não abriu');
   if (j.definido && j.desde) h += lin('Desde', _dispEqData_(j.desde));
   if (j.definido) h += lin('Navegadores nele', j.contextos + ' de ' + j.teto);
   if (j.trocas) h += lin('Trocas feitas', j.trocas + (j.trocaEm ? ' (última ' + _dispEqData_(j.trocaEm) + ')' : ''));
+  if (j.trocasMes) h += lin('Trocas dele em 30 dias', j.trocasMes + ' de ' + j.trocasTeto);
   (j.outros || []).forEach(o => { h += lin('Também abriu de', _h(o.nome || '?') + ' · ' + o.dias + (o.dias === 1 ? ' dia' : ' dias')); });
   (j.barrados || []).forEach(b => { h += lin('Barrado ' + _dispEqData_(b.q), _h(b.nome || '?') + ' · ' + (mot[b.motivo] || _h(b.motivo))); });
   if (j.trocou) h += '<div style="margin-top:12px;color:#7ddc9a;font-size:13px;font-weight:700;">✓ Troca liberada. O próximo aparelho que abrir fica cadastrado.</div>';
@@ -36273,7 +36373,7 @@ async function contaPedeCodigo(motivo, reenvio) {
   contaTela(motivo === 'criar' ? 'criar_codigo' : 'senha_codigo');
 }
 function _clEntrou(r, email) {
-  if (r.sessao) { try { localStorage.setItem('gh_conta', JSON.stringify({ email: email, sessao: r.sessao })); } catch (_) {} }
+  if (r.sessao) { try { localStorage.setItem('gh_conta', JSON.stringify({ email: email, sessao: r.sessao })); if (r.sheet) localStorage.setItem('gh_disp_assume', '1'); } catch (_) {} }   // v796: entrou com senha = este vira o aparelho dele
   if (r.sheet) { contaAbreProtocolo(r.sheet, r.tab); return; }
   _cl.resp = r; contaTela('espera');
 }
@@ -36476,7 +36576,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v795';
+var APP_SHELL_V = 'metodo-gh-v796';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
