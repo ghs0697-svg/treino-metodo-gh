@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cinzel:wght@600;700&display=swap">
 <style>
+  button, input, select, textarea { font-family: inherit; }   /* v798 */
   :root {
     --font-display: 'Cinzel', 'Times New Roman', serif;
     /* Dourado Método GH com tratamento premium (degradê + glow) */
@@ -7619,7 +7620,13 @@ html[data-theme="light"] [style*="color:#e0a05c"] { color: hsl(31, 40%, 36%) !im
   .sgv > span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; border: 1px solid rgba(212,175,106,.4); }
   .sgv .sgv-x { color: #d9534f; border-color: rgba(217,83,79,.45); font-weight: 800; }
   .sgv .sgv-c b { color: var(--gold); font-weight: 900; font-size: 14px; }
-  .sgv + .und, .sgv ~ .und { margin-top: 6px; }
+  .sgv .sgv-x i { font-style: normal; font-weight: 600; opacity: .85; }
+  .sgv .sgv-ok { color: #3fa35b; border-color: rgba(63,163,91,.5); font-weight: 800; }
+  .sgv-bts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+  .set-sug .sgv-lim { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(212,175,106,.16); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  .set-sug .sgv-bts .und, .set-sug .sgv .und { padding: 8px 2px; }
+  /* v798 (GH 31/12/2026, "2. a"): a sugestão dourada some quando o aluno toca no campo, pra não parecer valor travado */
+  html .sets-grid .set-row .set-in.ph-sug:focus::placeholder, html .sets-grid .set-row .set-in.set-reps.ph-so:focus::placeholder { opacity: 0; }
   /* v769: dica de carga em chip */
   .prog-chip.pv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 11px; }
   .prog-chip.pv .pv-a { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
@@ -8010,6 +8017,108 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
   @media (max-width: 379px) { body:not(.modo-simples) .ex-actions .ex-action-lbl { font-size: 10.5px; } }
   @media (max-width: 345px) { body:not(.modo-simples) .ex-actions { gap: 4px; } body:not(.modo-simples) .ex-actions .ex-action-lbl { font-size: 10px; }
     .sp2 .sub-opt { gap: 10px; } .sp2-th { width: 46px; height: 46px; } .sp2 .sub-opt-go { padding: 9px 11px; font-size: 12.5px; } html .acad-maq-bs .acad-mq { white-space: normal; } }
+
+  /* ══ v798 (GH 31/12/2026, "ajeitada geral... mais fluido e encaixado, quanto menos texto melhor") ══ */
+  .mo-r { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* fica pro leitor de tela */
+  /* mesma margem de 14 px em todo cartão das abas */
+  .day-content { padding: 0 14px; }
+  html .cardio-week { margin-left: 14px; margin-right: 14px; }
+  .diet-day-progress { margin-left: 14px; margin-right: 14px; }
+  /* 5 dias ou mais: abas mais justas, pra caberem sem cortar a última */
+  .day-tabs:has(.day-tab:nth-child(5)) { gap: 6px; }
+  .day-tabs:has(.day-tab:nth-child(5)) .day-tab { padding-left: 11px; padding-right: 11px; }
+  /* cartão do dia: "Dia 1 de 5 · Semana 3" já está nas abas e no seletor logo em cima */
+  .day-hero .dh-sub { display: none; }
+  .day-hero .mm-hint { margin-top: 3px; }
+  .day-hero .mm-semana { padding: 7px 0; margin-top: 4px; }
+  html .day-hero .dh-chip { min-height: 32px; }
+  html .day-hero #tlemChip { min-width: 32px; justify-content: center; }
+  @media (max-width: 379px) { html .day-hero #tlemChip { min-width: 28px; } }   /* 360: com 32 os botões caíam pra linha de baixo */
+  .di-add-btn { min-height: 24px; }
+  .const-dots { margin: 10px 0 12px; }
+  .const-dots .cd-lbl { font-size: 10.5px; }
+  /* cabeçalho da grade: cada título na coluna da caixa dele, sem encostar no vizinho */
+  .sets-grid .set-head > span { min-width: 0; }
+  .sets-grid.rotulada .set-head > .sh-meta, body:not(.modo-simples) .sets-grid.rotulada .set-row > .set-meta { flex-shrink: 0; }
+  @media (max-width: 339px) { body:not(.modo-simples) .sets-grid.rotulada.tem-pl > .set-row, body:not(.modo-simples) .sets-grid.rotulada.tem-pl > .set-head { gap: 3px; } }   /* 320: o descanso entrava embaixo do × da série extra */
+  /* Intuitivo em tela estreita: "Descanso" passava da borda do cartão */
+  body.modo-simples .set-head > span.sh-ds::after { content: 'Des-\A canso'; }
+  body.modo-simples .ex-vid-pill:not(.feito):not(.fora) .n { display: none; }
+  /* tema claro: caixa de anexar foto saía preta e a aba ativa das fotos sem preenchimento */
+  html[data-theme="light"] #ajusteFotosRow > * { background: var(--glass) !important; }
+  html[data-theme="light"] .fotos-tab.active { background: var(--gold-bg, var(--gold)); color: var(--gold-ink); }
+  /* letra grande: nada passa da borda do cartão */
+  :is(.mais-grid, .hj-par) > * { min-width: 0; }
+  .mais-grid .mais-opt > span:not(.ic) { min-width: 0; overflow-wrap: anywhere; }
+  .hj-dia-card, .hj-leg, .hj-leg > button, .hj-leg > button > span { min-width: 0; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-aneis { flex: 0 0 104px; width: 104px; height: 104px; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-dia-card { gap: 12px; }
+  #weekResetModal .timer-btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
+  .guia-tile { min-width: 0; }
+  .pacer-wave { width: min(340px, calc(88vw / var(--fz, 1))); }
+  body.fonte-gggg :is(.guias-grid, .mais-grid.mini, .hj-par) { grid-template-columns: 1fr; }
+  body.fonte-gggg .guia-tile { min-height: 0; }
+  body.fonte-gggg .pg-stats { grid-template-columns: 1fr 1fr; }
+  body.fonte-gggg .pg-stats > * { min-width: 0; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-ac-h { flex-wrap: wrap; row-gap: 8px; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-ac-t { flex-basis: 90px; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-ac-t small { white-space: normal; }
+  :is(body.fonte-ggg, body.fonte-gggg) .hj-ac-h .te-btn.hj-ac-b { order: 2; flex: 1 1 100%; }
+  :is(body.fonte-ggg, body.fonte-gggg) .loja-aviso-title { white-space: normal !important; }
+  :is(body.fonte-ggg, body.fonte-gggg) .mt-aneis { grid-template-columns: 1fr 1fr; }
+  body.fonte-gggg #weekResetModal .timer-btn { font-size: 12px; }
+  body.fonte-ggg .focus-main-btn { padding-left: 4px; padding-right: 4px; font-size: 13px; }
+  body.fonte-gggg .focus-main-btn { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  :is(body.fonte-ggg, body.fonte-gggg) .focus-main-btn.rest svg { display: none; }
+  .exa-vazio > .te-btn { display: block; margin: 12px auto 0; }
+  /* contorno azul do navegador no campo em foco vira o dourado do app */
+  #ajusteModal :is(textarea, select):focus, #chatInput:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .set-head > span:not(.sh-tipo) { letter-spacing: 0; font-size: 8.5px; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .set-head > span.sh-pl { font-size: 0; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .set-head > span.sh-pl::after { content: 'PL'; font-size: 8.5px; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .set-head > span.sh-rs { font-size: 8px; letter-spacing: -.1px; }
+  body:not(.modo-simples):not(.fonte-gg):not(.fonte-ggg):not(.fonte-gggg) .sets-grid.rotulada .set-head > span.sh-prev { font-size: 8px; line-height: 1.1; }
+  /* botões soltos da grade alinhados com a borda da tabela */
+  html .set-repete { margin-left: 0; min-height: 32px; padding: 5px 13px; }
+  html .exercise-card .sets-grid .set-add { padding-left: 2px; min-height: 36px; }
+  /* resumo do exercício recolhido: "47 kg × 9" e "6 a 10 reps" não quebram no meio */
+  .ex-resumo .er-p { display: inline-block; max-width: 100%; }
+  /* "Última série: como foi?" e Spot com a mesma cara do resto do cartão */
+  .exercise-card .esf-compact .esf-summary { min-height: 44px; }
+  .esf-compact:not(.esf-folha) .esf-chev { font-size: 0; width: 8px; height: 8px; border-right: 2px solid var(--fg-3); border-bottom: 2px solid var(--fg-3); transform: rotate(45deg); margin: -4px 4px 0 8px; }
+  .spot-cb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--glass-line); background: var(--s75-vazio); display: inline-grid; place-content: center; }
+  .spot-cb:checked { background: var(--gold-fill); border-color: transparent; }
+  .spot-cb:checked::after { content: ''; width: 5px; height: 10px; border: solid var(--gold-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  .exercise-card .spot-row { min-height: 44px; }
+  /* guias: ícone na mesma linha do texto */
+  .guia-tile .gt-ic { margin: 0; }
+  /* dieta: nome da refeição numa linha só na maioria dos casos */
+  .diet-meal-header .dm-nome { text-wrap: balance; }
+  /* anéis da semana: colunas iguais, com ou sem a etiqueta do cardio */
+  .mt-aneis { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); }
+  .mt-anel { min-width: 0; }
+  .mt-anel .mt-def { margin: 4px -12px 0; white-space: nowrap; }
+  /* aba Mais: nome à esquerda, valor à direita */
+  .mais-opt .mo-t { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+  .mais-opt .mo-v { flex: none; font-size: 12px; font-weight: 700; color: var(--gold); background: var(--gold-soft); border-radius: 999px; padding: 4px 10px; }
+  .mais-opt .mo-v::first-letter { text-transform: uppercase; }
+  .mais-opt #unitToggleLabelMais .mo-v::first-letter { text-transform: none; }
+  .mais-opt .mo-2 { display: flex; flex-direction: column; gap: 2px; }
+  .mais-opt .mo-2 #maisPlanoTxt { font-size: 12.5px; }
+  /* janelas de explicação: ar entre o título e o texto */
+  html .evo-box > h4 { margin-bottom: 10px; }
+  .evo-box.evo-rola > .evo-corpo { padding-right: 0; margin-right: 0; }
+  /* folhas de baixo: texto, lista e botões na mesma margem */
+  .rs-menu-sheet { padding: 16px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .rs-menu-sheet .acad-tit { padding: 0; font-size: 16px; font-weight: 800; color: var(--fg); }
+  .acad-sheet .acad-sub, .rs-menu-sheet .rs-txt { padding: 0 0 4px; font-size: 13px; line-height: 1.45; color: var(--fg-2); }
+  .rs-menu-sheet .rs-txt b { color: var(--fg); }
+  .acad-form { padding: 4px 0; }
+  .an-l { display: block; margin-bottom: 6px; }
+  /* cadência e vácuo: 4 botões em 2 por 2, não 3 e 1 */
+  #pacerOverlay .timer-actions { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 340px); margin-left: auto; margin-right: auto; }
+  #pacerOverlay .timer-btn { padding-left: 8px; padding-right: 8px; }
+  #shoppingListModal .te-btn { margin-right: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 </style>
 <div id="painelGate" style="display:none;position:fixed;inset:0;z-index:99999;background:#0D0D0D;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center;">
   <div style="font-family:'Cinzel',serif;font-size:34px;letter-spacing:6px;color:var(--gold);font-weight:700;">MÉTODO<svg class="gh-mono" role="img" aria-label="GH"><use href="#ghMono"/></svg></div>
@@ -8233,8 +8342,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
     <div class="evo-corpo" style="color:#ccc;font-size:13px;line-height:1.65;">
       <p style="margin:0 0 10px;">Tem máquina que não mostra o peso em quilo: a pilha é numerada, e tu escolhe onde enfiar o pino. Nesse caso anota <b style="color:var(--gold);">o número da placa</b> (ou do furo) que tu usou.</p>
       <p style="margin:0 0 10px;">Se o aparelho, a barra ou o halter mostram o peso, ignora a placa e preenche só o <b>kg</b>. <b>Preencher um dos dois já basta</b>, nunca os dois.</p>
-      <p style="margin:0 0 10px;">Pra que serve: é assim que tu compara com a semana passada e é daí que o GH enxerga tua progressão pra calibrar o próximo protocolo. Ficar sem marcar é o que atrapalha.</p>
-      <p style="margin:0;"><b style="color:var(--gold);">Halter e barra: de cada lado ou o total?</b> Do jeito que tu preferir, mas sempre o mesmo critério. Eu anoto de cada lado: assim não preciso ficar calculando quanto colocar nos outros treinos.</p>
+      <p style="margin:0;"><b style="color:var(--gold);">Halter e barra: de cada lado ou o total?</b> Do jeito que tu preferir, mas sempre o mesmo critério. Eu anoto de cada lado.</p>
     </div>
     <button type="button" class="evo-close" onclick="placaInfoClose()">Entendi 💪</button>
   </div>
@@ -8291,7 +8399,7 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
         <div style="color:var(--gold);font-weight:700;font-size:12.5px;" id="sobrouAlvoLinha"></div>
         <div style="color:#8d8579;font-size:11.5px;margin-top:3px;line-height:1.5;" id="sobrouAlvoTexto"></div>
       </div>
-      <p style="margin:0;">Pra que serve: o peso na barra varia de dia pra dia, mas o esforço não mente. Anotando o sobrou, o GH enxerga se tu treina perto ou longe do teu limite e usa isso pra calibrar teu próximo protocolo.</p>
+      <p style="margin:0;">É por ele que eu vejo se tu treina perto do teu limite.</p>
       <p style="margin:10px 0 0;">O sobrou da última série e a pergunta <b>"Última série: como foi?"</b> são a mesma coisa: preenche um, o outro se responde sozinho.</p>
     </div>
     <button type="button" class="evo-close" onclick="sobrouInfoClose()">Entendi 💪</button>
@@ -9785,14 +9893,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     </div>
     <div id="indicacaoAviso" style="display:none;color:#4CAF50;font-size:11.5px;text-align:center;margin-top:8px;font-weight:700;"></div>
 
-    <!-- v787 (GH 26/12: "4b"): a tela nao cita preco de plano nem conta feita em cima dele (parcela, valor do dia). So pontos, Pix e dias. -->
-    <div class="ind-copy" id="indicCopy">
-      <div class="ind-copy-t">A conta é simples</div>
-      <p>Cada amigo que fecha a consultoria pela tua indicação te dá de 60 a 140 pontos, e 1 ponto vale R$ 1 no Pix ou 1 dia a mais na tua consultoria.</p>
-      <p>Em Pix, <b>60 pontos são R$ 60</b>; 140 são R$ 140.</p>
-      <p>Em dias, <b>60 pontos são 2 meses a mais de consultoria</b>; 140 são quase 5 meses.</p>
-    </div>
-
+    <!-- v798: a conta dos pontos aparece uma vez no texto e uma na tabela (eram três). v787 (GH 26/12: "4b"): a tela nao cita preco de plano nem conta feita em cima dele (parcela, valor do dia). So pontos, Pix e dias. -->
     <div class="ind-painel" id="indicPainel" style="display:none;"></div>
 
     <div style="overflow-x:auto;margin:14px 0 10px;">
@@ -9927,7 +10028,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <div class="gloss-it" data-g="contracao"><b>Máxima contração</b>No ponto final do movimento, aperta o músculo com força total por um instante, como se estivesse posando pra foto. Não é só chegar lá: é contrair.</div>
       <div class="gloss-it" data-g="amplitude"><b>Amplitude máxima</b>Usar o percurso inteiro do movimento: alonga tudo, contrai tudo.</div>
       <div class="gloss-it" data-g="parciais"><b>Parciais</b>Repetições de propósito mais curtas, só no pedaço do movimento que ainda sai. Quando a ficha pede "parciais no final", é depois que as completas acabaram.</div>
-      <div class="gloss-it" data-g="kg"><b>Kg: de cada lado ou o total?</b>Do jeito que tu preferir, mas sempre o mesmo critério. Eu anoto de cada lado: assim não preciso ficar calculando quanto colocar nos outros treinos.</div>
+      <div class="gloss-it" data-g="kg"><b>Kg: de cada lado ou o total?</b>Do jeito que tu preferir, mas sempre o mesmo critério. Eu anoto de cada lado.</div>
       <div class="gloss-it" data-g="sobrou"><b>Sobrou (a caixinha do app)</b>Quantas repetições tu ainda aguentaria na última série. É como o GH enxerga se a tua carga está certa.</div>
       <div class="gloss-it" data-g="falha"><b>Falha</b>O ponto em que não sai nem mais uma repetição com execução boa.</div>
       <div class="gloss-it" data-g="roubadas"><b>Roubadas</b>Repetições depois da falha usando um impulso proposital pra completar o movimento. Só onde a ficha pede, e sempre freando a descida.</div>
@@ -9955,12 +10056,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 <div class="te-modal-overlay" id="cadernoModal" onclick="if(event.target.id==='cadernoModal'&&!_temRascunho_('cadernoTexto'))teHide('cadernoModal')">
   <div class="te-modal-box" style="max-width:460px;max-height:calc(88vh / var(--fz, 1));overflow-y:auto;">
     <h3 style="margin:0 0 6px;">📓 Anotações do teu acompanhamento</h3>
-    <p style="color:#aaa;font-size:11.5px;margin:0 0 12px;line-height:1.55;">
-      Espaço pra anotar parâmetros importantes, por ti ou pelo GH, pra guiar os próximos ajustes
-      do teu protocolo. Serve pra tudo que a gente precisa saber e que não entrou na anamnese:
-      uma limitação nova, uma dor antiga, um horário que mudou, um alimento que não desce.
-      O que estiver aqui eu leio antes de montar teu próximo ajuste.
-    </p>
+    <p style="color:#aaa;font-size:12.5px;margin:0 0 12px;line-height:1.45;">Dor, limitação nova, horário que mudou, alimento que não desce. Eu leio antes do teu próximo ajuste.</p>
     <div id="cadernoAvisoEquipe" style="display:none;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:8px 10px;margin:0 0 10px;color:var(--gold);font-size:11px;line-height:1.45;">
       ⚠ Modo equipe: o que tu escrever aqui <b>o aluno lê</b>, e aparece assinado como GH. Nada de recado interno.
     </div>
@@ -9969,7 +10065,6 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
       <label for="cadernoDia" style="color:#aaa;font-size:11.5px;white-space:nowrap;">Sobre o dia</label>
       <input type="date" id="cadernoDia" style="flex:1;min-width:0;background:#141414;border:1px solid #333;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;font-family:inherit;color-scheme:dark;">
     </div>
-    <p style="color:#777;font-size:10.5px;margin:4px 0 0;line-height:1.45;">Deixa em hoje, ou escolhe o dia que a anotação é sobre: um treino fraco, uma dor, uma refeição que não desceu.</p>
     <button type="button" id="cadernoSalvarBtn" class="tlem-save" onclick="salvarCaderno()" style="margin-top:8px;">Salvar anotação</button>
     <div id="cadernoLista" style="margin-top:14px;"></div>
     <div id="diarioLista"></div>
@@ -10182,7 +10277,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div class="mais-sep">MEU PROTOCOLO</div>
     <button type="button" class="mais-opt" id="maisPlanoOpt" onclick="closeMaisSheet(); openRenovModal('menu')">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-      <span>Minha etapa: <b id="maisPlanoTxt" style="color:var(--gold);font-weight:700;">conferindo…</b></span>
+      <span class="mo-2"><span>Minha etapa</span><b id="maisPlanoTxt" style="color:var(--gold);font-weight:700;">conferindo…</b></span>
     </button>
     <button type="button" class="mais-opt" onclick="closeMaisSheet(); maisAnamnese()">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span>
@@ -10443,9 +10538,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <div class="te-modal-box" style="max-width:560px;max-height:calc(88vh / var(--fz, 1));display:flex;flex-direction:column;">
     <h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> Ranking <span id="rankingMonth" style="color:#888;font-weight:400;font-size:13px;"></span></h3>
     <p style="color:#aaa;font-size:11px;margin:0 0 8px;line-height:1.4;">
-      Ranking por <strong>adesão</strong>: o <strong>%</strong> do teu plano que tu cumpriu no mês.
-      Quem treina <strong>3x</strong> e quem treina <strong>6x</strong> competem de igual: vale o quanto tu seguiu o <em>teu</em> protocolo. Zera todo dia 1º.
-    </p>
+      Vale o <strong>%</strong> do teu plano que tu cumpriu no mês. Quem treina 3x e quem treina 6x competem de igual. Zera todo dia 1º.</p>
     <p id="rkPremio" style="color:var(--gold);font-size:13px;font-weight:800;margin:0 0 2px;line-height:1.4;">O campeão do mês leva prêmio em suplemento</p>
     <p id="rkRegra" style="color:var(--fg);font-size:12.5px;font-weight:700;margin:0 0 9px;line-height:1.4;">Ninguém ganha 2 meses seguidos: quem ganhou pula o mês seguinte.</p>
     <details id="rkComo" style="flex-shrink:0;background:rgba(212,167,106,0.10);border-left:3px solid var(--gold);padding:8px 10px;margin:0 0 12px;border-radius:4px;font-size:11px;color:#d4a76a;line-height:1.5;">
@@ -10481,7 +10574,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <div class="te-modal-box" style="max-width:560px;max-height:calc(88vh / var(--fz, 1));display:flex;flex-direction:column;">
     <h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:-2px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Lista de compras</h3>
     <p style="color:#aaa;font-size:11px;margin:0 0 12px;line-height:1.45;">
-      Tudo da tua dieta, com a média do que comprar pra render o peso pronto que ela pede.
+      Quanto comprar pra render o que a dieta pede.
     </p>
     <div id="shoppingListContent" style="flex:1;overflow-y:auto;min-height:0;font-size:13px;line-height:1.7;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
@@ -10505,8 +10598,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <!-- ══ ABA ENVIAR ══ -->
     <div id="fotosPaneEnviar" style="flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;">
     <p style="color:#aaa;font-size:11px;margin:0 0 12px;line-height:1.45;">
-      Toca em cada espaço pra adicionar a foto (da galeria ou da câmera). O GH usa elas pra analisar tua evolução e montar o próximo protocolo. Tudo vai direto pra tua pasta do Drive. As medidas de fita (cintura, braço, coxa) vão na anamnese de reajuste, junto com as fotos.
-    </p>
+      Toca em cada espaço e escolhe a foto. As medidas de fita vão na anamnese de reajuste.</p>
     <div id="fotosWindowStatus" style="background:#222;border-radius:6px;padding:12px;margin:0 0 14px;font-size:13px;line-height:1.5;">
       <span style="color:#888;">Verificando janela de envio…</span>
     </div>
@@ -10666,8 +10758,8 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
   <div class="te-modal-box" style="max-width:520px;height:calc(88vh / var(--fz, 1));max-height:calc(88vh / var(--fz, 1));display:flex;flex-direction:column;">
     <h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> <span id="chatTitulo">Assistente de IA do GH</span></h3>
     <p id="chatIntro" style="color:#aaa;font-size:11px;margin:0 0 10px;line-height:1.5;border-bottom:1px solid #222;padding-bottom:8px;">
-      Sou um <b>assistente de IA</b>, treinado pelo GH pra tirar tuas dúvidas rápidas de <b>treino, dieta e suplementação</b>. Conheço o <b>teu protocolo</b>.<br>
-      <b>Exames e protocolo</b> não passam por aqui. Esses são só no <a href="https://wa.me/555520131470" target="_blank" rel="noopener" style="color:#25D366;text-decoration:underline;font-weight:600;">WhatsApp de suporte</a>, onde o GH valida e te orienta direto. Foto pra avaliar ou dúvida mais robusta, também por lá <b>(de segunda a sexta, em horário comercial)</b>.
+      Tiro tuas dúvidas de <b>treino, dieta e suplementação</b> e conheço o teu protocolo.<br>
+      <b>Exame, foto ou caso mais sério:</b> <a href="https://wa.me/555520131470" target="_blank" rel="noopener" style="color:#25D366;text-decoration:underline;font-weight:600;">WhatsApp de suporte</a> <span>(segunda a sexta, horário comercial)</span>
     </p>
     <div class="chat-msgs" id="chatMsgs"></div>
     <div class="chat-ped" id="chatPedidos" style="display:none;">
@@ -10695,17 +10787,8 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
 <div class="te-modal-overlay" id="ajusteModal" onclick="closeAjusteOnBg(event)">
   <div class="te-modal-box" style="max-width:520px;max-height:calc(90vh / var(--fz, 1));display:flex;flex-direction:column;">
     <h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Solicitar ajuste</h3>
-    <p style="color:#ddd;font-size:12px;margin:0 0 8px;line-height:1.5;">
-      <b style="color:var(--gold);">Pedir aqui é mais rápido que pelo WhatsApp.</b> Sem fila de mensagens, sem precisar esperar o GH ler entre os atendimentos.
-    </p>
-    <p style="color:#aaa;font-size:11px;margin:0 0 10px;line-height:1.5;">
-      Pode pedir trocar exercício, mudar refeição, ajustar série, retirar algo da dieta. Próxima vez que abrir o app, já tá feito.
-    </p>
-    <p style="color:#aaa;font-size:11px;margin:0 0 14px;line-height:1.5;background:#1a1a1a;border-left:3px solid #25D366;padding:8px 10px;border-radius:4px;">
-      💬 <b>Tem dúvida</b> sobre algo do protocolo ("como faço esse exercício?", "posso comer X?", "qual horário tomo Y?")? Manda direto no
-      <a href="https://wa.me/555520131470" target="_blank" rel="noopener" style="color:#25D366;text-decoration:underline;">WhatsApp do suporte</a>.
-      Esse formulário é só pra ajustes que tu já decidiu.
-    </p>
+    <p style="color:#ddd;font-size:12.5px;margin:0 0 6px;line-height:1.45;">Exercício, série, refeição: pede aqui, é mais rápido que pelo WhatsApp.</p>
+    <p style="color:#aaa;font-size:12px;margin:0 0 14px;line-height:1.45;"><span>É dúvida, não ajuste?</span> <a href="https://wa.me/555520131470" target="_blank" rel="noopener" style="color:#25D366;text-decoration:underline;">WhatsApp do suporte</a></p>
     <div id="ajusteForm">
       <label style="color:#bbb;font-size:11px;display:block;margin-bottom:4px;">Sobre o quê?</label>
       <select id="ajusteContexto" style="width:100%;padding:10px;background:#222;border:1px solid var(--gold-dim);color:var(--white);border-radius:6px;font-size:13px;margin-bottom:12px;">
@@ -11514,7 +11597,7 @@ const I18N_EN = {
   'Liga o cronômetro e abre um exercício por vez, em tela cheia. O descanso começa sozinho quando tu anota a série; se preferir controlar, desliga o Cronômetro automático no Mais.': 'Starts the timer and opens one exercise at a time, full screen. Rest starts on its own when you log the set; to control it yourself, turn off the Automatic rest timer in More.',
   'Treino': 'Workout', 'Dieta': 'Diet', 'Progresso': 'Progress', 'Mais': 'More',
   'PROTOCOLO DE TREINO': 'TRAINING PROTOCOL', 'MÚSCULOS DE HOJE': "TODAY'S MUSCLES",
-  'Músculos de hoje': "Today's muscles", 'TOCA PRA GIRAR': 'TAP TO ROTATE', 'Toca pra girar': 'Tap to rotate', 'toca pra girar': 'tap to rotate', 'frente': 'front', 'costas': 'back',
+  'Músculos de hoje': "Today's muscles", 'TOCA PRA GIRAR': 'TAP TO ROTATE', 'Toca pra girar': 'Tap to rotate', 'toca pra girar': 'tap to rotate', 'girar': 'rotate', 'frente': 'front', 'costas': 'back',
   'FRENTE': 'FRONT', 'Frente': 'Front', 'COSTAS': 'BACK',
   'Peito': 'Chest', 'PEITO': 'CHEST', 'Ombro': 'Shoulders', 'OMBRO': 'SHOULDERS', 'Ombros': 'Shoulders',
   'Tríceps': 'Triceps', 'TRÍCEPS': 'TRICEPS', 'Bíceps': 'Biceps', 'BÍCEPS': 'BICEPS',
@@ -11691,7 +11774,16 @@ Object.assign(I18N_EN, {
   'Sem limite de amigos. O Pix libera na segunda indicação que fechar.': 'No limit on friends. Pix unlocks on the second referral that joins.', 'Pegar meu link': 'Get my link', 'Pular': 'Skip', 'Entendi': 'Got it', 'Bora treinar': "Let's train",
   'Tamanho da letra': 'Text size', 'corrigir': 'fix', 'Tuas indicações': 'Your referrals',
   'O que tu comeu no lugar, ou o que aconteceu? (opcional)': 'What did you eat instead, or what happened? (optional)', 'Toca no motivo pra salvar. O que tu escreveu vai junto.': 'Tap the reason to save. Your note goes with it.',
-  'força pra válida': 'strength for the working set', 'tinha sobra': 'had more in it', 'caiu só 1': 'only 1 less', 'Barra livre: para com 1 a 2 sobrando, nunca no 0.': 'Free barbell: stop with 1 to 2 left, never at 0.', '🛡 Com barra livre, para com 1 a 2 sobrando: travar embaixo dela é perigoso.': '🛡 With a free barbell, stop with 1 to 2 left: getting stuck under it is dangerous.', '1 a 2 no tanque': '1 to 2 in the tank', 'sobrar 1 a 2': 'leave 1 to 2', 'Cuidado: o teu é deixar 2 a 3 sobrando nesse exercício.': 'Careful: on this exercise you leave 2 to 3 in the tank.', 'Última série: sobrou quantas?': 'Last set: how many left?', 'Última válida (antes da volta): sobrou quantas?': 'Last working set (before the back-off): how many left?', 'Treino, cargas e dieta vão junto.': 'Workouts, loads and diet come along.', 'Baixa o': 'Download', 'Primeiro acesso?': 'First access?', 'E-mail da anamnese': 'Intake e-mail', 'Com o que tu bebe?': 'What do you drink from?', 'agora': 'now', '2ª semana': '2nd week', '1º treino fechado': '1st closed workout', 'não precisa anotar': 'no need to log', 'Entender a minha dieta': 'Understand my diet', 'não valeu': "didn't count", 'outra': 'another', 'nela': 'on it', 'volta': 'back-off', 'série': 'set', 'Em dourado = sugestão': 'Gold = suggestion', 'última vez': 'last time', 'não contou': "didn't count", 'próxima': 'next', 'mesmo peso': 'same weight', 'peso': 'weight', 'Corrigir': 'Fix', 'Hoje': 'Today', 'ou': 'or',
+  'força pra válida': 'strength for the working set', 'tinha sobra': 'had more in it',
+  // v798: arrumação geral
+  'Minha etapa': 'My stage', 'Dor, limitação nova, horário que mudou, alimento que não desce. Eu leio antes do teu próximo ajuste.': 'Pain, a new limitation, a schedule change, a food you can\'t stand. I read it before your next adjustment.',
+  'Tiro tuas dúvidas de': 'I answer your questions about', 'e conheço o teu protocolo.': 'and I know your plan.', 'Exame, foto ou caso mais sério:': 'Lab work, photos or anything more serious:', 'WhatsApp de suporte': 'Support WhatsApp', '(segunda a sexta, horário comercial)': '(Monday to Friday, business hours)',
+  'Exercício, série, refeição: pede aqui, é mais rápido que pelo WhatsApp.': 'Exercise, set, meal: ask here, it is faster than WhatsApp.', 'É dúvida, não ajuste?': 'A question, not a change?', 'WhatsApp do suporte': 'Support WhatsApp',
+  'Toca em cada espaço e escolhe a foto. As medidas de fita vão na anamnese de reajuste.': 'Tap each slot and pick the photo. Tape measurements go in the update form.',
+  'do teu plano que tu cumpriu no mês. Quem treina 3x e quem treina 6x competem de igual. Zera todo dia 1º.': 'of your own plan done this month. Training 3x or 6x competes on equal terms. Resets on the 1st.', 'Vale o': 'What counts is the',
+  'Cada uma guarda os teus pesos, trocas e anilhas.': 'Each one keeps your weights, swaps and plates.', 'Sem tempo hoje?': 'Short on time today?', 'Fica o': 'You keep the', 'mínimo de cada músculo': 'minimum for each muscle', ', com descanso de no máximo 60 segundos. Conta normal no ranking.': ', with rests of up to 60 seconds. It counts as usual in the ranking.',
+  'Quanto comprar pra render o que a dieta pede.': 'How much to buy to cover what the plan asks for.', 'É por ele que eu vejo se tu treina perto do teu limite.': 'It shows me whether you train close to your limit.',
+  'Cinco níveis em cada um. Sobe com o que tu marca e não desce.': 'Five levels each. They go up with what you log and never drop.', 'Anamnese e reajuste, lado a lado.': 'Intake and update photos, side by side.', 'a anterior tinha sobra': 'the previous one had more in it', 'Fui até o limite nas duas': 'I hit my limit on both', 'as duas valeram': 'both count', 'desfazer': 'undo', 'caiu só 1': 'only 1 less', 'Barra livre: para com 1 a 2 sobrando, nunca no 0.': 'Free barbell: stop with 1 to 2 left, never at 0.', '🛡 Com barra livre, para com 1 a 2 sobrando: travar embaixo dela é perigoso.': '🛡 With a free barbell, stop with 1 to 2 left: getting stuck under it is dangerous.', '1 a 2 no tanque': '1 to 2 in the tank', 'sobrar 1 a 2': 'leave 1 to 2', 'Cuidado: o teu é deixar 2 a 3 sobrando nesse exercício.': 'Careful: on this exercise you leave 2 to 3 in the tank.', 'Última série: sobrou quantas?': 'Last set: how many left?', 'Última válida (antes da volta): sobrou quantas?': 'Last working set (before the back-off): how many left?', 'Treino, cargas e dieta vão junto.': 'Workouts, loads and diet come along.', 'Baixa o': 'Download', 'Primeiro acesso?': 'First access?', 'E-mail da anamnese': 'Intake e-mail', 'Com o que tu bebe?': 'What do you drink from?', 'agora': 'now', '2ª semana': '2nd week', '1º treino fechado': '1st closed workout', 'não precisa anotar': 'no need to log', 'Entender a minha dieta': 'Understand my diet', 'não valeu': "didn't count", 'outra': 'another', 'nela': 'on it', 'volta': 'back-off', 'série': 'set', 'Em dourado = sugestão': 'Gold = suggestion', 'última vez': 'last time', 'não contou': "didn't count", 'próxima': 'next', 'mesmo peso': 'same weight', 'peso': 'weight', 'Corrigir': 'Fix', 'Hoje': 'Today', 'ou': 'or',
   'Sem aparelho, fila ou desconforto?': 'No machine, a line or discomfort?', 'Trocar': 'Swap', 'não fechou': 'not closed', 'com pulado': 'with skips',
   'Tamanho da letra: normal (tocar pra aumentar)': 'Text size: normal (tap to enlarge)', 'Tamanho da letra: muito grande (tocar pra aumentar mais)': 'Text size: very large (tap to enlarge more)', 'Tamanho da letra: grande (tocar pra aumentar mais)': 'Text size: large (tap to enlarge more)', 'Tamanho da letra: maior (tocar pra voltar ao normal)': 'Text size: larger (tap to go back to normal)'
 });
@@ -11699,6 +11791,7 @@ function _mesEn_(m) { return ({ janeiro: 'January', fevereiro: 'February', març
 const I18N_RX = [
   [/^(\d+) de (\d+)$/, '$1 of $2'],   // v787
   [/^Campeão de ([A-Za-zç]+)$/, (m, a) => _mesEn_(a) + ' champion'], [/^Não concorre em ([a-zç]+), volta em ([a-zç]+)$/, (m, a, b) => 'Sits out ' + _mesEn_(a) + ', back in ' + _mesEn_(b)],   // v790
+  [/^sobrou (\d+), máximo (\d+)$/, '$1 left, max $2'], [/^sobrou (\d+), vai até o fim$/, '$1 left, go to the end'], [/^fez (\d+), topo (\d+)$/, 'did $1, top is $2'], [/^fez (\d+) e sobrou (\d+), topo (\d+)$/, 'did $1 with $2 left, top is $3'],   // v798
   [/^só (\d+)$/, 'only $1'], [/^Fiz (\d+)$/, 'Did $1'], [/^sobrar (\d+)$/, '$1 left'], [/^sobrou (\d+)$/, '$1 left'], [/^\+(\d+) reps$/, '+$1 reps'], [/^até (\d+) reps$/, 'up to $1 reps'], [/^≤(\d+) reps · $/, '≤$1 reps · '], [/^não fez (\d+)\?$/, "didn't hit $1?"], [/^(\d+) em todas\?$/, '$1 on all?'],
   
   [/^Em cinza, a última vez que tu fez este exercício( \(.+\))?$/, 'In gray, the last time you did this exercise$1'],
@@ -11841,9 +11934,19 @@ function toggleLang() {
   try { if (typeof _flushSetsPendentes_ === 'function') _flushSetsPendentes_(true); } catch (_) {}   // v555: peso digitado e idioma trocado em seguida perdia o número
   setTimeout(() => location.reload(), 250);
 }
+// v798: "Tamanho da letra: normal (tocar pra aumentar)" vira nome à esquerda e valor à direita. Mesmo texto pro leitor de tela.
+function _moRot(el, txt) {
+  if (!el) return;
+  try { if (_lang() === 'en') { const tr = _i18nTxt(txt); if (tr) txt = tr; } } catch (_) {}
+  const m = /^([^:]+): (.+?)( \([^)]*\))?$/.exec(String(txt || ''));
+  if (!m) { el.textContent = txt; return; }
+  el.className = 'mo-t'; el.textContent = '';
+  const p = (tag, c, x) => { const n = document.createElement(tag); n.className = c; n.textContent = x; el.appendChild(n); };
+  p('span', 'mo-l', m[1]); p('span', 'mo-r', ': '); p('b', 'mo-v', m[2]); if (m[3]) p('span', 'mo-r', m[3]);
+}
 function _langBtnRefresh() {
   const el = document.getElementById('langToggleLabel');
-  if (el) el.textContent = _lang() === 'en' ? 'Idioma: Português' : 'Language: English';
+  _moRot(el, _lang() === 'en' ? 'Idioma: Português' : 'Language: English');
 }
 // ══ Comemorações (recorde + treino concluído) — desligável (pedido de aluno, 28/08:
 // "tem alguma opção pra desativar isso?"). Desliga SÓ os cards de celebração; pontos,
@@ -11865,7 +11968,7 @@ function toggleFonte() {
 function _fonteBtnRefresh() {
   const el = document.getElementById('fonteToggleLabel'); if (!el) return;
   const n = _fonteNivel();
-  el.textContent = n === 'gggg' ? 'Tamanho da letra: máxima (tocar pra voltar ao normal)' : (n === 'ggg' ? 'Tamanho da letra: muito grande (tocar pra aumentar mais)' : (n === 'gg' ? 'Tamanho da letra: maior (tocar pra aumentar mais)' : (n === 'g' ? 'Tamanho da letra: grande (tocar pra aumentar mais)' : 'Tamanho da letra: normal (tocar pra aumentar)')));   // v569
+  _moRot(el, n === 'gggg' ? 'Tamanho da letra: máxima (tocar pra voltar ao normal)' : (n === 'ggg' ? 'Tamanho da letra: muito grande (tocar pra aumentar mais)' : (n === 'gg' ? 'Tamanho da letra: maior (tocar pra aumentar mais)' : (n === 'g' ? 'Tamanho da letra: grande (tocar pra aumentar mais)' : 'Tamanho da letra: normal (tocar pra aumentar)'))));   // v569
 }
 function toggleCeleb() {
   try { localStorage.setItem('gh_celeb_off', _celebOff() ? '0' : '1'); } catch (_) {}
@@ -11875,9 +11978,9 @@ function _celebBtnRefresh() {
   const el = document.getElementById('celebToggleLabel');
   if (!el) return;
   const en = _lang() === 'en';
-  el.textContent = _celebOff()
+  _moRot(el, _celebOff()
     ? (en ? 'Workout done card: off (turn on)' : 'Cartão de treino concluído: desligado (religar)')
-    : (en ? 'Workout done card: on (turn off)' : 'Cartão de treino concluído: ligado (desligar)');
+    : (en ? 'Workout done card: on (turn off)' : 'Cartão de treino concluído: ligado (desligar)'));
 }
 // Chave própria do banco (não usa o _normEx global: se alguém redeclarar aquela função
 // noutro ponto do arquivo, o banco continua funcionando). Índice montado em runtime, com a
@@ -12608,7 +12711,7 @@ function openAcademias(modo) {
       + '</div>';
   } else corpo = '<button type="button" class="acad-nova" onclick="openAcademias(\'nova\')">+ Nova academia</button>';
   m.innerHTML = '<div class="rs-menu-sheet acad-sheet"><div class="acad-tit">📍 Onde tu treina hoje?</div>'
-    + '<div class="acad-sub">Cada academia guarda os teus pesos, as tuas trocas de exercício e as anilhas que tem lá. Mudou de lugar, toca nela. Na mesma academia, se a máquina for outra, usa o <b>Trocar</b> do exercício.</div>'
+    + '<div class="acad-sub">Cada uma guarda os teus pesos, trocas e anilhas.</div>'
     + linhas + corpo + '<button class="rs-menu-cancel" onclick="document.getElementById(\'acadMenu\').remove()">Fechar</button></div>';
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   document.body.appendChild(m);
@@ -13353,9 +13456,33 @@ function _rpProx(ex, s, i) {
     return Object.assign({}, c, { prox: String(p) + getUnit(), ph: String(p), passo: '+' + pc, pctTxt: pc });
   } catch (_) { return c; }
 }
+// v798 (GH 31/12/2026, "1. a"): quem repetiu as repetições e foi mesmo até o limite nas duas diz isso num toque e a série volta a
+// valer. A resposta fica numa marca separada (dia, exercício, semana e aparelho), com a hora: a do ciclo anterior não conta.
+// Nada da carga muda. Barra livre e limitação nunca chegam aqui: a regra de repetir já deixa as duas de fora.
+function _rpLimKey(di, ei, w) { return `gh_lim2_${STUDENT_ID}_d${di}_e${ei}_w${w}` + _cargaSlotSuffix(di, ei); }
+function _rpLimOk(di, ei, w) { try { const v = Number(localStorage.getItem(_rpLimKey(di, ei, w))) || 0; return v > 0 && v >= (CURRENT_BLOCK_START || 0); } catch (_) { return false; } }
+function _rpLimite(di, ei, sim) {
+  try {
+    ei = String(ei);
+    const pop = document.getElementById('setCoachPop'); if (pop) pop.hidden = true;
+    _flushSetLocal_(di, ei);
+    const k = _rpLimKey(di, ei, currentWeek), pre = di + '|' + ei + '|' + currentWeek;
+    if (sim) localStorage.setItem(k, String(Math.max(Date.now(), CURRENT_BLOCK_START || 0))); else localStorage.removeItem(k);
+    Object.keys(_sugFeita).forEach(x => { if (x.indexOf(pre) === 0) delete _sugFeita[x]; });
+    if (sim) {   // a série aberta pra repor sai se está toda vazia e nenhuma outra válida ficou devendo
+      const ex = _exObjAt(di, ei), tp = _serieTipos(ex), a = loadSets(di, ei, currentWeek) || [], u = a[a.length - 1] || {};
+      let nvs = 0; a.forEach((x, i) => { if (_nvLinha(ex, i, x, (tp[i] && tp[i].tipo) || 'val')) nvs++; });
+      if (a.length > _serieCountPresc(ex) + nvs && !['kg', 'pl', 'reps', 'rs', 'ds'].some(c => String(u[c] || '').trim())) removeSet(di, ei, a.length - 1);
+    }
+    _reRenderSetsGrid(di, ei);
+    if (sim) _sugMostra(di, ei, '<div class="sgv"><span class="sgv-ok"><b>✓</b> <span>as duas valeram</span></span><button type="button" class="und" onclick="_rpLimite(' + di + ', \'' + ei + '\', 0)">desfazer</button></div>');
+    else { _sugLimpa(di, ei); _sobrouSugere(di, ei, loadSets(di, ei, currentWeek) || []); }
+  } catch (_) {}
+}
 function _rpDe(di, ei, sets, w) {
   // sem duas linhas com repetição não tem o que comparar: sai antes de ler o armazenamento (a pintura da lista passa aqui em todo exercício)
   if (!Array.isArray(sets) || sets.filter(x => x && String(x.reps || '').trim()).length < 2) return { nv: -1, com: -1, quase: [] };
+  if (_rpLimOk(di, ei, w)) return { nv: -1, com: -1, quase: [] };   // v798
   try { if ((Number(localStorage.getItem(blkKey(di, ei, w) + _cargaSlotSuffix(di, ei))) || 0) >= RP_DESDE) return _rpAcha(_exObjAt(di, String(ei)), sets); } catch (_) {}
   return { nv: -1, com: -1, quase: [] };
 }
@@ -13736,9 +13863,13 @@ function _sobrouSugere(di, ei, arr) {
     const _mais = _seg ? ' com o mesmo peso, até o fim, no máximo ' + _seg + ' repetições' : ' com mais carga' + _cs;
     if (_seg && nvL) explica = 'Sobrou ' + v + ': faltou ir até o fim, e essa não foi uma série válida.';
     // v769: a faixa embaixo da grade vira desenho; a frase vai escondida (leitor de tela)
+    // v798 (GH 31/12): o motivo em uma linha, no lugar de só "não valeu"
+    const _pq = (nv, seg) => !nv ? '' : nv.por === 'reps' ? 'fez ' + nv.r + (nv.rs ? ' e sobrou ' + nv.rs : '') + ', topo ' + nv.f.hi : 'sobrou ' + nv.rs + (seg ? ', vai até o fim' : ', máximo ' + nv.lim);
+    let nvA = null; for (let i = arr.length - 1; i >= 0 && !nvA; i--) nvA = nvDe(i);
+    const _bts = (lim2) => '<br><div class="sgv-bts">' + (lim2 ? '<button type="button" class="sgv-lim" onclick="_rpLimite(' + di + ', \'' + ei + '\', 1)">Fui até o limite nas duas</button>' : '') + '<button type="button" class="und" onclick="_sugDesfaz(' + di + ', \'' + ei + '\')">desfazer</button></div>';
     const _vz = (txt, o) => '<span class="cv-sr">' + txt.replace(/<br>.*$/, '') + '</span><div class="sgv" aria-hidden="true">'
-      + (o.rep ? '<span class="sgv-x"><b>✕</b> <span>' + rp.r + (rp.r2 === rp.r ? ' = ' : ' → ') + rp.r2 + '</span></span>' : '')
-      + (o.nv ? '<span class="sgv-x"><b>✕</b> <span>não valeu</span></span>' : '')
+      + (o.rep ? '<span class="sgv-x"><b>✕</b> <span>' + rp.r + (rp.r2 === rp.r ? ' = ' : ' → ') + rp.r2 + '</span> <i>a anterior tinha sobra</i></span>' : '')
+      + (o.nv ? '<span class="sgv-x"><b>✕</b> <span>não valeu</span> <i>' + _pq(nvL || nvA, nvL && _seg) + '</i></span>' : '')
       + (o.prox ? (_seg ? '<span class="sgv-c"><span>mesmo peso</span> <b>até ' + _seg + ' reps</b></span>' : '<span class="sgv-c"><span>' + o.prox + '</span> <b>▲ ' + (_cpx || '+ peso') + '</b></span>') : '')
       + (o.volta ? '<span class="sgv-c"><span>volta</span> <b>sobrar ' + lim + '</b></span>' : '')
       + (o.mais ? '<span class="sgv-c sgv-mais"><b>+1</b> <span>série</span> <b>↓</b></span>' : '') + '</div>' + (/<br>/.test(txt) ? txt.replace(/^[\s\S]*?<br>/, '') : '');
@@ -13749,8 +13880,13 @@ function _sobrouSugere(di, ei, arr) {
     // o aluno preencher essa extra (no próximo salvar), mesmo que a última digitada tenha valido. Desfazer segura até outra não valer.
     const k = di + '|' + ei + '|' + currentWeek + '|x' + (extras + 1);
     const _desf = _sugFeita[di + '|' + ei + '|' + currentWeek + '|desf'];
+    const _repTxt = () => _vz('Fez ' + rp.r + ' e depois ' + rp.r2 + ' ' + rp.peso + ': a série de antes tinha sobra e não valeu. Abri mais uma no fim' + (_seg || rp.sobe ? ',' + _mais : '') + '.' + _bts(1), { rep: 1, prox: _seg || (rp.sobe && _cpx) ? 'nela' : '', mais: 1 });   // v794, v798
     const abreAgora = !_sugFeita[k] && cabeMais && !extraVazia && nvs > extras && !(_desf != null && nvs <= _desf);
     if (!abreAgora) {
+      if (!ultNV && li === rp.com && extraVazia && _desf == null) {   // v798: ele voltou pra anotar o "sobrou"; o motivo e o botão continuam
+        _sugMostra(di, ei, _repTxt());
+        return;
+      }
       if (!ultNV) { _sugLimpa(di, ei); return; }   // a última digitada valeu: nada a dizer
       if (_temProx) _sugMostra(di, ei, _vz(explica + _faz, { nv: 1, prox: _proxVolta ? '' : 'próxima', volta: _proxVolta }));
       else _sugMostra(di, ei, _vz(explica + ' Faz outra série' + _mais + '.', { nv: 1, prox: 'outra' }));
@@ -13766,9 +13902,9 @@ function _sobrouSugere(di, ei, arr) {
         const _fo = document.getElementById('focusOverlay');
         if (_fo && _fo.classList.contains('show') && !_fo.querySelector('[id="sets-' + di + '-' + ei + '"]')) { delete _sugFeita[k]; return; }
         addSet(di, ei);
-        const _und = '<br><button type="button" class="und" onclick="_sugDesfaz(' + di + ', \'' + ei + '\')">desfazer</button>';
-        if (!ultNV && li === rp.com) _sugMostra(di, ei, _vz('Fez ' + rp.r + ' e depois ' + rp.r2 + ' ' + rp.peso + ': a série de antes tinha sobra e não valeu. Abri mais uma no fim' + (_seg || rp.sobe ? ',' + _mais : '') + '.' + _und, { rep: 1, prox: _seg || (rp.sobe && _cpx) ? 'nela' : '', mais: 1 }));   // v794
-        else if (!ultNV) _sugMostra(di, ei, _vz('Uma série de antes não valeu. Abri mais uma no fim pra repor.' + _und, { mais: 1 }));
+        const _und = _bts(0);
+        if (!ultNV && li === rp.com) _sugMostra(di, ei, _repTxt());
+        else if (!ultNV) _sugMostra(di, ei, _vz('Uma série de antes não valeu. Abri mais uma no fim pra repor.' + _und, { nv: nvA ? 1 : 0, mais: 1 }));
         else if (_temProx) _sugMostra(di, ei, _vz(explica + _faz + ' Abri mais uma série no fim pra repor essa.' + _und, { nv: 1, prox: _proxVolta ? '' : 'próxima', volta: _proxVolta, mais: 1 }));
         else _sugMostra(di, ei, _vz(explica + ' Abri outra série: faz de novo' + _mais + (_seg ? '.' : ', pra sobrar no máximo ' + lim + '.') + _und, { nv: 1, prox: 'nela', mais: 1 }));
       } catch (_) {}
@@ -14241,8 +14377,7 @@ function toggleUnit() {
 function updateUnitToggleLabel() {
   const txt = `Unidade: ${getUnit() === 'kg' ? 'kg (trocar pra lb)' : 'lb (trocar pra kg)'}`;
   ['unitToggleLabelMais'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = txt;
+    _moRot(document.getElementById(id), txt);
   });
 }
 
@@ -15021,8 +15156,8 @@ function _modoBtnRefresh() {
     document.querySelectorAll('.modo-bar .modo-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
     const en = (typeof _lang === 'function' && _lang() === 'en');
     const lb = document.getElementById('modoToggleLabel');
-    if (lb) lb.textContent = en ? (m === 'simples' ? 'App mode: Easy (tap for Full)' : 'App mode: Full (tap for Easy)')
-                                : (m === 'simples' ? 'Modo do app: Intuitivo (tocar pra Completo)' : 'Modo do app: Completo (tocar pra Intuitivo)');
+    _moRot(lb, en ? (m === 'simples' ? 'App mode: Easy (tap for Full)' : 'App mode: Full (tap for Easy)')
+                  : (m === 'simples' ? 'Modo do app: Intuitivo (tocar pra Completo)' : 'Modo do app: Completo (tocar pra Intuitivo)'));
     document.querySelectorAll('.modo-bar .mb-lbl').forEach(x => { x.textContent = en ? 'App mode' : 'Modo do app'; });
     document.querySelectorAll('.modo-bar .modo-seg').forEach(g => { const bs = g.querySelectorAll('button'); if (bs.length === 2) { bs[0].textContent = en ? 'Easy' : 'Intuitivo'; bs[1].textContent = en ? 'Full' : 'Completo'; } });
   } catch (_) {}
@@ -16128,7 +16263,7 @@ const DONE_KEEP_MS = 28 * 24 * 60 * 60 * 1000; // 4 semanas
 // anotação). quais = função (dia, exercício, semana) -> true pra apagar; sem função, apaga tudo. O que o aluno respondeu
 // já está no servidor (abas ESFORCO e NOTAS_SERIE); aqui é só o que a tela mostra.
 function _auxCicloApaga_(quais) {
-  const prefs = ['gh_setok_', 'gh_esf_', 'gh_apf_', 'gh_nota_'].map(p => p + STUDENT_ID + '_d');
+  const prefs = ['gh_setok_', 'gh_esf_', 'gh_apf_', 'gh_nota_', 'gh_lim2_'].map(p => p + STUDENT_ID + '_d');
   const del = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -18432,7 +18567,8 @@ function openShortMode() {
   m.id = 'shortModeMenu'; m.className = 'rs-menu on';
   const cur = _shortMin();
   m.innerHTML = `<div class="rs-menu-sheet">
-    <div style="color:#a9a49b;font-size:12.5px;line-height:1.55;padding:2px 6px 4px;">Sem tempo hoje? O app corta exercício inteiro e mantém o <b style="color:#f1ede4;">mínimo de cada músculo</b>, o que segura o que tu já ganhou. O resto fica pra quando sobrar tempo. Descanso longo encurta pra 60s, nunca menos. O dia conta normal no teu ranking.</div>
+    <div class="acad-tit">Sem tempo hoje?</div>
+    <div class="rs-txt">Fica o <b>mínimo de cada músculo</b>, com descanso de no máximo 60 segundos. Conta normal no ranking.</div>
     <button onclick="setShortMode(30)">${cur === 30 ? '✓ ' : ''}Treino de 30 minutos</button>
     <button onclick="setShortMode(45)">${cur === 45 ? '✓ ' : ''}Treino de 45 minutos</button>
     ${cur ? '<button onclick="setShortMode(0)">Voltar pro treino completo</button>' : ''}
@@ -18808,7 +18944,7 @@ function renderMuscleMap() {
           <div class="mm-face mm-back">${face(false)}</div>
         </div>
       </div>
-      ${(function () { try { return localStorage.getItem('gh_mm_girou') ? '' : '<div class="mm-hint">toca pra girar</div>'; } catch (_) { return '<div class="mm-hint">toca pra girar</div>'; } })()}
+      ${(function () { try { return localStorage.getItem('gh_mm_girou') ? '' : '<div class="mm-hint">girar</div>'; } catch (_) { return '<div class="mm-hint">girar</div>'; } })()}
     </div>
     <div class="mm-info"><div class="mm-title">Músculos de hoje</div><div class="mm-chips">${chips}</div><button type="button" class="mm-semana" onclick="volSemanaAbre()">Séries da semana por músculo ›</button></div>`;
   box.style.display = 'flex';
@@ -20940,6 +21076,13 @@ function setCoachAbre(btn, auto) {
     const pq = _pirPergunta(btn);   // v768: passou da meta no aquecimento ou na preparação e ainda não respondeu
     p.classList.remove('pir');
     if (pq) { p.appendChild(pq); p.classList.add('pir'); }
+    const _gR = _v && _v.k === 'rep' ? btn.closest('[id^="sets-"]') : null, _mR = _gR ? _gR.id.match(/^sets-(\d+)-(.+)$/) : null;   // v798
+    if (_mR) {
+      const w = document.createElement('div'); w.className = 'pir-bts';
+      w.innerHTML = '<button type="button" class="pir-bt">Fui até o limite nas duas</button>';
+      w.firstChild.addEventListener('click', ev => { ev.stopPropagation(); _rpLimite(+_mR[1], _mR[2], 1); });
+      p.appendChild(w);
+    }
     p._btn = btn; p.hidden = false; _setCoachPos(p);
     clearTimeout(p._t); if (auto && !pq) p._t = setTimeout(() => { if (p._btn === btn) p.hidden = true; }, 6000);
   } catch (_) {}
@@ -22916,7 +23059,7 @@ function _exResumoHtml_(di, ei, ex, exDone) {
     else if (u) carga = 'últ. ' + _exCargaTxt_(u);
     if (exDone) p.unshift('<b>feito</b>');
     if (carga) p.push(carga);
-    return p.length ? '<div class="ex-resumo">' + p.join(' <i>·</i> ') + '</div>' : '';
+    return p.length ? '<div class="ex-resumo">' + p.map(x => '<span class="er-p">' + x + '</span>').join(' <i>·</i> ') + '</div>' : '';
   } catch (_) { return ''; }
 }
 function _exFoldHtml_(di, ei) {
@@ -29529,7 +29672,7 @@ function _selosCardHtml() {
     _slGrava(Object.assign({}, g, { visto: vistoAgora }));
     const esc = s => String(s || '').replace(/</g, '&lt;');
     let h = '<div class="pg-card" id="selosCard"><div class="pg-sec-t">SELOS</div>' +
-      '<div class="sl-nota">Cada selo é um caminho com cinco níveis. O nível sobe com o que tu já marca no app e não desce. Toca num selo pra ver o caminho inteiro.</div><div class="sl-wrap"><div class="sl-grid">';
+      '<div class="sl-nota">Cinco níveis em cada um. Sobe com o que tu marca e não desce.</div><div class="sl-wrap"><div class="sl-grid">';
     for (const s of lista) {
       const prox = s.nivel < 5 ? s.metas[s.nivel] : null;
       const pct = prox ? Math.min(100, Math.round(s.atual / prox * 100)) : 100;
@@ -30147,7 +30290,7 @@ function _pgFotosCard() {
   </div>`;
 }
 function _pgFotosFallbackHtml() {
-  return `<p style="color:#9a9389;font-size:12px;line-height:1.55;margin:2px 2px 10px;">Tuas fotos de anamnese e reajuste, lado a lado, pra enxergar a mudança no espelho.</p>
+  return `<p style="color:#9a9389;font-size:12px;line-height:1.55;margin:2px 2px 10px;">Anamnese e reajuste, lado a lado.</p>
     <button type="button" class="te-btn ghost" style="width:100%;" onclick="openFotosModal()">Ver minhas fotos</button>`;
 }
 // Antes e depois DIRETO na tela (elegância 14/08): primeira rodada × última, SEMPRE no
@@ -36631,7 +36774,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v797';
+var APP_SHELL_V = 'metodo-gh-v798';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
@@ -43273,7 +43416,8 @@ function _hpMoIni(j) {
   let treinoNoturno = false;
   let semCondicaoFinanceira = false;
   const anoAtual = new Date().getFullYear();
-  const reCirRecente = new RegExp('recente|agendad|marcada|proxima|meses|semana|pos-?op|recuperac|este ano|esse ano|' + anoAtual);
+  const _anosCir = new Date().getMonth() < 6 ? anoAtual + '|' + (anoAtual - 1) : String(anoAtual);   // v798: na virada do ano, cirurgia escrita com o ano que acabou (ex.: novembro de 2026, lida em janeiro de 2027) continua recente até junho
+  const reCirRecente = new RegExp('recente|agendad|marcada|proxima|meses|semana|pos-?op|recuperac|este ano|esse ano|' + _anosCir);
   if (f && Array.isArray(f.respostas)) {
     const idxC = f.respostas.findIndex(y => /fez cirurgias|cirurgia/.test(N(y && y.p)));
     if (idxC >= 0 && /^sim\b/.test(N(f.respostas[idxC].r).trim())) {
