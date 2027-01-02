@@ -8035,6 +8035,15 @@ body.modo-simples .ex-vid-pill { flex-wrap: wrap; row-gap: 1px; border-radius: 1
   html .day-hero #tlemChip { min-width: 32px; justify-content: center; }
   @media (max-width: 379px) { html .day-hero #tlemChip { min-width: 28px; } }   /* 360: com 32 os botões caíam pra linha de baixo */
   .di-add-btn { min-height: 24px; }
+  /* v799: uma rodada só de fotos */
+  #cmpUma .cu-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 2px 10px; font-size: 15px; color: var(--fg); }
+  #cmpUma .cu-cab span { font-size: 12.5px; color: var(--fg-2); white-space: nowrap; }
+  #cmpUma .cu-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #cmpUma .cu-foto { position: relative; display: block; width: 100%; min-width: 0; padding: 0; border: 1px solid var(--glass-line); border-radius: 12px; overflow: hidden; background: var(--glass); cursor: pointer; }
+  #cmpUma .cu-foto img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+  #cmpUma .cu-foto .cmp-photo-loading { border: 0; background: transparent; color: var(--fg-2); padding: 10px; box-sizing: border-box; }
+  .cmp-photo-tag:not(.preview) { color: #e8c987; }   /* no tema claro o dourado escuro sumia no fundo preto */
+  #cmpUma .cu-pe { margin: 12px 2px 0; text-align: center; font-size: 12.5px; color: var(--fg-2); }
   .const-dots { margin: 10px 0 12px; }
   .const-dots .cd-lbl { font-size: 10.5px; }
   /* cabeçalho da grade: cada título na coluna da caixa dele, sem encostar no vizinho */
@@ -10643,7 +10652,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
     <div id="fotosPaneComparar" style="display:none;flex:1;overflow-y:auto;min-height:0;">
       <!-- Laudo de evolução gerado no reajuste (só aparece se existir) -->
       <div id="laudoEvoArea"></div>
-      <p style="color:#aaa;font-size:11px;margin:0 0 12px;line-height:1.45;">
+      <p id="cmpIntro" style="color:#aaa;font-size:11px;margin:0 0 12px;line-height:1.45;">
         Escolhe qualquer foto pra cada lado e compara tua evolução. Toca em "Trocar foto" pra mudar a rodada ou usar uma foto nova do celular como prévia.
       </p>
       <div class="cmp-angle-hint" id="cmpAngleHint" style="display:none;">
@@ -10654,6 +10663,7 @@ try { if (_HJ_MOVE) { document.body.classList.add('hj-move'); _hjProtoParque(); 
         <span class="cmp-chip" onclick="cmpQuickAngle('esquerdo')">Perfil E</span>
       </div>
       <div id="cmpStatus" style="text-align:center;color:#888;font-size:13px;padding:20px;">Carregando tuas fotos…</div>
+      <div id="cmpUma" hidden></div>
       <div id="cmpBody" style="display:none;">
         <div class="cmp-grid">
           <div class="cmp-col">
@@ -11623,6 +11633,7 @@ const I18N_EN = {
   'Ver todas as opções de troca': 'See every swap option', 'Pedir a troca pro Gabriel': 'Ask Gabriel for the swap',
   'no teu treino agora': 'in your workout now', 'escolher': 'choose', 'Pedido guardado': 'Request saved', '📌 Também anotei o que tu contou pra equipe olhar no teu protocolo. Não precisa pedir ajuste de novo.': "📌 I also noted what you told me so the team can check your plan. No need to request an adjustment again.", 'Sem conexão agora. Teu pedido ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': 'No connection right now. Your request is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', '📶 Sem conexão agora. Teu aviso ficou guardado aqui no app e sobe sozinho assim que a internet voltar. Não precisa mandar de novo.': '📶 No connection right now. Your report is saved here in the app and will be sent on its own as soon as you are back online. No need to send it again.', 'Sem conexão agora. O texto do teu pedido ficou guardado e sobe sozinho. Pra ir com as fotos, toca em Enviar de novo quando a internet voltar.': 'No connection right now. The text of your request is saved and will be sent on its own. To include the photos, tap Send again when you are back online.', 'voltar': 'go back', 'Escolhe o novo exercício': 'Pick the new exercise', 'Por que tu quer trocar?': 'Why do you want to swap?', 'Opcional. Ajuda o Gabriel a ajustar teu protocolo.': 'Optional. It helps Gabriel adjust your plan.', 'Não tem aparelho': 'No machine', 'Ocupado': 'Busy', 'Desconforto': 'Discomfort', 'mais': 'more', 'trocado': 'swapped', 'já no treino de hoje': 'already in today\'s workout',
   'Treinar no ritmo': 'Train to the tempo', 'Histórico de carga': 'Weight history',
+  'Fotos do início': 'Starting photos', 'Tuas fotos': 'Your photos', 'O antes e depois entra no teu reajuste.': 'The before and after comes with your adjustment.', 'O envio abre na semana do teu reajuste.': 'Uploads open in the week of your adjustment.', 'Não carregou. Toca pra tentar de novo.': 'It did not load. Tap to try again.',
   'Remover a última série': 'Remove the last set', 'Fechar': 'Close',
   'prescrito pelo Gabriel': 'prescribed by Gabriel', 'troca do mesmo grupo, com vídeo': 'swap from the same group, with video',
   'trocado, toca pra ver as opções': 'swapped, tap to see the options',
@@ -27406,10 +27417,11 @@ async function openFotosModal() {
     } else {
       let icon = '⏳';
       if (j.status === 'after') icon = '🔒';
-      else if (j.error || j.status === 'sem_data') icon = '⚠️';
-      const msg = j.message || j.error || 'Janela indisponível no momento.';
+      else if (j.error) icon = '⚠️';
+      const semData = j.status === 'sem_data' && !j.error;   // v799: quem acabou de chegar lia "a data ainda não foi definida pelo GH"
+      const msg = semData ? 'O envio abre na semana do teu reajuste.' : (j.message || j.error || 'Janela indisponível no momento.');
       _fotosWindowMsg = msg;   // v539
-      status.innerHTML = `<div style="color:#d4a76a;font-weight:700;margin-bottom:4px;">${icon} Envio não disponível agora</div><div style="color:#aaa;font-size:12px;">${escapeFotosTxt(msg)} As fotos entram no laudo de evolução do teu reajuste.</div>`
+      status.innerHTML = `<div style="color:#d4a76a;font-weight:700;margin-bottom:4px;">${icon} Envio não disponível agora</div><div style="color:#aaa;font-size:12px;">${escapeFotosTxt(msg)}${semData ? '' : ' As fotos entram no laudo de evolução do teu reajuste.'}</div>`
         + `<a class="te-btn ghost" style="display:block;text-align:center;margin-top:10px;text-decoration:none;" href="${_fotosWaLink()}" target="_blank" rel="noopener">Precisa mandar antes? Fala no WhatsApp</a>`;
       _setFotosSlotsEnabled(false);
     }
@@ -28411,6 +28423,7 @@ async function loadFotosCompare() {
   const status = document.getElementById('cmpStatus');
   const body = document.getElementById('cmpBody');
   status.style.display = 'block'; body.style.display = 'none';
+  document.getElementById('cmpUma').hidden = true; document.getElementById('cmpIntro').hidden = true; document.getElementById('cmpAngleHint').style.display = 'none';
   status.textContent = 'Carregando tuas fotos…';
   if (!SHEET_ID || typeof LOG_ENDPOINT === 'undefined') {
     status.textContent = 'Não consegui identificar o aluno.';
@@ -28427,8 +28440,7 @@ async function loadFotosCompare() {
       return;
     }
     if (_cmpState.rounds.length === 1) {   // v591: com uma rodada so, saia a MESMA foto dos dois lados como se fosse antes e depois
-      status.innerHTML = 'Tu tem uma rodada de fotos por enquanto. A comparação lado a lado aparece quando tu mandar a próxima, no reajuste.<br><span style="font-size:11px;color:#777;">Elas já estão guardadas na tua pasta.</span>';
-      return;
+      _cmpUmaRodada(); return;   // v799 (GH 01/01/2027): mostra as fotos dessa rodada, sem montar antes e depois
     }
     // padrão: ANTES = primeiro round, DEPOIS = último
     // v550: o par padrão usa um ângulo que existe NAS DUAS rodadas (abria com costas no ANTES e frente no DEPOIS quando a
@@ -28442,11 +28454,30 @@ async function loadFotosCompare() {
     const temAngulo = _cmpState.rounds.some(r => r.roles && Object.keys(r.roles).length > 0);
     document.getElementById('cmpAngleHint').style.display = temAngulo ? 'flex' : 'none';
     status.style.display = 'none';
+    document.getElementById('cmpIntro').hidden = false;
     body.style.display = 'block';
     cmpRenderCards();
   } catch (err) {
     status.innerHTML = '<span style="color:#c0392b;">Não consegui carregar tuas fotos agora. Confere a internet e abre de novo.</span>';   // v550: sem a mensagem técnica em inglês
   }
+}
+
+// v799: aluno com uma rodada só vê as fotos dela (antes lia um texto e achava que não tinha mandado nada). Toque amplia.
+function _cmpUmaRodada() {
+  const r = _cmpState.rounds[0], its = _cmpRoundItems(0), cx = document.getElementById('cmpUma'), st = document.getElementById('cmpStatus');
+  if (!its.length) { st.textContent = 'Essa rodada não tem fotos.'; return; }
+  const ini = !(Number(r.num) > 1);
+  cx.innerHTML = `<div class="cu-cab"><b>${ini ? 'Fotos do início' : 'Tuas fotos'}</b><span>${escapeFotosTxt(r.date || '')}</span></div>
+    <div class="cu-grade">${its.map((it, i) => `<button type="button" class="cu-foto" onclick="_cmpUmaAbre(${i})" aria-label="Ampliar foto${it.role ? ': ' + CMP_ROLE_LABEL[it.role] : ''}"><span class="cmp-photo-loading">carregando…</span><img id="cmpUma_${i}" data-fid="${escapeFotosTxt(String(it.fid))}" alt="" style="display:none" onload="this.style.display='block';this.previousElementSibling.style.display='none'">${it.role ? `<span class="cmp-photo-tag">${CMP_ROLE_LABEL[it.role]}</span>` : ''}</button>`).join('')}</div>
+    <div class="cu-pe">O antes e depois entra no teu reajuste.</div>`;
+  st.style.display = 'none'; cx.hidden = false;
+  its.forEach((it, i) => _cmpLoadImg(it.fid, 'cmpUma_' + i));
+}
+function _cmpUmaAbre(i) {
+  const it = _cmpRoundItems(0)[i]; if (!it) return;
+  if (_cmpState.imgCache[it.fid]) { _laudoOpenFull(_cmpState.imgCache[it.fid]); return; }
+  const el = document.getElementById('cmpUma_' + i); if (el) el.previousElementSibling.textContent = 'carregando…';
+  _cmpLoadImg(it.fid, 'cmpUma_' + i);
 }
 
 // itens de um round (nomeados + outras) em array uniforme
@@ -28470,7 +28501,7 @@ async function _cmpLoadImg(fid, imgId) {
   // v550: a resposta só entra se o lado AINDA está nessa foto (trocar de foto antes de a anterior chegar deixava a foto antiga
   // com a etiqueta e a data da nova), e falha deixa de ficar em "carregando…" pra sempre
   const poe = uri => { const el = document.getElementById(imgId); if (el && (!el.dataset.fid || el.dataset.fid === String(fid))) { el.onerror = () => falhou(); el.src = uri; } };   // v592: imagem que não decodifica também sai do "carregando…"
-  const falhou = () => { const el = document.getElementById(imgId); const ld = el && el.previousElementSibling; if (el && (!el.dataset.fid || el.dataset.fid === String(fid)) && ld && ld.classList.contains('cmp-photo-loading')) ld.textContent = 'Não consegui carregar essa foto. Toca em "Trocar foto" e escolhe de novo.'; };
+  const falhou = () => { const el = document.getElementById(imgId); const ld = el && el.previousElementSibling; if (el && (!el.dataset.fid || el.dataset.fid === String(fid)) && ld && ld.classList.contains('cmp-photo-loading')) ld.textContent = /^cmpUma_/.test(imgId) ? 'Não carregou. Toca pra tentar de novo.' : 'Não consegui carregar essa foto. Toca em "Trocar foto" e escolhe de novo.'; };
   if (_cmpState.imgCache[fid]) { poe(_cmpState.imgCache[fid]); return; }
   try {
     const resp = await fetch(`${LOG_ENDPOINT}?action=foto_img&fid=${encodeURIComponent(fid)}&w=1280&_=${Date.now()}`, { cache:'no-store' });   // v554: foto de vários MB vinha inteira; agora vem na largura da tela
@@ -30289,7 +30320,8 @@ function _pgFotosCard() {
     <div id="pgFotosBody"><div class="gh-skel" style="height:110px;border-radius:10px;"></div></div>
   </div>`;
 }
-function _pgFotosFallbackHtml() {
+function _pgFotosFallbackHtml(uma) {
+  if (uma) return `<button type="button" class="te-btn ghost" style="width:100%;" onclick="openFotosModal();switchFotosTab('comparar')">Ver minhas fotos</button>`;   // v799
   return `<p style="color:#9a9389;font-size:12px;line-height:1.55;margin:2px 2px 10px;">Anamnese e reajuste, lado a lado.</p>
     <button type="button" class="te-btn ghost" style="width:100%;" onclick="openFotosModal()">Ver minhas fotos</button>`;
 }
@@ -30303,7 +30335,7 @@ async function _pgFotosLoad() {
     const resp = await fetch(`${LOG_ENDPOINT}?action=fotos_list&id=${encodeURIComponent(SHEET_ID)}&_=${Date.now()}`, { cache: 'no-store' });
     const j = await resp.json();
     const rounds = (j && j.ok && Array.isArray(j.rounds)) ? j.rounds : [];
-    if (rounds.length < 2) { const b = document.getElementById('pgFotosBody'); if (b) b.innerHTML = _pgFotosFallbackHtml(); return; }
+    if (rounds.length < 2) { const b = document.getElementById('pgFotosBody'); if (b) b.innerHTML = _pgFotosFallbackHtml(rounds.length === 1); return; }
     const first = rounds[0], last = rounds[rounds.length - 1];
     const role = ['frente', 'costas', 'direito', 'esquerdo'].find(rl => first.roles && first.roles[rl] && last.roles && last.roles[rl]);
     if (!role) { const b = document.getElementById('pgFotosBody'); if (b) b.innerHTML = _pgFotosFallbackHtml(); return; }
@@ -36774,7 +36806,7 @@ async function painelGateSubmit() {
 //     8s e sem campo focado — nunca no meio de treino digitado.
 // v672: o carimbo sai do bloco do service worker. O app da loja (WKWebView) não tem service worker e o Mais mostrava "Método GH · app" sem número.
 // Carimbo do shell: TEM que casar com o CACHE_NAME do sw.js. Todo deploy bumpa os dois.
-var APP_SHELL_V = 'metodo-gh-v798';
+var APP_SHELL_V = 'metodo-gh-v799';
 window.GH_APP_V = APP_SHELL_V;   // versão visível na aba Mais (suporte enxerga o que o aluno roda)
 if ('serviceWorker' in navigator) {
   (function () {
